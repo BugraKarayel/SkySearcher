@@ -1,0 +1,264 @@
+"""Ağ ve veri gerektirmeyen denetimler: `python -m pytest`."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from skysearcher.cases import DATA, Case, Signal, _blocked, _eclipse, inject, load_tables, scramble, transit_model
+from skysearcher.catalog import insolation_at, period_at
+from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize, threshold
+from skysearcher.light import cumulative, light, multiple_of_binary, regular_grid
+from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, robust_sigma, split_segments
+from skysearcher.report import compare_methods
+
+SUN = dict(radius=1.0, mass=1.0, teff=5772, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_3h=100.0)
+DWARF = dict(radius=0.48, mass=0.49, teff=3750, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_3h=250.0)
+
+
+def fake_star(seed=0, days=1460, noise=300e-6, spots=0.01):
+    """Aylık boşlukları ve 20 günlük leke değişimi olan sahte bir Kepler yıldızı."""
+    rng = np.random.default_rng(seed)
+    time = np.arange(0, days, EXPOSURE_DAYS)
+    time = time[(time % 30) < 28.5]
+    flux = 1 + spots * np.sin(2 * np.pi * time / 20) + rng.normal(0, noise, len(time))
+    return LightCurve(time, flux, split_segments(time, np.zeros(len(time))))
+
+
+def test_earth_receives_earth_light_once_a_year():
+    assert period_at(1.0, SUN) == pytest.approx(365.25)
+
+
+def test_earth_transit_of_the_sun():
+    time = np.arange(-1, 1, 0.001)
+    flux, duration = transit_model(time, SUN, 365.25, 0.0, 1.0, 0.0)
+    area = 1e6 / 109.076**2  # Dünya'nın Güneş diskinde kapladığı alan: 84 ppm
+    dimming = 1 - sum(n * SUN[f"ld{n}"] / (n + 4) for n in (1, 2, 3, 4))  # disk ortalaması / merkez
+    assert area == pytest.approx(84, abs=0.1)
+    assert 1e6 * (1 - flux.min()) == pytest.approx(area / dimming, rel=0.01)
+    assert duration * 24 == pytest.approx(13, abs=0.2)
+
+
+def test_cleaning_removes_spots_and_keeps_noise():
+    raw = fake_star()
+    lc = clean(raw)
+    assert robust_sigma(raw.flux) > 0.005
+    assert robust_sigma(lc.flux) == pytest.approx(300e-6, rel=0.05)
+
+
+def test_cleaning_trims_the_start_of_every_segment():
+    raw = fake_star()
+    starts = [raw.time[raw.segment == n][0] for n in np.unique(raw.segment)]
+    lc = clean(raw)
+    assert all(lc.time[lc.time >= start][0] - start >= 0.3 for start in starts)
+
+
+def test_a_fast_rotator_is_flattened_too():
+    raw = fake_star(spots=0)
+    raw.flux += 0.01 * np.sin(2 * np.pi * raw.time / 4)  # dört günde dönen lekeli yıldız
+    lc = clean(raw)
+    assert noise_3h(lc.flux) < 1.5 * 300e-6 / np.sqrt(6)
+
+
+def test_cleaning_removes_flares_but_never_dips():
+    raw = fake_star()
+    raw.flux[5000:5003] += 0.02
+    raw.flux[9000:9003] -= 0.02
+    lc = clean(raw)
+    assert lc.flux.max() < 1.01
+    assert (lc.flux < 0.99).sum() == 3
+
+
+def test_cleaning_keeps_most_of_the_transit_depth():
+    raw = fake_star(noise=1e-6)
+    model, duration = transit_model(raw.time, DWARF, 60.0, 10.0, 1.5, 0.2)
+    lc = clean(LightCurve(raw.time, raw.flux * model, raw.segment))
+    phase = (lc.time - 10.0 + 30) % 60 - 30
+    inside = np.abs(phase) < duration / 2
+    truth = np.interp(lc.time[inside], raw.time, 1 - model)
+    assert np.sum(1 - lc.flux[inside]) / np.sum(truth) > 0.9
+
+
+def test_injection_is_repeatable_and_observed_three_times():
+    raw = fake_star()
+    first = inject(raw, DWARF, np.random.default_rng(5))
+    second = inject(raw, DWARF, np.random.default_rng(5))
+    assert np.array_equal(first[0].flux, second[0].flux)
+    signal = first[1]
+    assert (raw.time[-1] - signal.t0) / signal.period >= 2
+    assert 0.22 <= signal.insolation <= 1.5 and 0.7 <= signal.radius <= 1.7
+
+
+def test_scramble_keeps_the_noise_and_breaks_the_period():
+    raw = fake_star(noise=1e-6, spots=0)
+    model, duration = transit_model(raw.time, DWARF, 47.0, 5.0, 1.5, 0.0)
+    lc = clean(LightCurve(raw.time, raw.flux * model, raw.segment))
+    mixed = scramble(lc, np.random.default_rng(1))
+    assert np.allclose(np.sort(mixed.flux), np.sort(lc.flux))
+    assert np.all(np.diff(mixed.time) > 0)
+    assert mixed.time[-1] == pytest.approx(lc.time[-1], abs=0.1)
+
+    def depth(curve):
+        phase = (curve.time - 5.0 + 23.5) % 47.0 - 23.5
+        return 1 - curve.flux[np.abs(phase) < duration / 3].mean()
+
+    assert depth(mixed) < 0.3 * depth(lc)
+
+
+@pytest.mark.parametrize(
+    "period,t0,expected",
+    [
+        (50.0, 7.0, "match"),
+        (50.004, 7.02, "match"),
+        (100.0, 7.0, "alias"),
+        (25.0, 7.0, "alias"),
+        (50.0, 30.0, "miss"),
+        (53.0, 7.0, "miss"),
+    ],
+)
+def test_compare(period, t0, expected):
+    lc = fake_star()
+    assert compare(lc, Candidate(1, period, t0, 0.2), Signal(50.0, 7.0, 0.2)) == expected
+
+
+def test_threshold_lets_one_percent_through():
+    scores = np.random.default_rng(0).normal(size=1000)
+    assert (scores > threshold(scores)).sum() == 10
+
+
+def exam(detector, stars=100):
+    """Her yıldız için iki gezegensiz, bir gezegenli örnek ve verilen yöntemin notları."""
+    lc = fake_star()
+    rows = []
+    for kepid in range(stars):
+        true = Signal(50.0, 7.0, 0.2, radius=1.0, insolation=1.0, snr=8.0)
+        for kind, index, signals in (("empty", 0, []), ("empty", 1, []), ("injected", 0, [true])):
+            rows += grade(Case(kepid, kind, index, {}, lc, signals), detector(signals, kepid * 3 + index + 7 * len(signals)))
+    return summarize(pd.DataFrame(rows).assign(seconds=0.0), rounds=50)
+
+
+def test_a_detector_that_knows_the_answer_gets_full_marks():
+    def oracle(signals, seed):
+        noise = [Candidate(np.random.default_rng(seed).uniform(), 33.3, 1.0, 0.2)]
+        return noise + [Candidate(10.0, s.period, s.t0, s.duration) for s in signals]
+
+    assert exam(oracle)["recall"] == 1.0
+
+
+def test_a_guessing_detector_gets_almost_nothing():
+    def guess(signals, seed):
+        rng = np.random.default_rng(seed)
+        return [Candidate(rng.normal(), rng.uniform(20, 200), rng.uniform(0, 20), 0.2)]
+
+    assert exam(guess)["recall"] < 0.05
+
+
+def test_star_list_is_consistent():
+    stars, signals = load_tables()
+    assert not stars.kepid.duplicated().any()
+    assert set(stars.split) == {"dev", "test", "tune", "fresh"}
+    quiet = stars[stars.group == "quiet"]
+    assert not quiet.kepid.isin(signals.kepid).any()
+    own = signals[signals.in_search].merge(stars, on="kepid")
+    assert own.koi_period.between(own.period_min, own.period_max).all()
+    planets = stars[stars.group == "planet"].kepid
+    assert planets.isin(signals[signals.in_search].kepid).all()
+
+
+def memory_hog(lc, star):
+    """Bellek ölçümünün denetimi için: 200 MB'lık diziyi kısa süre tutar."""
+    np.ones(25 * 2**20).sum()
+    return []
+
+
+@pytest.mark.skipif(not (DATA / "raw").exists(), reason="önce python -m skysearcher.prepare")
+def test_memory_measurement_sees_a_short_peak():
+    result = benchmark("tests.test_set:memory_hog", count=2)
+    assert 190 < result["search_mb"] < 230
+
+
+def test_methods_are_compared_on_shared_cases_only():
+    rows = [dict(kepid=k, kind="empty", index=0, score=k / 100, match_score=np.nan, seconds=1.0) for k in range(100)]
+    rows += [dict(kepid=k, kind="injected", index=0, score=5.0, match_score=5.0, seconds=1.0) for k in range(100)]
+    good = pd.DataFrame(rows)
+    blind = good.assign(match_score=-np.inf)[good.kepid < 50]
+    table, counts = compare_methods([good, blind], ["good", "blind"], rounds=20)
+    assert counts == {"empty": 50, "injected": 50}
+    assert table.loc["eşiksiz en iyi aday doğru"].tolist() == ["%100", "%0"]
+
+
+# 8 numaralı sahte yıldızın gürültüsünde eşiği geçen bir tepe yok. Eşik gereği bazı tohumlarda olur.
+CALM = 8
+RANGED = DWARF | dict(period_min=float(period_at(2.5, DWARF)), period_max=float(period_at(0.15, DWARF)))
+
+
+def with_planets(raw, *planets):
+    """Ham eğriye (periyot, ilk transit, yarıçap) üçlülerini ekler ve temizler."""
+    flux = raw.flux.copy()
+    for period, t0, radius in planets:
+        flux *= transit_model(raw.time, DWARF, period, t0, radius, 0.2)[0]
+    return clean(LightCurve(raw.time, flux, raw.segment))
+
+
+def test_light_finds_a_planet_and_its_size():
+    lc = with_planets(fake_star(seed=CALM), (47.0, 12.0, 1.4))
+    best = max(light(lc, RANGED), key=lambda c: c.score)
+    assert compare(lc, best, Signal(47.0, 12.0, 0.17)) == "match"
+    assert best.score > 9.2 and best.radius == pytest.approx(1.4, rel=0.15)
+
+
+def test_light_looks_behind_a_brighter_inner_planet():
+    lc = with_planets(fake_star(seed=CALM), (11.0, 3.0, 2.0), (83.0, 40.0, 1.6))
+    found = [c for c in light(lc, RANGED) if c.score > 9.2]
+    assert len(found) == 1  # iç gezegenin 33 veya 44 günlük katı aday sayılmamalı
+    assert compare(lc, found[0], Signal(83.0, 40.0, 0.2)) == "match"
+
+
+def test_light_ignores_glitches_binaries_and_pulsating_stars():
+    glitch, binary, pulsating = fake_star(CALM), fake_star(CALM), fake_star(CALM, spots=0)
+    glitch.flux[20000:20008] -= 0.005
+    binary.flux[np.abs((binary.time - 5) % 40.0 - 20) < 0.1] -= 0.05
+    pulsating.flux += 0.002 * np.sin(2 * np.pi * pulsating.time / 0.31)
+    for raw in (glitch, binary, pulsating):
+        assert all(c.score < 9.2 for c in light(clean(raw), RANGED))
+
+
+def test_insolation_and_period_are_inverses():
+    assert insolation_at(period_at(0.7, DWARF), DWARF) == pytest.approx(0.7)
+
+
+def binary(raw, period, depth, ratio, second=0.5, t0=7.0):
+    """Eğriye, kenarından sıyırarak tutulan bir çift yıldız ekler. İkinci tutulma birincinin `second` katı."""
+    pair = RANGED | {"mass": RANGED["mass"] * (1 + ratio)}
+    tried = np.linspace(1 - ratio, 1 + ratio, 2001)
+    impact = tried[np.argmin(np.abs(_blocked(tried, ratio, pair) - depth))]
+    phase = (raw.time - t0 + period / 2) % period - period / 2
+    opposite = (raw.time - t0) % period - period / 2
+    grid = np.linspace(-0.25 * period, 0.25 * period, 4001)
+    shape, _ = _eclipse(grid, period, pair, ratio, impact)
+    lost = np.interp(phase, grid, shape, 0, 0) + second * np.interp(opposite, grid, shape, 0, 0)
+    return LightCurve(raw.time, raw.flux * (1 - lost), raw.segment)
+
+
+def test_blocked_light_agrees_with_batman():
+    phase = np.linspace(-0.1, 0.1, 81)
+    flux, duration = transit_model(phase, DWARF, 40.0, 0.0, 1.5, 0.3)
+    lost, same = _eclipse(phase, 40.0, DWARF, 1.5 / 109.076 / DWARF["radius"], 0.3)
+    assert same == pytest.approx(duration, rel=1e-6)
+    assert np.abs(1 - flux - lost).max() < 0.03 * lost.max()
+
+
+def test_grazing_binaries_are_not_planets():
+    raw = fake_star(5)
+    planet = with_planets(raw, (60.0, 20.0, 2.0))
+    pair = clean(binary(raw, 60.0, 1.8e-3, 0.5, second=0, t0=20.0))
+    assert [round(c.period) for c in light(planet, RANGED) if c.score > 9.2] == [60]
+    assert not [c for c in light(pair, RANGED) if c.score > 9.2]
+
+
+def test_multiples_of_a_short_binary_are_recognised():
+    raw = fake_star(6)
+    pair, planet = clean(binary(raw, 0.5, 2e-3, 0.5)), with_planets(raw, (40.0, 20.0, 2.0))
+    for lc, period, t0, expected in ((pair, 40.0, 7.0, True), (planet, 40.0, 20.0, False)):
+        sums = [cumulative(column) for column in regular_grid(lc)]
+        width = 4
+        start = (t0 - lc.time[0]) / EXPOSURE_DAYS - (width - 1) / 2
+        assert multiple_of_binary(*sums, period / EXPOSURE_DAYS, start % (period / EXPOSURE_DAYS), width) == expected
