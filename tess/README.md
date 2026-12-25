@@ -151,8 +151,8 @@ python -m skysearcher.audit
 ```
 
 Denetimde sınavdaki 21 bilinen gezegenin 21'i de temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
-görünüyor. Ölçülen derinlik kataloğun ortanca %95'i, gürültü NASA'nın değerinin ortanca %87'si. Temizleme, eklenen
-transitlerin derinliğinin %94'ünü koruyor. 40 yıldızda Python ve C++ sürümleri aynı adayları verdi, C++ 7 kat hızlı.
+görünüyor. Ölçülen derinlik kataloğun ortanca %96'sı, gürültü NASA'nın değerinin ortanca %86'sı. Temizleme, eklenen
+transitlerin derinliğinin %93'ünü koruyor. 40 yıldızda Python ve C++ sürümleri aynı adayları verdi, C++ yaklaşık 8 kat hızlı.
 
 ## Hafif algoritma nasıl çalışıyor?
 
