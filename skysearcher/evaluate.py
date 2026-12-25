@@ -246,8 +246,8 @@ def benchmark(name, count=5, data=DATA):
 def main():
     parser = argparse.ArgumentParser(description="Bir arama yöntemini sınavdan geçirir.")
     parser.add_argument("detector", help="paket.modul:fonksiyon")
-    parser.add_argument("--split", nargs="+", choices=("dev", "tune", "test", "fresh"), default=["dev"],
-                        help="ayar yaparken yalnızca dev ve tune kullan")
+    parser.add_argument("--split", nargs="+", choices=("dev", "tune", "tune2", "test", "fresh", "final"),
+                        default=["dev"], help="ayar yaparken yalnızca dev, tune ve tune2 kullan")
     parser.add_argument("--nulls", type=int, default=2, help="sakin yıldız başına gezegensiz eğri")
     parser.add_argument("--injections", type=int, default=1, help="sakin yıldız başına yapay gezegen")
     parser.add_argument("--binaries", type=int, default=0, help="sakin yıldız başına, her türden yapay çift yıldız")

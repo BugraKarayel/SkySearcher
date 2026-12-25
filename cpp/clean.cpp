@@ -8,11 +8,22 @@
 namespace sky {
 namespace {
 
-constexpr double WINDOWS[] = {0.8, 1.25, 2.0, 3.0};  // denenecek eğilim pencereleri (gün)
+constexpr double PI = 3.14159265358979323846;
+constexpr double WINDOWS[] = {3.0, 2.0, 1.25, 0.8};  // denenecek eğilim pencereleri (gün)
 constexpr double CLIP = 4.0;                         // bu kadar sigma yukarı çıkan nokta atılır
 constexpr double MIN_LENGTH = 1.0;                   // daha kısa parçalar atılır (gün)
 constexpr double TRIM_START = 0.3, TRIM_END = 0.1;   // parçanın iki ucundan atılan süre (gün)
-constexpr int POINTS_3H = 6;                         // üç saatteki ölçüm sayısı
+constexpr int POINTS_3H = int(3.0 / 24 / EXPOSURE_DAYS + 0.5);  // üç saatteki ölçüm sayısı
+
+// Dalga ayıklama: hızlı dönen lekeli yıldızların parlaklığı düzenli dalgalanır.
+constexpr double CHUNK = 14.0;        // dalgalar bu uzunlukta (gün) parçalarda aranır, çünkü lekeler değişir
+constexpr double SLOWEST = 0.4, FASTEST = 8.0;  // aranan dalgalar (günde devir)
+constexpr float CLEAR = 5.0;          // dalganın genliği, tipik genliğin en az bu kadar katı olmalı
+constexpr int WAVES = 6;              // bir parçadan en çok bu kadar dalga çıkarılır
+constexpr double WAVE_COST = 0.05;    // çıkarılan her dalganın transit derinliğinden götürdüğü pay
+constexpr double RESTLESS = 1.3;      // yavaş gürültüsü bu oranı geçen eğride dalga aranır
+constexpr double WORTHWHILE = 0.95;   // gürültü en az %5 azalmıyorsa eski eğri kalır
+constexpr int BIN = std::max(1, int(1.0 / 24 / EXPOSURE_DAYS + 0.5));  // dalga aranırken birleştirilen ölçüm
 
 // k'ninci en küçük değeri yerine koyar. Küçük dizilerde std::nth_element'ten hızlıdır, çünkü
 // ayırma döngüsünde "if" yoktur: işlemci yanlış dal tahmini yüzünden beklemez.
@@ -193,6 +204,212 @@ LightCurve flatten_all(const LightCurve& raw, double window) {
     return out;
 }
 
+// Doğrusal denklem takımı (Gauss yok etmesi). Sonuç `right` içinde kalır.
+void solve(std::vector<double>& matrix, std::vector<double>& right) {
+    const int n = int(right.size());
+    for (int k = 0; k < n; ++k) {
+        int top = k;
+        for (int i = k + 1; i < n; ++i)
+            if (std::fabs(matrix[i * n + k]) > std::fabs(matrix[top * n + k])) top = i;
+        if (std::fabs(matrix[top * n + k]) < 1e-12) continue;
+        for (int j = 0; j < n; ++j) std::swap(matrix[k * n + j], matrix[top * n + j]);
+        std::swap(right[k], right[top]);
+        for (int i = 0; i < n; ++i) {
+            if (i == k) continue;
+            const double ratio = matrix[i * n + k] / matrix[k * n + k];
+            for (int j = k; j < n; ++j) matrix[i * n + j] -= ratio * matrix[k * n + j];
+            right[i] -= ratio * right[k];
+        }
+    }
+    for (int k = 0; k < n; ++k) right[k] = std::fabs(matrix[k * n + k]) < 1e-12 ? 0 : right[k] / matrix[k * n + k];
+}
+
+// Dalga aranan parça: `BIN` ölçümün ortalamaları, eşit aralıklı kutularda. Zamanlar parçanın ortasından sayılır.
+struct Binned {
+    std::vector<float> value, count;
+    std::vector<double> when;  // kutudaki ölçümlerin gerçek ortası
+    double step, middle;       // aralık ve parçanın ortası (kutu)
+
+    double at(int i) const { return (i - middle) * step; }  // kutunun ortası
+    int size() const { return int(value.size()); }
+};
+
+// Her frekanstaki dalganın genliği. Kosinüs ve sinüs her adımda küçük bir dönmeyle bulunur, sekiz frekans birlikte.
+void amplitudes(const Binned& bins, const std::vector<float>& weighted, double first, double step, std::vector<float>& out) {
+    const int n = bins.size();
+    for (size_t f = 0; f < out.size(); f += LANES) {
+        Floats c, s, turn_c, turn_s, sum_c{}, sum_s{};
+        for (int k = 0; k < LANES; ++k) {
+            const double w = 2 * PI * (first + (f + k) * step);
+            c[k] = float(std::cos(w * bins.at(0)));
+            s[k] = float(std::sin(w * bins.at(0)));
+            turn_c[k] = float(std::cos(w * bins.step));
+            turn_s[k] = float(std::sin(w * bins.step));
+        }
+        for (int i = 0; i < n; ++i) {
+            sum_c += weighted[i] * c;
+            sum_s += weighted[i] * s;
+            const Floats next = c * turn_c - s * turn_s;
+            s = s * turn_c + c * turn_s;
+            c = next;
+        }
+        for (int k = 0; k < LANES && f + k < out.size(); ++k) out[f + k] = std::hypot(sum_c[k], sum_s[k]);
+    }
+}
+
+// Parçadaki belirgin dalgaları tek tek bulur, hepsini birlikte uydurur. `wave`: noktalardaki toplam dalga.
+int find_waves(const double* time, const float* flux, int count, double* wave) {
+    const double start = time[0], length = time[count - 1] - start, width = BIN * EXPOSURE_DAYS;
+    // Yarım ölçüm kaydırılır: ölçümler kutu sınırına denk gelirse yuvarlama onları rastgele dağıtır.
+    const auto place = [&](double t) { return int((t - start + EXPOSURE_DAYS / 2) / width); };
+    Binned bins;
+    const int n = place(time[count - 1]) + 1;
+    bins.value.resize(n), bins.count.resize(n), bins.when.resize(n);
+    bins.step = width, bins.middle = (length + EXPOSURE_DAYS) / width / 2 - 0.5;
+    std::vector<float> scratch(flux, flux + count);
+    const float level = median(scratch.data(), count);
+    for (int i = 0; i < count; ++i) {
+        const int at = place(time[i]);
+        bins.value[at] += flux[i] - level;
+        bins.when[at] += time[i] - start - length / 2;
+        bins.count[at] += 1;
+    }
+    for (int i = 0; i < n; ++i)
+        if (bins.count[i] > 0) bins.value[i] /= bins.count[i], bins.when[i] /= bins.count[i];
+
+    const double first = std::max(SLOWEST, 1 / length), step = 1 / (4 * length);
+    std::vector<float> weight = bins.count, model(n), weighted(n), size(std::max(3, int((FASTEST - first) / step)));
+    std::vector<double> found, right;
+    const auto column = [&](int j, double t) {  // önce kübik zemin, sonra her dalganın kosinüsü ve sinüsü
+        if (j < 4) return std::pow(2 * t / length, 3 - j);
+        const double angle = 2 * PI * found[(j - 4) / 2] * t;
+        return j % 2 ? std::sin(angle) : std::cos(angle);
+    };
+    std::vector<std::vector<double>> basis;  // sütunlar, bir kez hesaplanır
+    const auto fit = [&] {
+        const int size = 4 + 2 * int(found.size());
+        for (int j = int(basis.size()); j < size; ++j) {
+            basis.emplace_back(n);
+            for (int i = 0; i < n; ++i) basis[j][i] = column(j, bins.when[i]);
+        }
+        std::vector<double> matrix(size * size), heavy(n);
+        right.assign(size, 0);
+        for (int j = 0; j < size; ++j) {
+            for (int i = 0; i < n; ++i) heavy[i] = weight[i] * basis[j][i];
+            for (int i = 0; i < n; ++i) right[j] += heavy[i] * bins.value[i];
+            for (int k = 0; k <= j; ++k) {
+                double sum = 0;
+                for (int i = 0; i < n; ++i) sum += heavy[i] * basis[k][i];
+                matrix[j * size + k] = matrix[k * size + j] = sum;
+            }
+        }
+        solve(matrix, right);
+        std::fill(model.begin(), model.end(), 0.f);
+        for (int j = 0; j < size; ++j)
+            for (int i = 0; i < n; ++i) model[i] += float(right[j] * basis[j][i]);
+    };
+    fit();
+    while (int(found.size()) < WAVES) {
+        scratch.clear();
+        for (int i = 0; i < n; ++i)
+            if (bins.count[i] > 0) scratch.push_back(bins.value[i] - model[i]);
+        const float limit = 4 * robust_sigma(scratch.data(), int(scratch.size()));  // parlama ve transitler dışarıda
+        float total = 0;
+        for (int i = 0; i < n; ++i) {
+            const float rest = bins.value[i] - model[i];
+            weight[i] = std::fabs(rest) < limit ? bins.count[i] : 0;
+            weighted[i] = weight[i] * rest;
+            total += weight[i];
+        }
+        if (total == 0) break;
+        amplitudes(bins, weighted, first, step, size);
+        const int at = int(std::max_element(size.begin(), size.end()) - size.begin());
+        const float peak = size[at];
+        const float before = size[std::max(at - 1, 0)], after = size[std::min(at + 1, int(size.size()) - 1)];
+        if (peak < CLEAR * median(size.data(), int(size.size()))) break;
+        const double bend = before - 2.0 * peak + after;  // tepenin yeri, üç noktadan geçen parabolden
+        found.push_back(first + step * (at + (bend < 0 ? std::clamp((before - after) / (2 * bend), -0.5, 0.5) : 0)));
+        fit();
+    }
+    // Ortalama almak hızlı dalgayı biraz bastırır. Bulunan genlik bunun tersiyle çarpılır.
+    for (size_t w = 0; w < found.size(); ++w) {
+        const double half = PI * found[w] * EXPOSURE_DAYS, seen = std::sin(BIN * half) / (BIN * std::sin(half));
+        right[4 + 2 * w] /= seen;
+        right[5 + 2 * w] /= seen;
+    }
+    for (int i = 0; i < count; ++i) {
+        const double t = time[i] - start - length / 2;
+        wave[i] = 0;
+        for (int j = 4; j < int(right.size()); ++j) wave[i] += right[j] * column(j, t);
+    }
+    return int(found.size());
+}
+
+// Yıldızın dönmesinden gelen düzenli dalgaları eğriden çıkarır. Uzun parçalar yarı yarıya örtüşen bölümlere
+// ayrılır, bölümden bölüme yumuşak geçilir. `waves`: bölüm başına ortalama dalga sayısı.
+LightCurve remove_waves(const LightCurve& raw, double& waves) {
+    LightCurve out = raw;
+    const int count = int(raw.time.size());
+    int pieces = 0;
+    waves = 0;
+    std::vector<double> wave(count), sum(count), share(count);
+    for (int start = 0, end; start < count; start = end) {
+        end = start + 1;
+        while (end < count && raw.segment[end] == raw.segment[start]) ++end;
+        const double first = raw.time[start], length = raw.time[end - 1] - first;
+        if (length < 2) continue;
+        const int parts = std::max(1, int(std::ceil(length / (CHUNK / 2) - 1.2)));
+        const double hop = parts > 1 ? length / (parts + 1) : length;
+        for (int p = 0; p < parts; ++p) {
+            const double from = first + p * hop, to = parts > 1 ? from + 2 * hop : raw.time[end - 1];
+            const int a = int(std::lower_bound(raw.time.begin() + start, raw.time.begin() + end, from) - raw.time.begin());
+            const int b = int(std::upper_bound(raw.time.begin() + start, raw.time.begin() + end, to) - raw.time.begin());
+            if (b - a < 50) continue;
+            waves += find_waves(&raw.time[a], &raw.flux[a], b - a, &wave[a]);
+            ++pieces;
+            for (int i = a; i < b; ++i) {
+                const double away = raw.time[i] - (from + hop);  // bölümün ortasına uzaklık
+                const bool alone = parts == 1 || (p == 0 && away < 0) || (p == parts - 1 && away > 0);
+                const double w = alone ? 1 : std::max(1e-3, 1 - std::fabs(away) / hop);
+                sum[i] += w * wave[i];
+                share[i] += w;
+            }
+        }
+    }
+    for (int i = 0; i < count; ++i)
+        if (share[i] > 0) out.flux[i] -= float(sum[i] / share[i]);
+    waves /= std::max(1, pieces);
+    return out;
+}
+
+// Yıldıza en uygun pencereyle düzleştirilmiş eğri.
+struct Flat {
+    LightCurve curve;
+    double noise = 1e30;  // üç saatlik gürültü / transit derinliğinden kalan pay
+    double red = 1;       // yavaş gürültünün beklenene oranı
+};
+
+// Uzun pencereden kısaya doğru dener. Sakin bir yıldızda pencereyi kısaltmak işe yaramadığı anda durur: en iyi
+// pencere yine bulunur, ama işin çoğunu tutan kısa pencereler nadiren hesaplanır. Oynak yıldızda hepsi denenir.
+Flat flatten_best(const LightCurve& raw) {
+    Flat best;
+    for (double window : WINDOWS) {
+        LightCurve flat = flatten_all(raw, window);
+        if (flat.time.empty()) continue;
+        const double noise = noise_3h(flat.flux);
+        const double kept = 1 - 0.47 / window;  // transit derinliğinden kalan pay
+        if (noise / kept >= best.noise) {
+            if (best.red < RESTLESS) break;
+            continue;
+        }
+        std::vector<float> scratch = flat.error;
+        best.red = std::max(1.0, noise * std::sqrt(double(POINTS_3H)) / median(scratch.data(), int(scratch.size())));
+        best.noise = noise / kept;
+        best.curve = std::move(flat);
+    }
+    return best;
+}
+
 }  // namespace
 
 float median(float* values, int count) {
@@ -211,23 +428,15 @@ float robust_sigma(float* values, int count) {
 }
 
 LightCurve clean(const LightCurve& raw) {
-    LightCurve best;
-    double best_noise = 1e30, red = 1;
-    for (double window : WINDOWS) {
-        LightCurve flat = flatten_all(raw, window);
-        if (flat.time.empty()) continue;
-        const double noise = noise_3h(flat.flux);
-        const double kept = 1 - 0.47 / window;  // transit derinliğinden kalan pay
-        if (noise / kept < best_noise) {
-            best_noise = noise / kept;
-            std::vector<float> scratch = flat.error;
-            red = std::max(1.0, noise * std::sqrt(double(POINTS_3H)) / median(scratch.data(), int(scratch.size())));
-            best = std::move(flat);
-        }
+    Flat best = flatten_best(raw);
+    if (best.red > RESTLESS) {
+        double waves;
+        Flat calm = flatten_best(remove_waves(raw, waves));
+        if (calm.noise / (1 - WAVE_COST * waves) < WORTHWHILE * best.noise) best = std::move(calm);
     }
     // Yavaş gürültü ortalama alınca azalmaz: hata, üç saatlik gürültüye göre büyütülür.
-    for (float& error : best.error) error *= float(red);
-    return best;
+    for (float& error : best.curve.error) error *= float(best.red);
+    return best.curve;
 }
 
 }  // namespace sky

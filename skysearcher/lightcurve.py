@@ -16,6 +16,16 @@ EXPOSURE_DAYS = 29.4244 / 60 / 24
 # elle elenmiş, dedektör anomalisi, veri yok, itici ateşlemesi.
 BAD_QUALITY = 1 | 2 | 4 | 8 | 32 | 256 | 16384 | 65536 | 1048576
 
+# Dalga ayıklama: hızlı dönen lekeli yıldızların parlaklığı düzenli dalgalanır.
+CHUNK = 14.0  # dalgalar bu uzunlukta (gün) parçalarda aranır, çünkü lekeler değişir
+SLOWEST, FASTEST = 0.4, 8.0  # aranan dalgalar (günde devir)
+CLEAR = 5.0  # dalganın genliği, tipik genliğin en az bu kadar katı olmalı
+WAVES = 6  # bir parçadan en çok bu kadar dalga çıkarılır
+WAVE_COST = 0.05  # çıkarılan her dalganın transit derinliğinden götürdüğü pay
+RESTLESS = 1.3  # yavaş gürültüsü bu oranı geçen eğride dalga aranır
+WORTHWHILE = 0.95  # gürültü en az %5 azalmıyorsa eski eğri kalır
+BIN = max(1, round(1 / 24 / EXPOSURE_DAYS))  # dalga aranırken birleştirilen ölçüm sayısı (bir saat)
+
 
 @dataclass
 class LightCurve:
@@ -141,7 +151,102 @@ def _flatten(lc, window, clip, min_length, trim):
     return LightCurve(*(np.concatenate(column) for column in zip(*parts)))
 
 
-def clean(lc, windows=(0.8, 1.25, 2.0, 3.0), clip=4.0, min_length=1.0, trim=(0.3, 0.1)):
+def _find_waves(time, flux):
+    """Bir parçadaki belirgin dalgaları bulur: noktalardaki toplam dalga ve dalga sayısı.
+
+    Dalgalar en güçlüden başlayarak tek tek aranır (ayrık Fourier dönüşümünün tepesi), her seferinde hepsi
+    kübik bir zeminle birlikte yeniden uydurulur. Parlamalar ve transitler uydurmanın dışında bırakılır.
+    """
+    length, width = time[-1] - time[0], BIN * EXPOSURE_DAYS
+    place = ((time - time[0] + EXPOSURE_DAYS / 2) / width).astype(np.int64)  # `BIN` ölçüm bir kutuda
+    count = np.bincount(place)
+    value = np.bincount(place, flux - np.median(flux)) / np.maximum(count, 1)
+    even = (np.arange(len(count)) + 0.5) * width - (length + EXPOSURE_DAYS) / 2  # eşit aralıklı kutu ortaları
+    middle = np.bincount(place, time - time[0] - length / 2) / np.maximum(count, 1)  # ölçümlerin gerçek ortası
+    first, step = max(SLOWEST, 1 / length), 1 / (4 * length)
+    trial = first + step * np.arange(max(3, int((FASTEST - first) / step)))
+    turn = np.exp(-2j * np.pi * np.outer(trial, even))
+
+    def columns(t):
+        waves = [f(2 * np.pi * rate * t) for rate in found for f in (np.cos, np.sin)]
+        return np.column_stack([(2 * t / length) ** k for k in (3, 2, 1, 0)] + waves)
+
+    def fit():
+        basis = columns(middle)
+        heavy = basis * weight[:, None]
+        size = np.linalg.lstsq(heavy.T @ basis, heavy.T @ value, rcond=None)[0]
+        return size, basis @ size
+
+    found, weight = [], count.astype(float)
+    size, model = fit()
+    while len(found) < WAVES:
+        rest = value - model
+        weight = count * (np.abs(rest) < 4 * robust_sigma(rest[count > 0]))
+        amplitude = np.abs(turn @ (weight * rest))
+        i = int(np.argmax(amplitude))
+        if weight.sum() == 0 or amplitude[i] < CLEAR * np.median(amplitude):
+            break
+        before, peak, after = amplitude[max(i - 1, 0)], amplitude[i], amplitude[min(i + 1, len(trial) - 1)]
+        bend = before - 2 * peak + after  # tepenin yeri, üç noktadan geçen parabolden
+        found.append(trial[i] + step * (np.clip((before - after) / (2 * bend), -0.5, 0.5) if bend < 0 else 0))
+        size, model = fit()
+    # Ortalama almak hızlı dalgayı biraz bastırır. Bulunan genlik bunun tersiyle çarpılır.
+    half = np.pi * np.repeat(found, 2) * EXPOSURE_DAYS
+    size[4:] /= np.sin(BIN * half) / (BIN * np.sin(half))
+    return columns(time - time[0] - length / 2)[:, 4:] @ size[4:], len(found)
+
+
+def remove_waves(lc):
+    """Yıldızın dönmesinden gelen düzenli dalgaları çıkarır: yeni eğri ve bölüm başına ortalama dalga sayısı.
+
+    Lekeler haftalar içinde değişir. Bu yüzden uzun parçalar yarı yarıya örtüşen bölümlere ayrılır ve
+    bölümden bölüme yumuşak geçilir.
+    """
+    total, share = np.zeros(len(lc.time)), np.zeros(len(lc.time))
+    counts = []
+    for number in np.unique(lc.segment):
+        here = np.flatnonzero(lc.segment == number)
+        time = lc.time[here]
+        length = time[-1] - time[0]
+        if length < 2:
+            continue
+        parts = max(1, int(np.ceil(length / (CHUNK / 2) - 1.2)))
+        hop = length / (parts + 1) if parts > 1 else length
+        for p in range(parts):
+            start = time[0] + p * hop
+            inside = here[(time >= start) & (time <= start + 2 * hop)] if parts > 1 else here
+            if len(inside) < 50:
+                continue
+            wave, count = _find_waves(lc.time[inside], lc.flux[inside])
+            counts.append(count)
+            away = lc.time[inside] - (start + hop)  # bölümün ortasına uzaklık
+            alone = (parts == 1) | ((p == 0) & (away < 0)) | ((p == parts - 1) & (away > 0))
+            w = np.where(alone, 1.0, np.maximum(1e-3, 1 - np.abs(away) / hop))
+            total[inside] += w * wave
+            share[inside] += w
+    flux = lc.flux - total / np.where(share > 0, share, 1)
+    return LightCurve(lc.time, flux, lc.segment), sum(counts) / max(1, len(counts))
+
+
+def _flatten_best(lc, windows, clip, min_length, trim):
+    """Yıldıza en uygun pencereyle düzleştirilmiş eğri, gürültüsü ve yavaş gürültünün beklenene oranı.
+
+    Uzun pencereden kısaya doğru denenir. Sakin bir yıldızda pencereyi kısaltmak işe yaramadığı anda durulur:
+    işin çoğunu tutan kısa pencereler nadiren hesaplanır. Oynak yıldızda hepsi denenir.
+    """
+    best, best_noise, red = None, np.inf, 1.0
+    for window in windows:
+        flat = _flatten(lc, window, clip, min_length, trim)
+        noise = noise_3h(flat.flux) / (1 - 0.47 / window)
+        if noise < best_noise:
+            best, best_noise = flat, noise
+            red = max(1.0, noise * (1 - 0.47 / window) * np.sqrt(POINTS_3H) / np.median(flat.error))
+        elif red < RESTLESS:
+            break
+    return best, best_noise, red
+
+
+def clean(lc, windows=(3.0, 2.0, 1.25, 0.8), clip=4.0, min_length=1.0, trim=(0.3, 0.1)):
     """Yıldızın yavaş parlaklık değişimini böler, yukarı sıçramaları (parlamaları) atar.
 
     windows    : denenecek eğilim pencereleri (gün). Uzun pencere transiti korur, kısa pencere
@@ -154,16 +259,18 @@ def clean(lc, windows=(0.8, 1.25, 2.0, 3.0), clip=4.0, min_length=1.0, trim=(0.3
     trim       : her parçanın başından ve sonundan atılan süre (gün). Teleskop boşluktan sonra
                  ısıl olarak oturana kadar sahte çukurlar olağanın 3-50 katı sık görülüyor.
 
+    Bir iki günde bir dönen lekeli yıldızda hiçbir pencere yetmez: parabol dalgayı izleyemez. Öyle bir eğriden
+    önce düzenli dalgalar çıkarılır (`remove_waves`). Sonuç ancak gürültü belirgin azalıyorsa kullanılır.
+
     `error`, noktadan noktaya dağılımın yıldızın üç saatlik gürültüsüne göre büyütülmüş
     halidir. Yavaş (kırmızı) gürültü ortalama alınca azalmaz, bunu saymayan bir arama
     oynak yıldızlarda sahte gezegen bulur.
     """
-    best, best_noise = None, np.inf
-    for window in windows:
-        flat = _flatten(lc, window, clip, min_length, trim)
-        noise = noise_3h(flat.flux)
-        if noise / (1 - 0.47 / window) < best_noise:
-            best, best_noise = flat, noise / (1 - 0.47 / window)
-            red = max(1.0, noise * np.sqrt(POINTS_3H) / np.median(flat.error))
+    best, noise, red = _flatten_best(lc, windows, clip, min_length, trim)
+    if red > RESTLESS:
+        calm, waves = remove_waves(lc)
+        calm = _flatten_best(calm, windows, clip, min_length, trim)
+        if calm[1] / (1 - WAVE_COST * waves) < WORTHWHILE * noise:
+            best, noise, red = calm
     best.error = best.error * red
     return best
