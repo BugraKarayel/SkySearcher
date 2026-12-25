@@ -2,9 +2,8 @@
 
     python -m skysearcher.recheck --tic 259902632
 
-Arama yalnızca 2 dakikalık ölçümleri kullanır. TESS aynı yıldızı başka sektörlerde yalnızca tam kare
-görüntülerde (FFI) çekmiş olabilir; bu eğrileri MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal
-gerçekse geçiş, önceden hesaplanan anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana
+Arama 81. sektöre kadar tam kare görüntüleri de kullanır, sonrasında yalnızca 2 dakikalık ölçümleri. Daha yeni
+görüntülerin eğrilerini MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal gerçekse geçiş, önceden hesaplanan anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana
 yazılır: QLP orada da geçişi göremiyorsa yeni sektördeki yokluğu zayıf kanıttır.
 """
 import argparse
@@ -70,7 +69,7 @@ def main():
     args = parser.parse_args()
     found = pd.read_csv(args.input)
     c = found[found.tic == args.tic].sort_values("score").iloc[-1]
-    used = clean(load_raw(args.tic))
+    used = clean(load_raw(args.tic, shared=False))
     with ThreadPoolExecutor(4) as pool:
         curves = list(pool.map(lambda s: read_qlp(args.tic, s), range(1, LAST_SECTOR + 1)))
 

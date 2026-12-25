@@ -21,7 +21,6 @@ constexpr double STANDOUT = 8.5;        // puanı bunu geçemeyen zayıf sinyal 
 constexpr double USUAL_FLOOR = 5.0;     // periyot tablosunun olağan zemini (sinyal/gürültü)
 constexpr double PROMINENCE = 0.2;      // zeminden yüksekliğin (sigma) puandaki payı
 constexpr double ODD_LENGTH = 2.0;      // puandan bu kadar çarpı |ln(süre / beklenen süre)| düşülür
-constexpr double SLOW_NOISE = 0.5;      // puandan bu kadar çarpı ln(süre / 80 dakika) düşülür
 constexpr double USUAL_LENGTH = 0.8;    // rastgele yönlenmiş yörüngede ortalama süre / ortadan geçen transitin süresi
 constexpr double GRAZING = 0.5;         // bundan kısa ve V biçimli çukur, sıyıran çift yıldız sayılır
 constexpr double LARGEST_RADIUS = 4.0;  // Dünya yarıçapı
@@ -612,9 +611,8 @@ struct Option {
 };
 
 // Adayın puanı. Terimlerin anlamı skysearcher/light.py içindeki `score_of` işlevinde.
-double score_of(double snr, double floor, double height, int width, double length) {
-    const double slow = SLOW_NOISE * std::log(width * EXPOSURE_DAYS * 24 * 60 / 80);
-    return snr - (floor - USUAL_FLOOR) + PROMINENCE * height - ODD_LENGTH * std::fabs(std::log(length)) - slow;
+double score_of(double snr, double floor, double height, double length) {
+    return snr - (floor - USUAL_FLOOR) + PROMINENCE * height - ODD_LENGTH * std::fabs(std::log(length));
 }
 
 double height_of(const Option& option, const Background& ground) {
@@ -718,7 +716,7 @@ std::vector<Candidate> search(const LightCurve& curve, const Star& star) {
 
         // Belirgin bir sinyal silinir ve zemin yeniden ölçülür: birkaç sektörlük bir eğride güçlü bir sinyal
         // binlerce komşu periyotta da görünür, zemini kendisi yükseltir. Zayıf sinyalde bu pahalı adım atlanır.
-        const bool standout = score_of(signal.snr, floor, best.height, signal.width, length) > STANDOUT;
+        const bool standout = score_of(signal.snr, floor, best.height, length) > STANDOUT;
         if (standout) {
             for (double start = signal.start; start < sums.n; start += signal.period) erase(grid, start, signal.width);
             sums = Sums(grid);
@@ -728,7 +726,7 @@ std::vector<Candidate> search(const LightCurve& curve, const Star& star) {
         }
         if (planet) {
             const double center = origin + (signal.start + (signal.width - 1) / 2.0) * EXPOSURE_DAYS;
-            const double score = score_of(signal.snr, floor, best.height, signal.width, length);
+            const double score = score_of(signal.snr, floor, best.height, length);
             found.push_back({score, period, center, signal.width * EXPOSURE_DAYS, signal.snr, radius});
         }
         (planet ? orbits : rejected).push_back(signal);

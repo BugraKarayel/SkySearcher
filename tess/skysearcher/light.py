@@ -27,7 +27,6 @@ SHORTEST_BINARY = 0.2  # gün. Periyot katı yoklaması bu periyoda kadar iner.
 USUAL_FLOOR = 5.0  # periyot tablosunun olağan zemini (sinyal/gürültü)
 PROMINENCE = 0.2  # zeminden yüksekliğin (sigma) puandaki payı
 ODD_LENGTH = 2.0  # puandan bu kadar çarpı |ln(süre / beklenen süre)| düşülür
-SLOW_NOISE = 0.5  # puandan bu kadar çarpı ln(süre / 80 dakika) düşülür: uzun çukuru yavaş gürültü kolay taklit eder
 USUAL_LENGTH = 0.8  # rastgele yönlenmiş yörüngede ortalama süre / yıldızın ortasından geçen transitin süresi
 SMALLEST_SNR = 5.0  # bunun altındaki sinyal gürültüden ayırt edilemez
 LONGEST = 1.2  # denenen en uzun çukur / yıldızın ortasından geçen transitin süresi
@@ -35,14 +34,13 @@ STANDOUT = 8.5  # puanı bunu geçemeyen zayıf sinyal için periyot tablosu yen
 FINALISTS = 15  # son ince adıma kalan tepe sayısı
 
 
-def score_of(snr, floor, height, width, length):
-    """Adayın puanı: sinyal/gürültünün, o periyotta gürültünün kendi başına ulaştığı zemini ne kadar aştığı.
+def score_of(snr, floor, height, length):
+    """Adayın puanı: sinyal/gürültü, o periyotta gürültünün kendi başına ulaştığı zemini ne kadar aşıyor?
 
-    height : silinen sinyalden sonra ölçülen zeminden kaç sigma yüksek?
-    width  : çukurun süresi (kadans). length: aynı sürenin beklenene oranı.
+    floor  : zemin, sinyal silinmeden önce. height: sinyal silindikten sonraki zeminden kaç sigma yüksek?
+    length : çukurun süresinin beklenen süreye oranı.
     """
-    slow = SLOW_NOISE * np.log(width * EXPOSURE_DAYS * 24 * 60 / 80)
-    return float(snr - (floor - USUAL_FLOOR) + PROMINENCE * height - ODD_LENGTH * abs(np.log(length)) - slow)
+    return float(snr - (floor - USUAL_FLOOR) + PROMINENCE * height - ODD_LENGTH * abs(np.log(length)))
 
 
 def regular_grid(lc):
@@ -439,7 +437,7 @@ def light(lc, star, peaks=100, rounds=8, strong=9.0):
         )
         for i in reversed(again):
             del found[i], orbits[i]
-        standout = score_of(snr, floor, height, width, length) > STANDOUT
+        standout = score_of(snr, floor, height, length) > STANDOUT
         if standout:
             # Belirgin bir sinyal silinir ve zemin yeniden ölçülür. Birkaç sektörlük bir eğride güçlü bir sinyal
             # binlerce komşu periyotta da görünür, zemini kendisi yükseltir ve kendi puanını düşürür. Zayıf bir
@@ -451,7 +449,7 @@ def light(lc, star, peaks=100, rounds=8, strong=9.0):
             height = (snr - level[place]) / spread
         if planet:
             center = lc.time[0] + (start + (width - 1) / 2) * EXPOSURE_DAYS
-            score = score_of(snr, floor, height, width, length)
+            score = score_of(snr, floor, height, length)
             found.append(Candidate(score, days, center, width * EXPOSURE_DAYS, float(snr), float(radius)))
         (orbits if planet else rejected).append((period, width))
         if not standout or height < strong:
