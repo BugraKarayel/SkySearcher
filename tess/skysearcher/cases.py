@@ -4,6 +4,7 @@
              parçaları karıştırılmış kopyalarıdır. Yanlış alarm eşiği bunlardan çıkar.
   injected : sakin bir yıldızın HAM eğrisine yapay transit eklenir, sonra temizlenir.
              Böylece temizlemenin transite verdiği zarar da ölçüye girer.
+  near     : aynısı, ama gezegen yaşanabilir bölgenin hemen içindeki sıcak yörüngelerde.
   planet   : gerçek gezegenli yıldız. Cevap NASA kataloğundan gelir.
   grazing  : sakin bir yıldızın ham eğrisine, yıldızın kenarını sıyıran bir çift yıldız eklenir.
   short    : aynısının 0,2-2 günlük periyotlu, sığ olanı. İkisinde de doğru cevap "gezegen yok"tur.
@@ -19,12 +20,12 @@ import batman
 import numpy as np
 import pandas as pd
 
-from .catalog import AU_IN_SUN_RADII, HABITABLE, SUN_RADIUS_IN_EARTHS, insolation_at, period_at, transit_hours
+from .catalog import AU_IN_SUN_RADII, HABITABLE, SEARCH, SUN_RADIUS_IN_EARTHS, insolation_at, period_at, transit_hours
 from .lightcurve import EXPOSURE_DAYS, LightCurve, clean
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 SEED = 2026
-KINDS = ("empty", "injected", "planet", "decoy", "grazing", "short")  # sıra değişmez: rastgele tohum buna bağlı
+KINDS = ("empty", "injected", "planet", "decoy", "grazing", "short", "near")  # sıra değişmez: rastgele tohum buna bağlı
 RADIUS_RANGE = (0.7, 1.7)  # Dünya yarıçapı. Yaklaşık 1,6'nın üstü çoğunlukla kayalık değildir.
 BINARY_RADIUS_RANGE = (0.8, 4.0)  # sıyıran tutulma, bu yarıçapta bir gezegen kadar derin görünür
 SHORT_DEPTH = (5e-5, 2e-3)
@@ -162,15 +163,15 @@ def inject_binary(raw, star, rng, short=False):
             return LightCurve(raw.time, raw.flux * (1 - lost), raw.segment)
 
 
-def inject(raw, star, rng):
-    """Yaşanabilir bölgeye rastgele bir gezegen koyar. En az üç transiti ölçülmüş olmalı.
+def inject(raw, star, rng, light=HABITABLE):
+    """Aldığı ışık `light` aralığında olan rastgele bir gezegen koyar. En az üç transiti ölçülmüş olmalı.
 
     Bazı yıldızlar üç transite ancak yeter. Uzun denemeden sonra iki transit de kabul edilir: o gezegen
     bulunamaz ve kaçırılmış sayılır, yani yıldızın gerçek sınırı ölçüye girer.
     """
     for trial in range(2000):
         radius = np.exp(rng.uniform(*np.log(RADIUS_RANGE)))
-        insolation = np.exp(rng.uniform(*np.log(HABITABLE)))
+        insolation = np.exp(rng.uniform(*np.log(light)))
         impact = rng.uniform(0, 1)
         period = period_at(insolation, star)
         t0 = raw.time[0] + rng.uniform(0, period)
@@ -210,8 +211,8 @@ def scramble(lc, rng):
 def make_case(tic, kind, index, star, signals=None, data=DATA):
     raw = load_raw(tic, data)
     rng = np.random.default_rng([SEED, int(tic), KINDS.index(kind), index])
-    if kind == "injected":
-        lc, signal = inject(raw, star, rng)
+    if kind in ("injected", "near"):
+        lc, signal = inject(raw, star, rng, HABITABLE if kind == "injected" else (HABITABLE[1], SEARCH[1]))
         return Case(tic, kind, index, star, clean(lc), [signal])
     if kind in ("grazing", "short"):
         return Case(tic, kind, index, star, clean(inject_binary(raw, star, rng, kind == "short")))

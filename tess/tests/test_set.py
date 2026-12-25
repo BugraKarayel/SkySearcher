@@ -6,7 +6,7 @@ import pytest
 from skysearcher.cases import (
     DATA, Case, Signal, _blocked, _eclipse, inject, load_raw, load_tables, raw_path, scramble, transit_model
 )
-from skysearcher.catalog import file_url, insolation_at, period_at
+from skysearcher.catalog import HABITABLE, SEARCH, file_url, insolation_at, period_at
 from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize, threshold
 from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
@@ -113,6 +113,11 @@ def test_injection_is_repeatable_and_observed_three_times():
     signal = first[1]
     assert (raw.time[-1] - signal.t0) / signal.period >= 2
     assert 0.22 <= signal.insolation <= 1.5 and 0.7 <= signal.radius <= 1.7
+
+
+def test_planets_can_be_placed_inside_the_habitable_zone():
+    _, signal = inject(fake_star(), DWARF, np.random.default_rng(5), (HABITABLE[1], SEARCH[1]))
+    assert HABITABLE[1] <= signal.insolation <= SEARCH[1]
 
 
 def test_scramble_keeps_the_noise_and_breaks_the_period():
@@ -249,7 +254,7 @@ def test_file_address():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.tic.duplicated().any()
-    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2"}
+    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.tic.isin(signals.tic).any()
     assert (stars[stars.scan].best_snr > 7).all()
@@ -283,7 +288,7 @@ def test_methods_are_compared_on_shared_cases_only():
 
 # 8 numaralı sahte yıldızın gürültüsünde eşiği geçen bir tepe yok. Eşik gereği bazı tohumlarda olur.
 CALM = 8
-RANGED = DWARF | dict(period_min=float(period_at(2.5, DWARF)), period_max=float(period_at(0.15, DWARF)))
+RANGED = DWARF | dict(period_min=float(period_at(SEARCH[1], DWARF)), period_max=float(period_at(SEARCH[0], DWARF)))
 
 
 def with_planets(raw, *planets):

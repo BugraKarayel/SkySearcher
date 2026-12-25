@@ -90,7 +90,7 @@ def grade(case, candidates):
     return rows
 
 
-def case_list(split, nulls=2, injections=1, binaries=0, limit=None, data=DATA):
+def case_list(split, nulls=2, injections=1, binaries=0, near=0, limit=None, data=DATA):
     """`split`: bir veya birkaç bölümün listesi. Sınavdaki örneklerin (tic, tür, index) listesi. `limit`, her gruptan alınacak yıldız sayısı.
 
     Liste turlara göre sıralıdır: önce her yıldızın ilk örnekleri gelir.
@@ -101,8 +101,9 @@ def case_list(split, nulls=2, injections=1, binaries=0, limit=None, data=DATA):
         stars = stars.groupby("group").head(limit)
     quiet = stars[stars.group == "quiet"].tic
     jobs = [(int(star.tic), star.group, 0) for star in stars[stars.group != "quiet"].itertuples()]
-    for i in range(max(nulls, injections, binaries)):
+    for i in range(max(nulls, injections, binaries, near)):
         jobs += [(int(tic), "injected", i) for tic in quiet if i < injections]
+        jobs += [(int(tic), "near", i) for tic in quiet if i < near]
         jobs += [(int(tic), "empty", i) for tic in quiet if i < nulls]
         jobs += [(int(tic), kind, i) for kind in ("grazing", "short") for tic in quiet if i < binaries]
     return jobs
@@ -124,10 +125,10 @@ def _work(job):
     return [row | {"seconds": seconds} for row in grade(case, candidates)]
 
 
-def run(name, split, nulls=2, injections=1, binaries=0, limit=None, workers=None, data=DATA, progress=None):
+def run(name, split, nulls=2, injections=1, binaries=0, near=0, limit=None, workers=None, data=DATA, progress=None):
     """Bütün örnekleri işler. `progress` dosyası verilirse yarıda kalan sınav kaldığı yerden sürer."""
     rows, done = [], set()
-    jobs = case_list(split, nulls, injections, binaries, limit, data)
+    jobs = case_list(split, nulls, injections, binaries, near, limit, data)
     if progress and Path(progress).exists():
         rows = [json.loads(line) for line in Path(progress).read_text(encoding="utf-8").splitlines()]
         rows = [row for row in rows if (row["tic"], row["kind"], row["index"]) in set(jobs)]
@@ -189,6 +190,8 @@ def summarize(results, rate=FALSE_ALARM, rounds=1000):
     }
     if "planet" in kind:
         summary["real_planets_found"] = [int((kind["planet"].match_score > cut).sum()), len(kind["planet"])]
+    if "near" in kind:
+        summary["recall_near"] = [float((kind["near"].match_score > cut).mean()), len(kind["near"])]
     if "decoy" in kind:
         summary["decoys_accepted"] = [int((kind["decoy"].score > cut).sum()), len(kind["decoy"])]
     for name in ("grazing", "short"):
@@ -251,6 +254,7 @@ def main():
     parser.add_argument("--nulls", type=int, default=2, help="sakin yıldız başına gezegensiz eğri")
     parser.add_argument("--injections", type=int, default=1, help="sakin yıldız başına yapay gezegen")
     parser.add_argument("--binaries", type=int, default=0, help="sakin yıldız başına, her türden yapay çift yıldız")
+    parser.add_argument("--near", type=int, default=0, help="sakin yıldız başına, yaşanabilir bölgenin içinde yapay gezegen")
     parser.add_argument("--limit", type=int, help="hızlı deneme: her gruptan en çok bu kadar yıldız")
     parser.add_argument("--workers", type=int, help="aynı anda çalışacak süreç sayısı")
     parser.add_argument("--out", default="results", help="sonuç klasörü")
@@ -264,7 +268,7 @@ def main():
     if args.fresh:
         progress.unlink(missing_ok=True)
     results = run(
-        args.detector, args.split, args.nulls, args.injections, args.binaries, args.limit, args.workers, progress=progress
+        args.detector, args.split, args.nulls, args.injections, args.binaries, args.near, args.limit, args.workers, progress=progress
     )
     summary = {"detector": args.detector, "split": "+".join(args.split)} | summarize(results) | benchmark(args.detector)
     results.to_csv(out / f"{stem}.csv", index=False)

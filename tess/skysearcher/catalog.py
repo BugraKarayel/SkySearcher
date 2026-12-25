@@ -28,9 +28,12 @@ FULL_FRAME = "https://stpubdata.s3.amazonaws.com/mast/hlsp/tess-spoc"  # tam kar
 FULL_FRAME_SECTORS = range(27, 82)  # öncekiler 30 dakikada bir ölçer, sonrakiler henüz yayımlanmadı
 
 # Yıldızın aldığı ışık, Dünya = 1. HABITABLE: Kopparapu ve ark. (2013) iyimser sınırlarına yakın.
-# SEARCH: yıldız parametrelerindeki hatayı karşılamak için biraz daha geniş arama aralığı.
+# SEARCH: aranan aralık. Dışta yıldız parametrelerindeki hata için pay var. İçte yaşanabilir bölgeden sıcak ama yakın
+# yörüngeler de aranır (karşılaştırma: Venüs 1,9, Merkür 6,7). EXAM: sınavın gezegenli yıldızları bu aralığa göre seçildi.
+# Arama genişlese de bu değişmez, yoksa görülmüş ve görülmemiş yıldızlar karışır.
 HABITABLE = (0.22, 1.5)
-SEARCH = (0.15, 2.5)
+SEARCH = (0.15, 6.0)
+EXAM = (0.15, 2.5)
 
 SUN_RADIUS_IN_EARTHS = 109.076
 AU_IN_SUN_RADII = 215.032
@@ -264,7 +267,9 @@ def select(n_quiet=600, seed=2028):
     signals = known_signals(stars)
 
     chosen = stars["scan"] = (stars.best_snr > NEEDED_SNR) & (transits >= NEEDED_TRANSITS)
-    small = signals[(signals.kind == "planet") & signals.in_search & (signals.planet_radius < 4)]
+    host = stars.set_index("tic").loc[signals.tic].set_index(signals.index)
+    near = signals.period.between(period_at(EXAM[1], host), period_at(EXAM[0], host))
+    small = signals[(signals.kind == "planet") & near & (signals.planet_radius < 4)]
     small = small[(small.expected_snr > NEEDED_SNR) & (small.expected_transits >= NEEDED_TRANSITS)]
     planet = stars.tic.isin(small.tic)
     real = set(signals[signals.kind != "false"].tic)
@@ -297,4 +302,11 @@ def add_final2(stars, signals, seed=2030):
     free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(1800, random_state=seed)
     stars.loc[free.index, "group"] = "quiet"
     stars.loc[free.index, "split"] = np.where(np.arange(len(free)) < 1000, "limit", "final2")
+    return stars
+
+
+def add_final3(stars, signals, seed=2031):
+    """Dördüncü sınav. Kalan sakin yıldızlardan 800'ü `final3` bölümüne girer."""
+    free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(800, random_state=seed)
+    stars.loc[free.index, ["group", "split"]] = "quiet", "final3"
     return stars
