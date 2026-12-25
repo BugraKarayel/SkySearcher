@@ -18,9 +18,13 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] Çift yıldız elemesi: V biçimi ve periyot katı yoklamaları
 - [x] Büyük tarama: 5.496 soğuk yıldızın tamamı ([rapor](survey/README.md))
 - [x] Hızlı dönen lekeli yıldızlar için dalga ayıklama, üçte bir oranında kısalan temizlik
+- [x] TESS sürümü: 5.650 yıldızın taraması ([tess klasörü](tess/README.md))
 
 Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
 başka bir veriyle bakılmaya değer olarak listelendi.
+
+Bu sayfa Kepler sürümünü anlatır. NASA'nın TESS teleskobuna uyarlanan sürüm `tess/` klasöründe kendi kodu, testleri,
+sonuçları ve [açıklamasıyla](tess/README.md) duruyor.
 
 ## Kurulum
 

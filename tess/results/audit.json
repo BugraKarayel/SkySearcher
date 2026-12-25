@@ -1,0 +1,22 @@
+{
+  "yildiz": 823,
+  "gurultu_orani_ortanca": 0.8678407356333127,
+  "gurultu_korelasyonu": 0.9669462103133842,
+  "gercek_gezegen_derinlik_orani_ortanca": 0.9535083443176352,
+  "gercek_gezegen_sayisi": 21,
+  "gercek_gezegen_3sigma_ustu": 21,
+  "gurultusu_katalogun_iki_katini_asan_yildiz": 11,
+  "temizlikten_sonra_kalan_transit_ortanca": 0.9380242092652172,
+  "eklenen_snr_ceyrekleri": [
+    1.4479320340330324,
+    2.2731732449268622,
+    3.916364670535625,
+    6.91845231901253,
+    10.646171856131478
+  ],
+  "eklenen_snr_7_ustu": 0.24666666666666667,
+  "eklenen_periyot_araligi": [
+    4.946744888376341,
+    170.53159064764608
+  ]
+}
