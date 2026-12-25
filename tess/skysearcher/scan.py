@@ -22,7 +22,7 @@ from .catalog import HABITABLE, insolation_at
 from .light import light
 from .lightcurve import clean
 
-SCORE_LIMIT = 10.8  # dev ve tune yıldızlarında gezegensiz eğrilerin %1'inin geçebildiği puan
+SCORE_LIMIT = 10.6  # `limit` yıldızlarında gezegensiz eğrilerin %1'inin geçebildiği puan
 
 
 def describe(candidate, star):

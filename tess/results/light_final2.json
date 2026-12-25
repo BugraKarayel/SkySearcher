@@ -1,0 +1,251 @@
+{
+ "split": "final2",
+ "stars": 800,
+ "sinirlar": "limit bölümündeki 1000 yıldızın karıştırılmış eğrilerinde %1 yanlış alarm",
+ "surumler": {
+  "eski arama, eski veri": {
+   "threshold": 10.572,
+   "false_alarms": [
+    21,
+    1600
+   ],
+   "recall": [
+    183,
+    800
+   ],
+   "recall_snr_5_12": [
+    667,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0082,
+     489
+    ],
+    "5-7": [
+     0.2164,
+     998
+    ],
+    "7-9": [
+     0.5619,
+     493
+    ],
+    "9-12": [
+     0.8217,
+     359
+    ],
+    "12-1000": [
+     0.9508,
+     61
+    ]
+   },
+   "grazing_accepted": [
+    31,
+    800
+   ],
+   "short_accepted": [
+    7,
+    800
+   ],
+   "search_seconds_median": 0.127
+  },
+  "yeni arama, eski veri": {
+   "threshold": 10.543,
+   "false_alarms": [
+    18,
+    1600
+   ],
+   "recall": [
+    204,
+    800
+   ],
+   "recall_snr_5_12": [
+    751,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0164,
+     489
+    ],
+    "5-7": [
+     0.2766,
+     998
+    ],
+    "7-9": [
+     0.6349,
+     493
+    ],
+    "9-12": [
+     0.8357,
+     359
+    ],
+    "12-1000": [
+     0.9508,
+     61
+    ]
+   },
+   "grazing_accepted": [
+    24,
+    800
+   ],
+   "short_accepted": [
+    5,
+    800
+   ],
+   "search_seconds_median": 0.148
+  },
+  "eski arama, yeni veri": {
+   "threshold": 10.726,
+   "false_alarms": [
+    21,
+    1600
+   ],
+   "recall": [
+    203,
+    800
+   ],
+   "recall_snr_5_12": [
+    748,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0102,
+     489
+    ],
+    "5-7": [
+     0.2745,
+     998
+    ],
+    "7-9": [
+     0.6268,
+     493
+    ],
+    "9-12": [
+     0.8496,
+     359
+    ],
+    "12-1000": [
+     0.9508,
+     61
+    ]
+   },
+   "grazing_accepted": [
+    27,
+    800
+   ],
+   "short_accepted": [
+    7,
+    800
+   ],
+   "search_seconds_median": 0.151
+  },
+  "yeni arama, yeni veri": {
+   "threshold": 10.556,
+   "false_alarms": [
+    20,
+    1600
+   ],
+   "recall": [
+    222,
+    800
+   ],
+   "recall_snr_5_12": [
+    844,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0184,
+     489
+    ],
+    "5-7": [
+     0.3497,
+     998
+    ],
+    "7-9": [
+     0.6978,
+     493
+    ],
+    "9-12": [
+     0.8524,
+     359
+    ],
+    "12-1000": [
+     0.9508,
+     61
+    ]
+   },
+   "grazing_accepted": [
+    25,
+    800
+   ],
+   "short_accepted": [
+    8,
+    800
+   ],
+   "search_seconds_median": 0.174
+  }
+ },
+ "fark": {
+  "genel": {
+   "eski arama, eski veri -> yeni arama, eski veri": {
+    "points": 2.62,
+    "interval_95": [
+     1.5,
+     3.88
+    ],
+    "gained": 23,
+    "lost": 2
+   },
+   "eski arama, eski veri -> eski arama, yeni veri": {
+    "points": 2.5,
+    "interval_95": [
+     1.25,
+     3.75
+    ],
+    "gained": 23,
+    "lost": 3
+   },
+   "eski arama, eski veri -> yeni arama, yeni veri": {
+    "points": 4.88,
+    "interval_95": [
+     3.25,
+     6.5
+    ],
+    "gained": 43,
+    "lost": 4
+   }
+  },
+  "S/N 5-12": {
+   "eski arama, eski veri -> yeni arama, eski veri": {
+    "points": 5.25,
+    "interval_95": [
+     3.81,
+     6.62
+    ],
+    "gained": 109,
+    "lost": 25
+   },
+   "eski arama, eski veri -> eski arama, yeni veri": {
+    "points": 5.06,
+    "interval_95": [
+     3.56,
+     6.62
+    ],
+    "gained": 112,
+    "lost": 31
+   },
+   "eski arama, eski veri -> yeni arama, yeni veri": {
+    "points": 11.06,
+    "interval_95": [
+     9.19,
+     13.06
+    ],
+    "gained": 210,
+    "lost": 33
+   }
+  }
+ }
+}

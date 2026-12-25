@@ -26,17 +26,23 @@ plt.rcParams |= {
 
 
 def recall_by_strength():
-    """Sınavda bulunan yapay gezegen oranı, sinyalin gücüne göre."""
-    report = json.loads((RESULTS / "light_final.json").read_text(encoding="utf-8"))
-    parts = report["yeni"]["recall_by_snr"]
-    names = [k.replace("15-1000", "15 üstü").replace("0-5", "5 altı") for k in parts]
-    share, count = np.array(list(parts.values())).T
-    fig, ax = plt.subplots(figsize=(7, 3.6))
-    ax.bar(names, 100 * share, width=0.55, color=BLUE)
-    for i, (value, n) in enumerate(zip(share, count)):
-        ax.text(i, 100 * value + 2, f"%{100 * value:.0f}", ha="center")
+    """Son sınavda bulunan yapay gezegen oranı, sinyalin gücüne göre: önceki ve bu sürüm yan yana."""
+    versions = json.loads((RESULTS / "light_final2.json").read_text(encoding="utf-8"))["surumler"]
+    both = (("eski arama, eski veri", "Önceki sürüm", DOT), ("yeni arama, yeni veri", "Bu sürüm", BLUE))
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    for k, (name, label, color) in enumerate(both):
+        parts = versions[name]["recall_by_snr"]
+        share, count = np.array(list(parts.values())).T
+        place = np.arange(len(parts)) + (k - 0.5) * 0.4
+        ax.bar(place, 100 * share, width=0.37, color=color, label=label)
+        for x, value in zip(place, share):
+            ax.text(x, 100 * value + 2, f"%{100 * value:.0f}", ha="center", fontsize=10, bbox=dict(fc="white", ec="none", pad=0.6), zorder=3)
+    for i, n in enumerate(count):
         ax.text(i, -17, f"{n:.0f} gezegen", ha="center", color=MUTED, fontsize=9.5)
-    ax.set(ylim=(0, 112), yticks=(0, 50, 100), yticklabels=("%0", "%50", "%100"), title="Bulunan yapay gezegenlerin oranı")
+    names = [k.replace("12-1000", "12 üstü").replace("0-5", "5 altı") for k in parts]
+    ax.set(ylim=(0, 112), yticks=(0, 50, 100), yticklabels=("%0", "%50", "%100"), xticks=range(len(names)), xticklabels=names)
+    ax.set_title("Bulunan yapay gezegenlerin oranı", pad=26)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.01, 0.99), ncols=2, frameon=False, handlelength=1, handleheight=1)
     ax.set_xlabel("Sinyalin gürültüye oranı", labelpad=20)
     ax.tick_params(length=0)
     ax.grid(axis="y", color=GRID, lw=0.8)
@@ -99,8 +105,8 @@ def main():
     folded_transits((
         (150428135, 37.42, "TOI-700 d, bilinen gezegen: 37,42 gün", BLUE),
         (405763009, 65.46, "TOI-2433.01, bilinen aday: 65,46 gün", BLUE),
-        (441503832, 22.14, "TIC 441503832, zayıf sinyal: 22,14 gün", ORANGE),
         (286201103, 7.22, "TIC 286201103, zayıf sinyal: 7,22 gün", ORANGE),
+        (198207255, 8.99, "TIC 198207255, zayıf sinyal: 8,99 gün", ORANGE),
     ))
 
 

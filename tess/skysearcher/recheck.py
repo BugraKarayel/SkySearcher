@@ -3,8 +3,9 @@
     python -m skysearcher.recheck --tic 259902632
 
 Arama 81. sektöre kadar tam kare görüntüleri de kullanır, sonrasında yalnızca 2 dakikalık ölçümleri. Daha yeni
-görüntülerin eğrilerini MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal gerçekse geçiş, önceden hesaplanan anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana
-yazılır: QLP orada da geçişi göremiyorsa yeni sektördeki yokluğu zayıf kanıttır.
+görüntülerin eğrilerini MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal gerçekse geçiş, önceden hesaplanan
+anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana yazılır: QLP orada da geçişi göremiyorsa
+yeni sektördeki yokluğu zayıf kanıttır.
 """
 import argparse
 import io
@@ -28,12 +29,15 @@ def read_qlp(tic, sector):
 
     name = f"{tic:016d}"
     folder = "/".join(name[i : i + 4] for i in range(0, 16, 4))
-    try:
-        content = get(f"{QLP}/s{sector:04d}/{folder}/hlsp_qlp_tess_ffi_s{sector:04d}-{name}_tess_v01_llc.fits")
-    except requests.HTTPError as error:
-        if error.response.status_code == 404:
-            return None
-        raise
+    for version in ("v01", "v02"):  # bazı sektörler yeniden işlendi, onların yalnızca ikinci sürümü duruyor
+        try:
+            content = get(f"{QLP}/s{sector:04d}/{folder}/hlsp_qlp_tess_ffi_s{sector:04d}-{name}_tess_{version}_llc.fits")
+            break
+        except requests.HTTPError as error:
+            if error.response.status_code != 404:
+                raise
+    else:
+        return None
     with fits.open(io.BytesIO(content)) as hdu:
         data = hdu[1].data
         time, flux = (np.asarray(data[n], float) for n in ("TIME", "SAP_FLUX"))
