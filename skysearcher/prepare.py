@@ -14,7 +14,7 @@ import pandas as pd
 import requests
 
 from .cases import DATA, load_raw, load_tables
-from .catalog import select, select_fresh
+from .catalog import select, select_final, select_fresh
 
 _local = threading.local()
 
@@ -40,6 +40,8 @@ def main():
     if args.reselect:
         stars, signals = select()
         more_stars, more_signals = select_fresh(set(stars.kepid))
+        stars, signals = pd.concat([stars, more_stars]), pd.concat([signals, more_signals])
+        more_stars, more_signals = select_final(set(stars.kepid))
         stars, signals = pd.concat([stars, more_stars]), pd.concat([signals, more_signals])
         stars.to_csv(DATA / "stars.csv", index=False, float_format="%.6g")
         signals.to_csv(DATA / "signals.csv", index=False)

@@ -142,6 +142,28 @@ def select_fresh(used, n_quiet=200, hottest=5000, seed=2027):
     return _finish(pd.concat([quiet.assign(group="quiet", split="fresh"), table]), koi)
 
 
+def select_final(used, seed=2028, hottest=5400):
+    """Üçüncü set. İlk ikisinde (`used`) olmayan yıldızlardan ayar için `tune2`, sınav için `final`.
+
+    Soğuk yıldızların (4.200 K altı) hepsi büyük taramada görüldü, ama buradakiler hiçbir ayarda kullanılmadı.
+    `final` bölümünün yarısı ise 4.200-4.500 K arasındaki, daha önce hiç indirilmemiş yıldızlardır.
+    """
+    stars = cool_stars(hottest).sort_values("kepid").set_index("kepid", drop=False)
+    koi = known_signals(stars)
+    stars = stars[~stars.kepid.isin(used)]
+    koi = koi[koi.kepid.isin(stars.index)]
+    quiet, planet, decoy = groups(stars, koi)
+    cool = quiet[quiet.teff < 4200].sample(400, random_state=seed)
+    warm = quiet[quiet.teff.between(4200, 4500)].sample(200, random_state=seed)
+    decoy = decoy.sample(160, random_state=seed)
+    parts = [
+        cool[:200].assign(group="quiet", split="tune2"), decoy[:40].assign(group="decoy", split="tune2"),
+        cool[200:].assign(group="quiet", split="final"), warm.assign(group="quiet", split="final"),
+        planet.assign(group="planet", split="final"), decoy[40:].assign(group="decoy", split="final"),
+    ]
+    return _finish(pd.concat(parts), koi)
+
+
 def download(kepid, root, session=None):
     """Bir yıldızın uzun kadans dosyalarını indirir (yaklaşık 7 MB). İnenleri atlar."""
     name = f"{int(kepid):09d}"

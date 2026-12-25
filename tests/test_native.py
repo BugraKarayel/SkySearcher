@@ -7,7 +7,7 @@ from skysearcher.build import build
 from skysearcher.light import light
 from skysearcher.lightcurve import clean
 
-from .test_set import RANGED, binary, fake_star, with_planets
+from .test_set import RANGED, binary, fake_star, fast_rotator, with_planets
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -32,8 +32,8 @@ def assert_same(found, expected):
         assert a.radius == pytest.approx(b.radius, rel=0.01)
 
 
-def test_cleaning_is_the_same():
-    raw = fake_star()
+@pytest.mark.parametrize("raw", (fake_star(), fast_rotator()), ids=("sakin", "hızlı dönen"))
+def test_cleaning_is_the_same(raw):
     expected, found = clean(raw), native.clean(raw)
     assert np.array_equal(found.time, expected.time)
     assert np.array_equal(found.segment, expected.segment)

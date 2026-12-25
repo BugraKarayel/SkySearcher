@@ -58,6 +58,24 @@ def test_a_fast_rotator_is_flattened_too():
     assert noise_3h(lc.flux) < 1.5 * 300e-6 / np.sqrt(6)
 
 
+def fast_rotator(seed=0, turn=1.1):
+    """Günde neredeyse bir kez dönen, iki lekeli yıldız: hiçbir eğilim penceresi bu dalgayı izleyemez."""
+    raw = fake_star(seed, spots=0)
+    angle = 2 * np.pi * raw.time / turn
+    raw.flux += 0.01 * np.sin(angle) + 0.004 * np.sin(2 * angle + 1)
+    return raw
+
+
+def test_waves_of_a_fast_rotator_are_removed():
+    lc = clean(fast_rotator())
+    assert noise_3h(lc.flux) < 1.2 * 300e-6 / np.sqrt(6)
+
+
+def test_waves_are_only_removed_from_restless_stars(monkeypatch):
+    monkeypatch.setattr("skysearcher.lightcurve.remove_waves", lambda lc: pytest.fail("sakin yıldızda dalga arandı"))
+    clean(fake_star())
+
+
 def test_cleaning_removes_flares_but_never_dips():
     raw = fake_star()
     raw.flux[5000:5003] += 0.02
@@ -154,7 +172,7 @@ def test_a_guessing_detector_gets_almost_nothing():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.kepid.duplicated().any()
-    assert set(stars.split) == {"dev", "test", "tune", "fresh"}
+    assert set(stars.split) == {"dev", "test", "tune", "fresh", "tune2", "final"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.kepid.isin(signals.kepid).any()
     own = signals[signals.in_search].merge(stars, on="kepid")
@@ -203,6 +221,12 @@ def test_light_finds_a_planet_and_its_size():
     best = max(light(lc, RANGED), key=lambda c: c.score)
     assert compare(lc, best, Signal(47.0, 12.0, 0.17)) == "match"
     assert best.score > 9.2 and best.radius == pytest.approx(1.4, rel=0.15)
+
+
+def test_light_finds_a_planet_of_a_fast_rotator():
+    best = max(light(with_planets(fast_rotator(CALM), (47.0, 12.0, 1.6)), RANGED), key=lambda c: c.score)
+    assert best.period == pytest.approx(47, rel=1e-3) and best.score > 9.2
+    assert best.radius == pytest.approx(1.6, rel=0.15)
 
 
 def test_light_looks_behind_a_brighter_inner_planet():

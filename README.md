@@ -17,6 +17,7 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] C++ çekirdeği: temizlik ve arama
 - [x] Çift yıldız elemesi: V biçimi ve periyot katı yoklamaları
 - [x] Büyük tarama: 5.496 soğuk yıldızın tamamı ([rapor](survey/README.md))
+- [x] Hızlı dönen lekeli yıldızlar için dalga ayıklama, üçte bir oranında kısalan temizlik
 
 Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
 başka bir veriyle bakılmaya değer olarak listelendi.
@@ -28,7 +29,7 @@ python -m venv .venv
 .venv\Scripts\activate          (Linux ve macOS: source .venv/bin/activate)
 pip install -r requirements.txt
 python -m pytest                veri indirmeden çalışır
-python -m skysearcher.prepare   ışık eğrilerini indirir: yaklaşık 5,3 GB trafik, diskte 360 MB
+python -m skysearcher.prepare   ışık eğrilerini indirir: yaklaşık 11 GB trafik, diskte 720 MB
 python -m skysearcher.audit     seti NASA kataloğuyla karşılaştırır
 ```
 
@@ -55,16 +56,22 @@ Bu 377 yıldızın yanına, çift yıldız elemesini ayarlamak ve sınamak için
 yıldızlardaki sahte sinyallerin neredeyse tamamı ilk sette kullanıldığı için yeni sahteler ve gezegenler
 5.000 K'ye kadar olan yıldızlardan geliyor. Yeni sakin yıldızlar yine 4.200 K altında.
 
+Temizleme adımı değişince 765 yıldız daha eklendi (`tune2` ve `final`). Soğuk yıldızların tamamı büyük taramada
+görüldüğü için `final` bölümündeki sakin yıldızların yarısı 4.200-4.500 K arasından seçildi: onlara daha önce hiç
+bakılmamıştı. Yeni sahteler ve gezegenler 5.400 K'ye kadar olan yıldızlardan.
+
 | Bölüm | Sakin | Gezegen | Sahte | Ne zaman kullanılır |
 |---|---|---|---|---|
 | `dev` | 100 | 10 | 16 | Ayar |
 | `tune` | 0 | 5 | 51 | Ayar |
 | `test` | 200 | 20 | 31 | İlk sınav. Görüldü, artık bağımsız değil. |
 | `fresh` | 200 | 11 | 102 | Çift yıldız elemesinin sınavı. Bu da artık görüldü. |
+| `tune2` | 200 | 0 | 40 | Ayar |
+| `final` | 400 | 5 | 120 | Yeni temizleme adımının sınavı. Bu da artık görüldü. |
 
 Yapay gezegenler 0,7-1,7 Dünya yarıçapında ve Dünya'nın aldığı ışığın 0,22-1,5 katını alacak uzaklıktadır.
 
-**Kural:** ayar yaparken yalnızca `dev` ve `tune` kullanılır. Sınav bölümü en sonda bir kez çalıştırılır,
+**Kural:** ayar yaparken yalnızca `dev`, `tune` ve `tune2` kullanılır. Sınav bölümü en sonda bir kez çalıştırılır,
 yoksa algoritma sınavı ezberler ve sonuç gerçeği göstermez. Algoritma yeniden değişirse yeni yıldız gerekir.
 
 ## Ölçüt
@@ -153,9 +160,37 @@ sürüm aynı örnekleri gördü. Eşik ikisinde de aynı çıktı (%1 yanlış 
 - İlk sınavda gezegen sanılan 8 sahtenin 7'si de artık eleniyor (kalan: 5513833), 24 gerçek gezegenin yine
   22'si bulunuyor. Bu yıldızlar yoklamaların fikir kaynağı olduğu için bağımsız kanıt sayılmaz.
 
+### Üçüncü sınav: yeni temizleme adımı
+
+525 `final` yıldızında bir kez çalıştırıldı. Eski ve yeni sürüm aynı 1.200 yapay gezegeni ve 1.600 gezegensiz eğriyi gördü.
+Arama aynı, yalnızca temizlik değişti. Eşik ikisinde de aynı çıktı (%1 yanlış alarmda 9,53).
+
+| | Eski temizlik | Yeni temizlik |
+|---|---|---|
+| Bulunan yapay gezegen | 501/1.200 (%41,8) | 503/1.200 (%41,9) |
+| Gezegen sanılan gerçek sahte sinyal | 2/120 | 2/120 |
+| Gezegen sanılan yapay sıyıran çift yıldız | 11/400 | 11/400 |
+| Gezegen sanılan yapay kısa periyotlu çift yıldız | 1/400 | 1/400 |
+| Bulunan gerçek gezegen | 4/5 | 4/5 |
+| Temizlik süresi, yıldız başına | 36 ms | 26 ms |
+
+- **Kepler'de kazanç yalnızca hızda.** Bulma oranı değişmedi, çünkü bu 400 yıldızın hiçbirinde dalgaları çıkarmak gürültüyü
+  %20'den fazla azaltmadı. Yeni adım hızlı dönen lekeli yıldızlar için, onlar da Kepler'de seyrek.
+- **Oranın önceki sınavlardan düşük çıkması yıldızlardan.** 4.200-4.500 K arasındaki yıldızlar daha büyük, aynı gezegen
+  onlarda daha sığ bir iz bırakıyor. Soğuk yarıda oran %58, sıcak yarıda %26.
+- **Eşik biraz gevşek.** 9,2 puanı `final` yıldızlarında gezegensiz eğrilerin %2,1'i, 4.200 K altındakilerin %1,6'sı
+  geçiyor. Büyük taramadaki oran da %1,5'ti. Tam %1 için 9,5 kullanılmalı.
+
 ## Hafif algoritma nasıl çalışıyor?
 
-Kod: `skysearcher/light.py`.
+Kod: `skysearcher/lightcurve.py` (temizlik) ve `skysearcher/light.py` (arama).
+
+**Temizlik.** Yıldızın kendi parlaklığı lekeleri ve dönmesi yüzünden değişir. Uç değerlere aldırmayan kayan bir parabol
+bu yavaş değişimi izler ve eğri ona bölünür. Pencere 3 günden 0,8 güne doğru kısaltılır, kısaltmak işe yaramadığı anda
+durulur. Bir iki günde bir dönen lekeli yıldızda hiçbir pencere yetmez. Öyle bir eğriden önce en çok altı düzenli dalga
+çıkarılır ve sonuç yalnızca gürültü belirgin azalıyorsa kullanılır.
+
+**Arama.**
 
 1. **Bir kez puanla.** Eğrinin her noktası için "transit burada olsaydı ne kadar belirgin olurdu?"
    sorusu tek geçişte yanıtlanır.
@@ -176,8 +211,8 @@ Yıldız taramak için:
 python -m skysearcher.scan 8120608       Kepler-186: e ve f gezegenlerini bulur
 ```
 
-Puanı 9,2'yi geçenler listelenir. `dev` yıldızlarında gezegensiz eğrilerin %1'i bu puanı geçiyor,
-yani listeye giren her şey gezegen değildir. Yarıçap, eklenen gezegenlerde ortanca %3 küçük ölçüldü.
+Puanı 9,2'yi geçenler listelenir. Gezegensiz eğrilerin `dev` yıldızlarında %1'i, bütün soğuk yıldızlarda %1,5'i bu
+puanı geçiyor, yani listeye giren her şey gezegen değildir. Yarıçap, eklenen gezegenlerde ortanca %3 küçük ölçüldü.
 Gerçek yıldızlarda buna yıldızın kendi yarıçapındaki hata eklenir.
 
 ## C++ çekirdeği
@@ -193,6 +228,8 @@ tarama sırasında zaman almıyorlar. Çekirdek derliyse `scan` komutu onu kendi
 | Arama | 162 ms | 52 ms |
 | Toplam, tek çekirdek | 353 ms | 79 ms |
 | Okuma dahil, 4 çekirdek | | 22 ms (saatte yaklaşık 160.000 yıldız) |
+
+Temizliğin kısa pencereleri atlayan yeni sürümü `final` yıldızlarında 36 yerine 26 ms sürüyor.
 
 Python sürümünün döngüleri zaten numba ile makine koduna çevriliyordu. Kazanç dilden çok, işlemciye uygun
 yazmaktan geliyor:
@@ -211,8 +248,8 @@ Sonuçlar aynı: 377 yıldızın hepsinde eşiği geçen adaylar Python sürüm�
 eklendikten sonra 682 `dev` ve `tune` örneğinin 681'inde iki sürüm aynı adayları verdi, kalan birinin puanı tam eşikteydi (9,2003).
 İkinci sınav C++ sürümüyle yapıldı.
 
-Windows derlemesi 21 yıldızda, Linux üzerinde Wine ile denendi ve aynı sonucu verdi. Gerçek bir Windows
-bilgisayarda henüz çalıştırılmadı.
+Testler her değişiklikte GitHub'da hem Linux hem Windows makinesinde çalışır ve orada derlenen çekirdeği Python
+sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
 
 ### Bilinen zayıflıkları
 
@@ -238,7 +275,7 @@ bilgisayarda henüz çalıştırılmadı.
 | Dosya | İçerik |
 |---|---|
 | `catalog.py` | Yıldız seçimi, NASA arşivinden indirme |
-| `lightcurve.py` | FITS okuma, yıldızın kendi değişimini ayıklama |
+| `lightcurve.py` | FITS okuma, yıldızın kendi değişimini ve dönme dalgalarını ayıklama |
 | `cases.py` | Yapay transit, karıştırılmış eğri, sınav örnekleri |
 | `evaluate.py` | Doğru cevabı tanıma, eşik, bulma oranı, süre, bellek |
 | `light.py` | Hafif algoritma, okunması kolay Python sürümü |
@@ -261,7 +298,10 @@ bilgisayarda henüz çalıştırılmadı.
   Kepler-1649. Arama aralığı bu yüzden yaşanabilir bölgeden biraz geniş tutuldu.
 - Sınavdaki sahte sinyallerden yalnızca ışık eğrisinden anlaşılabilenler alındı. Komşu yıldızdan bulaşan ışığı
   `scan` komutu ayırmaz, bunun için görüntü verisi kullanan `pixels.py` var.
-- Bütün soğuk Kepler yıldızları artık tarandı. Algoritma yeniden değişirse bağımsız sınav için başka yıldızlar gerekir.
+- Bütün soğuk Kepler yıldızları artık tarandı. Algoritma yeniden değişirse bağımsız sınav için 4.200 K'den sıcak, yeni
+  yıldızlar gerekir.
+- [Büyük taramanın raporu](survey/README.md) eski temizleme adımıyla üretildi. Yeni adım yalnızca çok az sayıda oynak yıldızı
+  değiştirdiği için tarama yinelenmedi.
 - "Gezegensiz" eğrilerin bir bölümünde henüz bilinmeyen gerçek bir gezegen olabilir. Bu, yanlış alarmı
   olduğundan biraz yüksek gösterir.
 
