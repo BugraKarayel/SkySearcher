@@ -1,13 +1,17 @@
 """C++ çekirdeği Python sürümüyle aynı sonucu veriyor mu? Derleyici yoksa atlanır."""
 import numpy as np
+import pandas as pd
 import pytest
 
 from skysearcher import native
 from skysearcher.build import build
+from skysearcher.cases import transit_model
 from skysearcher.light import light
-from skysearcher.lightcurve import clean
+from skysearcher.lightcurve import LightCurve, clean
+from skysearcher.scan import SCORE_LIMIT
+from skysearcher.vet import chance, without
 
-from .test_set import FEW, RANGED, binary, fake_star, fast_rotator, with_planets
+from .test_set import CALM, DWARF, FEW, RANGED, binary, fake_star, fast_rotator, with_planets
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -72,3 +76,16 @@ def test_flat_and_very_noisy_curves_do_not_break_the_search():
     noisy.flux[5000:5010] = 1e-6
     for raw in (flat, noisy):
         assert all(np.isfinite(c.score) for c in native.scan(raw, RANGED))
+
+
+def test_known_planets_do_not_count_as_chance():
+    raw, star = fake_star(CALM), RANGED | {"tic": 1}
+    flux = raw.flux * transit_model(raw.time, DWARF, 15.0, 3.0, 3.0, 0.2)[0]
+    raw = LightCurve(raw.time, flux, raw.segment)
+    known = pd.Series(dict(period=15.0, t0=3.0, hours=3.3))
+    alone = without(raw, [known])
+    phase = np.abs((alone.time - 3.0 + 7.5) % 15.0 - 7.5)
+    assert phase.min() > 3.3 / 48 and 0.97 < len(alone.time) / len(raw.time) < 1
+    score = SCORE_LIMIT + 1
+    assert chance(clean(raw), star, score, 20) > 0.1  # karışan derin transitler yüksek puan üretir
+    assert chance(clean(alone), star, score, 20) < 0.05

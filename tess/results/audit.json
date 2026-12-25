@@ -1,20 +1,20 @@
 {
-  "yildiz": 3623,
-  "gurultu_orani_ortanca": 0.8565827136433479,
-  "gurultu_korelasyonu": 0.9891766651049914,
+  "yildiz": 4423,
+  "gurultu_orani_ortanca": 0.8566276913240911,
+  "gurultu_korelasyonu": 0.9888714303788007,
   "gercek_gezegen_derinlik_orani_ortanca": 0.9585607633329369,
-  "gercek_gezegen_sayisi": 21,
-  "gercek_gezegen_3sigma_ustu": 21,
-  "gurultusu_katalogun_iki_katini_asan_yildiz": 0,
-  "temizlikten_sonra_kalan_transit_ortanca": 0.9343584967543306,
+  "gercek_gezegen_sayisi": 29,
+  "gercek_gezegen_3sigma_ustu": 28,
+  "gurultusu_katalogun_iki_katini_asan_yildiz": 1,
+  "temizlikten_sonra_kalan_transit_ortanca": 0.9337716754661143,
   "eklenen_snr_ceyrekleri": [
-    1.5653548422371928,
-    2.4206186697603833,
-    4.175416928186182,
-    7.014715417313009,
-    11.612287836320132
+    1.604555048974985,
+    2.4551111646347845,
+    4.1621367790237445,
+    7.00011540134803,
+    11.566568949516666
   ],
-  "eklenen_snr_7_ustu": 0.2511764705882353,
+  "eklenen_snr_7_ustu": 0.25,
   "eklenen_periyot_araligi": [
     4.326967959755753,
     207.61170178884373

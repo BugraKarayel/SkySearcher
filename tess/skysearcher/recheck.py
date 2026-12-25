@@ -69,10 +69,12 @@ def average(depths):
 def main():
     parser = argparse.ArgumentParser(description="Bir sinyali aramada kullanılmayan ölçümlerde sınar.")
     parser.add_argument("--tic", type=int, required=True)
+    parser.add_argument("--period", type=float, help="yıldızın birden çok sinyali varsa hangisi (gün, varsayılan: en yüksek puanlı)")
     parser.add_argument("--input", default=DATA.parent / "results" / "candidates.csv")
     args = parser.parse_args()
     found = pd.read_csv(args.input)
-    c = found[found.tic == args.tic].sort_values("score").iloc[-1]
+    found = found[found.tic == args.tic].sort_values("score", ascending=False)
+    c = found.iloc[(found.period - args.period).abs().argmin() if args.period else 0]
     used = clean(load_raw(args.tic, shared=False))
     with ThreadPoolExecutor(4) as pool:
         curves = list(pool.map(lambda s: read_qlp(args.tic, s), range(1, LAST_SECTOR + 1)))

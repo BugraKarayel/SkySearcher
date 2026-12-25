@@ -6,7 +6,9 @@
 Her aday için şunlara bakılır:
   known      : NASA'nın aday (TOI) ve gezegen listelerinde aynı sinyal var mı? `pipeline`: NASA'nın boru
                hattı (SPOC) bu sinyali daha önce işaretlemiş mi?
-  chance     : yıldızın kendi parçaları karıştırılınca bu puana ne sıklıkta ulaşılıyor? Yalnızca öteki sınavları
+  neighbour  : en çok üç piksel ötedeki listemizdeki bir yıldızın bilinen sinyali mi? Işıkları aynı piksellere düşer.
+  chance     : yıldızın kendi parçaları karıştırılınca bu puana ne sıklıkta ulaşılıyor? Bilinen öteki gezegenlerin
+               transitleri önce atılır, yoksa karışınca kendileri yüksek puan üretir. Yalnızca öteki sınavları
                geçen adaylar için hesaplanır: önce 100, bunu da geçenler için 1000 karıştırma.
   transits   : verisi olan transit sayısı. `own`: bunlardan, aynı yıldızın bilinen başka bir gezegeninin
                transitiyle çakışmayanlar. `alone`: başka yıldızlarda da olağandan çok çukur görülen anlara
@@ -32,7 +34,7 @@ import pandas as pd
 from . import native
 from .cases import DATA, load_raw, load_tables, scramble
 from .catalog import MAST, file_url, get, query
-from .lightcurve import BAD_QUALITY, EXPOSURE_DAYS, robust_sigma
+from .lightcurve import BAD_QUALITY, EXPOSURE_DAYS, LightCurve, robust_sigma
 from .scan import SCORE_LIMIT
 
 RESULTS = DATA.parent / "results"
@@ -61,6 +63,13 @@ def known_everywhere(signals):
     table.columns = ["tic", "name", "t0", "hours", "depth", "planet_radius"]
     table["name"], table["t0"], table["kind"] = "TOI-" + table.name.astype(str), table.t0 - 2457000.0, "candidate"
     return pd.concat([signals, table])
+
+
+def neighbour_signals(star, stars, signals, reach=63.0):
+    """`reach` açı saniyesinden (üç piksel) yakın öteki yıldızların bilinen sinyalleri."""
+    east = (stars.ra - star["ra"]) * np.cos(np.radians(star["dec"]))
+    near = np.hypot(east, stars.dec - star["dec"]) * 3600 < reach
+    return signals[signals.tic.isin(stars.tic[near]) & (signals.tic != star["tic"])]
 
 
 def pipeline_signals(tics):
@@ -146,8 +155,20 @@ def busy_moments(found, sigma=4.0):
     return {i for i, n in dips.items() if n >= 5 and n - rate * watched[i] > sigma * np.sqrt(max(1, rate * watched[i]))}
 
 
+def without(lc, signals, margin=0.015):
+    """Eğri, verilen sinyallerin transitleri atılmış olarak. Süresi bilinmeyen transit 3 saat sayılır."""
+    keep = np.ones(len(lc.time), bool)
+    for s in signals:
+        half = 0.6 * (s.hours if s.hours > 0 else 3.0) / 24 + margin
+        keep &= np.abs((lc.time - s.t0 + s.period / 2) % s.period - s.period / 2) > half
+    return LightCurve(lc.time[keep], lc.flux[keep], lc.segment[keep], None if lc.error is None else lc.error[keep])
+
+
 def chance(lc, star, score, rounds):
-    """Karıştırılmış eğrilerde bu puana ulaşma oranı. Sıfır çıkarsa gerçek oran kabaca 3/rounds'tan küçüktür."""
+    """Karıştırılmış eğrilerde bu puana ulaşma oranı. Sıfır çıkarsa gerçek oran kabaca 3/rounds'tan küçüktür.
+
+    `lc`, yıldızın bilinen öteki gezegenlerinden arındırılmış olmalı (`without`).
+    """
     tops = []
     for i in range(rounds):
         found = native.light(scramble(lc, np.random.default_rng([int(star["tic"]), i])), star)
@@ -221,6 +242,7 @@ def judge(c):
     if c["known"]:
         return {"planet": "bilinen gezegen", "candidate": "bilinen aday"}.get(c["known_kind"], "bilinen sahte")
     checks = (
+        (c["neighbour"], "komşu yıldızın bilinen sinyali"),
         (c["own"] < 3, "bilinen gezegenin transitleri"),
         (c["alone"] < 3, "aynı anda başka yıldızlarda da çukur var"),
         (c["offset_sigma"] > 3 and c["offset"] > 6, "ışık komşu yıldızdan azalıyor"),
@@ -234,7 +256,7 @@ def judge(c):
 
 
 def _examine(job):
-    c, star, signals, events, files, rounds, busy = job
+    c, star, signals, nearby, events, files, rounds, busy = job
     raw = load_raw(star["tic"])
     lc = native.clean(raw)
     span = lc.time[0], lc.time[-1]
@@ -243,12 +265,13 @@ def _examine(job):
     others = [s for s in others if match is None or s["name"] != match["name"]]
     row = dict(c) | flux_tests(lc, c, others, busy)
     row["known"], row["known_kind"] = ("", "") if match is None else (match["name"], match.kind)
+    row["neighbour"] = next((s["name"] for _, s in nearby.iterrows() if same_signal(c["period"], c["t0"], c["hours"], s.period, s.t0, *span)), "")
     row["pipeline"] = sum(same_signal(c["period"], c["t0"], c["hours"], e.tce_period, e.tce_time0bt, *span) for e in events.itertuples())
     row |= centroid(star["tic"], row, files) | {k: star[k] for k in ("teff", "tessmag", "sectors")} | {"star_radius": star["radius"]}
-    row["chance"] = np.nan
+    row["chance"], alone = np.nan, native.clean(without(raw, others)) if others else lc
     for count in (rounds, 10 * rounds):
         if count and judge(row) == NEW:
-            row["chance"] = chance(lc, star, c["score"], count)
+            row["chance"] = chance(alone, star, c["score"], count)
     return row | {"verdict": judge(row)}
 
 
@@ -266,7 +289,8 @@ def main():
     stars, signals = stars.set_index("tic", drop=False), known_everywhere(signals)
     files, events = pd.read_csv(DATA / "files.csv"), pipeline_signals(found.tic)
     jobs = [
-        (c, stars.loc[c["tic"]].to_dict(), signals[signals.tic == c["tic"]], events[events.ticid == c["tic"]],
+        (c, stars.loc[c["tic"]].to_dict(), signals[signals.tic == c["tic"]],
+         neighbour_signals(stars.loc[c["tic"]], stars, signals), events[events.ticid == c["tic"]],
          files[files.tic == c["tic"]], args.rounds, busy)
         for c in found.to_dict("records")
     ]

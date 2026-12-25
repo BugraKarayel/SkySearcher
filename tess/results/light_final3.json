@@ -1,0 +1,194 @@
+{
+ "split": "final3",
+ "stars": 800,
+ "esik": 10.6,
+ "sinir": "limit yıldızlarının 10.000 karıştırılmış eğrisinde %1 yanlış alarm (ölçülen 10,63)",
+ "surumler": {
+  "dar aralık (2,5)": {
+   "false_alarms": [
+    19,
+    1600
+   ],
+   "recall": [
+    221,
+    800
+   ],
+   "recall_snr_5_12": [
+    791,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0107,
+     469
+    ],
+    "5-7": [
+     0.2873,
+     964
+    ],
+    "7-9": [
+     0.6393,
+     499
+    ],
+    "9-12": [
+     0.8704,
+     378
+    ],
+    "12-1000": [
+     0.9111,
+     90
+    ]
+   },
+   "recall_near": [
+    97,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    345,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0114,
+     351
+    ],
+    "5-7": [
+     0.1236,
+     793
+    ],
+    "7-9": [
+     0.2332,
+     549
+    ],
+    "9-12": [
+     0.3084,
+     548
+    ],
+    "12-1000": [
+     0.2704,
+     159
+    ]
+   },
+   "grazing_accepted": [
+    19,
+    800
+   ],
+   "short_accepted": [
+    7,
+    800
+   ],
+   "search_seconds_median": 0.121,
+   "grazing_after_vetting": [
+    9,
+    800
+   ],
+   "short_after_vetting": [
+    5,
+    800
+   ]
+  },
+  "geniş aralık (6)": {
+   "false_alarms": [
+    17,
+    1600
+   ],
+   "recall": [
+    219,
+    800
+   ],
+   "recall_snr_5_12": [
+    790,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0107,
+     469
+    ],
+    "5-7": [
+     0.279,
+     964
+    ],
+    "7-9": [
+     0.6453,
+     499
+    ],
+    "9-12": [
+     0.8677,
+     378
+    ],
+    "12-1000": [
+     0.9444,
+     90
+    ]
+   },
+   "recall_near": [
+    356,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    1013,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0228,
+     351
+    ],
+    "5-7": [
+     0.3707,
+     793
+    ],
+    "7-9": [
+     0.7468,
+     549
+    ],
+    "9-12": [
+     0.9142,
+     548
+    ],
+    "12-1000": [
+     0.9811,
+     159
+    ]
+   },
+   "grazing_accepted": [
+    43,
+    800
+   ],
+   "short_accepted": [
+    13,
+    800
+   ],
+   "search_seconds_median": 0.174,
+   "grazing_after_vetting": [
+    22,
+    800
+   ],
+   "short_after_vetting": [
+    7,
+    800
+   ]
+  }
+ },
+ "fark": {
+  "yaşanabilir bölge, rastgele": {
+   "points": -0.25,
+   "interval_95": [
+    -1.62,
+    1.0
+   ],
+   "gained": 13,
+   "lost": 15
+  },
+  "yaşanabilir bölge, S/N 5-12": {
+   "points": -0.06,
+   "interval_95": [
+    -1.5,
+    1.38
+   ],
+   "gained": 62,
+   "lost": 63
+  }
+ }
+}

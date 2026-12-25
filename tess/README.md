@@ -2,7 +2,7 @@
 
 [English](README.en.md) | **Türkçe**
 
-Küçük ve soğuk yıldızların yaşanabilir bölgesinde Dünya boyutunda gezegen adayı arar. SkySearcher'ın [Kepler
+Küçük ve soğuk yıldızların yaşanabilir bölgesinde ve hemen içinde Dünya boyutunda gezegen adayı arar. SkySearcher'ın [Kepler
 için yazılan algoritmasının](../README.md), NASA'nın TESS teleskobunun ölçümlerine uyarlanmış sürümüdür.
 
 Yöntem transit yöntemi: gezegen yıldızının önünden geçerken yıldızın ışığı çok az düşer. Düşüşün derinliği
@@ -11,28 +11,33 @@ yüzden bulunan şeye "aday" denir.
 
 ## Sonuç
 
-5.650 yıldız 4 çekirdekli bir bulut makinesinde yaklaşık 4,5 dakikada tarandı.
+5.650 yıldız 4 çekirdekli bir bulut makinesinde yaklaşık 6 dakikada tarandı. Arama artık yalnızca yaşanabilir bölgeye değil, hemen
+içindeki sıcak yörüngelere de bakıyor: Dünya'nın aldığı ışığın 0,15 ile 6 katı arası (karşılaştırma: Venüs 1,9, Merkür 6,7).
 
-- Eşiği 69 sinyal geçti. Bunların 14'ü bilinen gezegen, 3'ü bilinen aday. İçlerinde yaşanabilir bölgedeki
+- Eşiği 124 sinyal geçti. Bunların 40'ı bilinen gezegen, 8'i bilinen aday. İçlerinde yaşanabilir bölgedeki
   TOI-700 d ve e ile TOI-715 b de var. Arama bunların yerini önceden bilmiyordu.
 - **TOI-2433.01.** NASA'nın aday listesinde periyodu boş. Arama periyodu 65,459 gün, yarıçapı 1,54 Dünya olarak buldu.
   2026'da yayımlanan bağımsız bir çalışma da 65,459 gün veriyor ([arXiv:2607.23781](https://arxiv.org/abs/2607.23781)).
-- **Yeni bir gezegen kanıtlanmadı.** NASA listelerinde olmayan 44 sinyal var. Yalnızca gürültü olsaydı da yaklaşık 50 sinyal
-  beklenirdi. İncelemeyi 13 zayıf sinyal geçti. 6'sının geçişleri aramada hiç kullanılmayan QLP ölçümlerine de düşüyor, hiçbiri orada
-  güvenle görünmedi.
-- **Eski ipuçları zayıfladı.** Önceki taramadaki yaşanabilir bölge ipucu TIC 441503832'nin 4 transitinden biri, birçok yıldızın aynı anda
-  karardığı bir ana denk geliyormuş. TIC 219704346'nın yeni tam kare verisine düşen transiti yok. İkisi de artık ipucu sayılmıyor.
+- **Yeni bir gezegen kanıtlanmadı.** NASA listelerinde olmayan 73 sinyal var. Yalnızca gürültü olsaydı da yaklaşık 60 sinyal
+  beklenirdi. İncelemeyi 31 sinyal geçti, çoğu eşiğe yakın ve büyük olasılıkla gürültü. İkisi zaten biliniyor: TIC 355815567,
+  2026'da [başka bir aramada](https://github.com/eumemic/exoplanets) duyurulan GJ 3514 adayı. TIC 181804752'deki 2,75 günlük sinyal ise
+  büyük olasılıkla LP 791-18 d gezegeni, periyodu katalogdakinden %0,05 farklı.
 
-En dikkat çekici iki zayıf sinyal. İkisi de doğrulanmış değil, yalnızca yeniden gözlenmeye değer:
+Listelerde olmayan en dikkat çekici dört sinyal. Hiçbiri doğrulanmış değil, yalnızca yeniden gözlenmeye değer:
 
-| Yıldız | Periyot | Yarıçap | Aldığı ışık | Transit | Zayıf yanı |
-|---|---|---|---|---|---|
-| TIC 286201103 (TOI-6008) | 7,22 gün | 0,94 Dünya | Dünya'nın 2,47 katı, fazla sıcak | 31 | Bağımsız yeni ölçüm yok |
-| TIC 198207255 | 8,99 gün | 1,34 Dünya | Dünya'nın 1,64 katı, sıcak | 69 | Yeni ölçümde aynı yönde ama belirsiz: rastgele anlar da %7 olasılıkla aynı sonucu veriyor |
+| Yıldız | Periyot | Yarıçap | Aldığı ışık (Dünya = 1) | Transit | Puan | Durumu |
+|---|---|---|---|---|---|---|
+| TIC 189017508 | 5,67 gün | 1,4 Dünya | 5,7, sıcak | 26 | 19,4 | En güçlüsü. Derinlik 2018'den 2026'ya aynı kaldı |
+| TIC 437259912 | 11,54 gün | 1,2 Dünya | 3,4, sıcak | 6 | 13,7 | Aramada kullanılmayan bir sektörde de beklenen anda görünüyor (523 ± 154 ppm) |
+| TIC 20305594 | 2,63 gün | 1,0 Dünya | 4,4, sıcak | 33 | 13,4 | Yıldız sönük, yeni ölçüm henüz yetersiz |
+| TIC 153065527 (TOI-406) | 21,54 gün | 1,1 Dünya | 1,4, yaşanabilir bölgenin iç kenarı | 9 | 11,4 | Zayıf. Bilinen iki gezegeni olan yıldızda. [2024'teki çalışma](https://arxiv.org/abs/2409.11083) üçüncü transit bulamamıştı |
+
+Sönük bir çift yıldız aynı noktada duruyorsa o da böyle çukurlar yapabilir. Önceki taramanın zayıf ipuçlarından TIC 286201103 (puan 12,9) ve
+TIC 198207255 (11,3) yerinde duruyor.
 
 ![Üst üste bindirilmiş transitler](results/sekiller/transitler.png)
 
-![69 sinyalin inceleme sonucu](results/sekiller/inceleme.png)
+![124 sinyalin inceleme sonucu](results/sekiller/inceleme.png)
 
 ## Kurulum
 
@@ -90,22 +95,45 @@ birer ay izleniyor ve bir piksel gökyüzünde 21 açı saniyesi, yani komşu y�
 
 ## Sınav
 
-Eşik, 1.000 `limit` yıldızının 10.000 karıştırılmış eğrisinde yalnızca %1'inin geçebildiği puana göre 10,6 seçildi.
+Eşik, 1.000 `limit` yıldızının 10.000 karıştırılmış eğrisinde yalnızca %1'inin geçebildiği puana göre 10,6 seçildi. Aralık genişleyince
+yeniden ölçüldü ve değişmedi (10,63).
 
-| Grup | `dev` | `tune` | `test` | `final` | `limit` | `final2` | Ne işe yarar |
-|---|---|---|---|---|---|---|---|
-| `quiet` | 200 | 200 | 400 | 800 | 1.000 | 800 | Bilinen adayı olmayan yıldızlar. Yanlış alarm burada ölçülür, yapay gezegenler buraya eklenir. |
-| `planet` | 7 | 0 | 13 | 0 | 0 | 0 | Yaşanabilir bölge yakınında bilinen gezegenler |
-| `decoy` | 68 | 0 | 135 | 0 | 0 | 0 | Gezegen gibi görünen sahte sinyaller |
+| Grup | `dev` | `tune` | `test` | `final` | `limit` | `final2` | `final3` | Ne işe yarar |
+|---|---|---|---|---|---|---|---|---|
+| `quiet` | 200 | 200 | 400 | 800 | 1.000 | 800 | 800 | Bilinen adayı olmayan yıldızlar. Yanlış alarm burada ölçülür, yapay gezegenler buraya eklenir. |
+| `planet` | 7 | 0 | 13 | 0 | 0 | 0 | 0 | Yaşanabilir bölge yakınında bilinen gezegenler |
+| `decoy` | 68 | 0 | 135 | 0 | 0 | 0 | 0 | Gezegen gibi görünen sahte sinyaller |
 
 ### Önceki sürümden bu sürüme
+
+Aralık, hiç kullanılmamış 800 `final3` yıldızında bir kez sınandı. Aynı yapay gezegenler iki kez arandı: önceki aralıkla (en çok
+2,5 kat ışık) ve bu sürümle (en çok 6 kat).
+
+| | Önceki aralık | Bu sürüm |
+|---|---|---|
+| Yaşanabilir bölge, rastgele 800 gezegen | %27,6 | %27,4 |
+| Yaşanabilir bölge, zor 1.600 gezegen (sinyali gürültünün 5-12 katı) | %49,4 | %49,4 |
+| Hemen içi (1,5-6 kat ışık), rastgele 800 gezegen | %12,1 | **%44,5** |
+| Hemen içi, zor 1.600 gezegen | %21,6 | **%63,3** |
+| Gezegensiz 1.600 eğride yanlış alarm | 19 | 17 |
+| Gezegen sanılan yapay çift yıldız, sıyıran | 19/800 | 43/800 |
+| Gezegen sanılan yapay çift yıldız, kısa periyotlu | 7/800 | 13/800 |
+
+- **Yaşanabilir bölgede kayıp yok.** Rastgele gezegenlerde fark -1,6 ile +1,0 puan arasında (%95 güven aralığı).
+- **Bedeli çift yıldızlar.** İki tutulması birbirine benzeyen bir çift yıldız, gerçek periyodunun yarısında tek bir gezegen gibi görünür.
+  Geniş aralık bu yarı periyotları da içeriyor. `vet.py` içindeki eğri sınavlarından sonra sıyıranların 22'si, kısa periyotluların 7'si
+  kalıyor (önceki aralıkta 9 ve 5). Yeni bölgedeki bir adaya güvenmeden önce iki katı periyoda da bakılmalı.
+
+![Sinyalin gücüne göre bulunan yapay gezegenler](results/sekiller/bulma_orani.png)
+
+### Üçüncü sınav
 
 Ayar `dev` ve `tune` yıldızlarında yapıldı, sonra sürüm donduruldu ve hiç kullanılmamış 800 `final2` yıldızında bir kez
 çalıştırıldı. Aynı yapay gezegenler dört kez arandı: eski ve yeni aramayla, eski veride (yalnızca 2 dakikalık) ve yeni veride (tam
 kareyle birlikte). Her birinin eşiği `limit` yıldızlarında kendi %1 yanlış alarmına göre alındı. Sinyalin gücü hep 2 dakikalık veriden
 hesaplandı.
 
-| | Eski arama, eski veri | Yeni arama, eski veri | Eski arama, yeni veri | Bu sürüm |
+| | Eski arama, eski veri | Yeni arama, eski veri | Eski arama, yeni veri | Yeni arama, yeni veri |
 |---|---|---|---|---|
 | Bulunan yapay gezegen, rastgele 800 | %22,9 | %25,5 | %25,4 | **%27,8** |
 | Zor bölge: sinyali gürültünün 5-12 katı olan 1.600 | %41,7 | %46,9 | %46,8 | **%52,8** |
@@ -121,11 +149,9 @@ hesaplandı.
   yoklamalarımız eliyordu. Yoklamalar tek tek gevşetildi. Yanlış alarmlar da arttığı için eşik yükseliyor ve kazanç siliniyor. Bu yüzden
   aynı bırakıldılar. Kazanç puanın zemine göre ölçülmesinden ve ortak çukurların atılmasından geliyor.
 
-![Sinyalin gücüne göre bulunan yapay gezegenler](results/sekiller/bulma_orani.png)
-
 ### İkinci sınav
 
-Hızlı dönen yıldızların dalgalarını ayıklayan önceki sürüm, 800 `final` yıldızında ilk sürümle karşılaştırıldı: bulunan yapay gezegen
+Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 800 `final` yıldızında ilk sürümle karşılaştırıldı: bulunan yapay gezegen
 %22,8'den %24,5'e çıktı, süre yıldız başına 282 milisaniyeden 168 milisaniyeye indi.
 
 ### İlk sınav
@@ -143,16 +169,17 @@ Hızlı dönen yıldızların dalgalarını ayıklayan önceki sürüm, 800 `fin
 Bulunan gerçek gezegenler: Gliese 12 b, TOI-700 d ve e, TOI-715 b, TOI-1231 b, TOI-1452 b, TOI-1468 c,
 TOI-2094 b, TOI-5713 b, TOI-6002 b, LP 791-18 c. Kaçanlar: LP 890-9 c, TOI-1806.01, TOI-2285.01.
 
-`test`, `final` ve `final2` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
+`test`, `final`, `final2` ve `final3` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
 
 ```
-python -m skysearcher.evaluate skysearcher.native:light --split dev --binaries 1
+python -m skysearcher.evaluate skysearcher.native:light --split dev --binaries 1 --near 1
 python -m skysearcher.audit
 ```
 
-Denetimde sınavdaki 21 bilinen gezegenin 21'i de temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
-görünüyor. Ölçülen derinlik kataloğun ortanca %96'sı, gürültü NASA'nın değerinin ortanca %86'sı. Temizleme, eklenen
-transitlerin derinliğinin %93'ünü koruyor. 40 yıldızda Python ve C++ sürümleri aynı adayları verdi, C++ yaklaşık 8 kat hızlı.
+Denetimde sınavdaki 29 bilinen gezegenin 28'i temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
+görünüyor. Görünmeyen LP 791-18 d'nin katalogdaki periyodu bizim bulduğumuzdan biraz farklı. Ölçülen derinlik
+kataloğun ortanca %96'sı, gürültü NASA'nın değerinin ortanca %86'sı. Temizleme, eklenen transitlerin derinliğinin %93'ünü koruyor.
+24 yıldızda Python ve C++ sürümlerinin eşiği geçen adayları aynı, C++ yaklaşık 9 kat hızlı.
 
 ## Hafif algoritma nasıl çalışıyor?
 
@@ -179,7 +206,7 @@ eğriden önce en çok altı düzenli dalga çıkarılır ve sonuç yalnızca g�
 `vet.py` her adaya sırayla şunları sorar ve ilk takıldığı yeri yazar:
 
 1. NASA'nın gezegen ve aday listelerinde var mı?
-2. Transitler aynı yıldızın bilinen başka bir gezegenine mi ait?
+2. Aynı sinyal, en çok üç piksel ötedeki bir yıldızın bilinen sinyali mi? Transitler aynı yıldızın bilinen başka bir gezegenine mi ait?
 3. Aynı anda başka yıldızlarda da çukur var mı? Varsa kaynak yıldız değil teleskoptur.
 4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor?
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
@@ -187,6 +214,7 @@ eğriden önce en çok altı düzenli dalga çıkarılır ve sonuç yalnızca g�
 7. Transitler veri boşluklarının kenarında mı? Kenarlarda temizleme hataya açıktır.
 8. En güçlü transit çıkarılınca sinyal kalıyor mu?
 9. Yıldızın kendi ölçümleri karıştırılınca aynı puan çıkıyor mu? Önce 100, bunu geçenler için 1.000 karıştırma yapılır.
+   Bilinen öteki gezegenlerin transitleri önce atılır, yoksa karışınca kendileri yüksek puan üretir.
 
 ## Bilinen sınırlar
 
