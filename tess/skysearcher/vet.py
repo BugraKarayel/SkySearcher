@@ -172,15 +172,16 @@ def _sector_offset(content, c):
     time, flux, x, y = time[good], flux[good], (x - px)[good], (y - py)[good]
     phase = np.abs((time - c["t0"] + c["period"] / 2) % c["period"] - c["period"] / 2) * 24
     inside, around = phase < 0.45 * c["hours"], (phase > 0.75 * c["hours"]) & (phase < 0.75 * c["hours"] + 4)
-    if inside.sum() < 0.3 * c["hours"] * 30 or around.sum() < 60:
+    hour = max(2, round(1 / 24 / np.median(np.diff(time)))) if len(time) > 1 else 30  # bir saatteki ölçüm sayısı
+    if inside.sum() < 0.3 * c["hours"] * hour or around.sum() < 2 * hour:
         return None
-    wide = 721  # bir gün: yıldızın dönmesi ve uzay aracının yavaş kayması çıkarılır, transit kalır
+    wide = 24 * hour + 1  # bir gün: yıldızın dönmesi ve uzay aracının yavaş kayması çıkarılır, transit kalır
     shift, error = [], []
     for column in (x, y):
         rest = column - median_filter(column, wide)
         shift.append(np.median(rest[inside]) - np.median(rest[around]))
-        block = rest[: len(rest) // 30 * 30].reshape(-1, 30).mean(1)  # bir saatlik ortalamaların dağılımı
-        error.append(robust_sigma(block) * np.sqrt(1 / (inside.sum() / 30) + 1 / (around.sum() / 30)) * 1.25)
+        block = rest[: len(rest) // hour * hour].reshape(-1, hour).mean(1)  # bir saatlik ortalamaların dağılımı
+        error.append(robust_sigma(block) * np.sqrt(hour / inside.sum() + hour / around.sum()) * 1.25)
     depth = c["depth"] * 1e-6 * crowd  # açıklığın toplam ışığındaki azalma
     wcs = WCS(mask)
     years = (np.median(time) + 2457000 - 2451545) / 365.25

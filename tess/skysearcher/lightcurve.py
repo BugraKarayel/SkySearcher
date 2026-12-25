@@ -1,7 +1,8 @@
 """Işık eğrisi: TESS FITS dosyalarını okur ve temizler.
 
 Işık eğrisi, bir yıldızın parlaklığının zamana göre kaydıdır. TESS seçilmiş yıldızları 2 dakikada bir
-ölçer, burada beş ölçüm birleştirilip 10 dakikalık adımlara indirilir. Küçük, soğuk yıldızlarda transit
+ölçer, burada beş ölçüm birleştirilip 10 dakikalık adımlara indirilir. Yıldızın 2 dakikalık ölçümü olmayan
+sektörlerde, aynı ekibin tam kare görüntülerden çıkardığı eğriler (TESS-SPOC) kullanılır. Küçük, soğuk yıldızlarda transit
 1-3 saat sürer: Kepler'in yarım saatlik adımı ona yalnızca 2-6 nokta verirdi. Zaman birimi gündür
 (BTJD = BJD - 2457000).
 """
@@ -16,7 +17,7 @@ EXPOSURE_DAYS = 10 / 60 / 24
 # kaba nokta, Dünya'ya dönük, güneş ışığı parlaması, moment boşaltma, elle elenmiş, ani sıçrama,
 # saçılmış ışık, hatalı kalibrasyon.
 BAD_QUALITY = 1 | 2 | 4 | 8 | 16 | 32 | 128 | 512 | 4096 | 16384
-FLARE_SIGMA = 5.0  # 2 dakikalık ölçümlerde, yarım saatlik ortancadan bu kadar yukarı çıkan nokta atılır
+FLARE_SIGMA = 5.0  # 10 dakikalık adıma inmeden önce, yarım saatlik ortancadan bu kadar yukarı çıkan nokta atılır
 
 # Dalga ayıklama: hızlı dönen lekeli yıldızların parlaklığı düzenli dalgalanır.
 CHUNK = 14.0  # dalgalar bu uzunlukta (gün) parçalarda aranır, çünkü lekeler değişir
@@ -46,7 +47,11 @@ def split_segments(time, sector, max_gap=0.5):
 
 
 def read_sector(content):
-    """Bir sektörün FITS dosyasını 10 dakikalık adımlara indirir: zaman ve bağıl parlaklık."""
+    """Bir sektörün FITS dosyasını 10 dakikalık adımlara indirir: zaman ve bağıl parlaklık.
+
+    2 dakikalık dosyada bir adıma beş ölçüm düşer. Tam kare görüntülerden çıkarılan eğrilerde (TESS-SPOC) adıma
+    56. sektörden itibaren üç, 27-55. sektörlerde bir ölçüm düşer.
+    """
     import io
 
     from astropy.io import fits
@@ -59,15 +64,17 @@ def read_sector(content):
         good = (np.asarray(data["QUALITY"]) & BAD_QUALITY) == 0
     good &= np.isfinite(time) & np.isfinite(flux)
     time, flux = time[good], flux[good]
-    if len(time) < 500 or np.median(flux) <= 0:
+    each = max(1, round(EXPOSURE_DAYS / np.median(np.diff(time)))) if len(time) > 1 else 1  # adıma düşen ölçüm
+    if len(time) < 100 * each or np.median(flux) <= 0:
         return np.empty(0), np.empty(0)
     flux = flux / np.median(flux)
-    rest = flux - median_filter(flux, 15)
-    calm = rest < FLARE_SIGMA * robust_sigma(rest)  # yalnızca yukarı: aşağı inenler transit olabilir
-    time, flux = time[calm], flux[calm]
-    step = np.floor((time - time[0]) / EXPOSURE_DAYS).astype(np.int64)
+    if each > 1:
+        rest = flux - median_filter(flux, 3 * each)
+        calm = rest < FLARE_SIGMA * robust_sigma(rest)  # yalnızca yukarı: aşağı inenler transit olabilir
+        time, flux = time[calm], flux[calm]
+    step = np.floor((time - time[0]) / EXPOSURE_DAYS + (each == 1) / 2).astype(np.int64)
     count = np.bincount(step)
-    full = count >= 3  # beş ölçümden en az üçü yerinde olmalı
+    full = count >= 0.6 * each  # beş ölçümden en az üçü, üç ölçümden en az ikisi yerinde olmalı
     return (np.bincount(step, time)[full] / count[full], np.bincount(step, flux)[full] / count[full])
 
 

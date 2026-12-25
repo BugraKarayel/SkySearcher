@@ -12,6 +12,7 @@
 Her örnek yalnızca (tic, tür, index) üçlüsüne bağlıdır, yani her bilgisayarda aynı çıkar.
 """
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import batman
@@ -62,10 +63,24 @@ def raw_path(tic, data=DATA):
     return Path(data) / "raw" / f"{int(tic):010d}.npz"
 
 
-def load_raw(tic, data=DATA):
-    """Ham eğriyi diskten okur. Önce `python -m skysearcher.prepare` ile indirilmiş olmalı."""
+@lru_cache
+def _shared_moments(path):
+    return pd.read_csv(path).to_numpy().T
+
+
+def load_raw(tic, data=DATA, shared=True):
+    """Ham eğriyi diskten okur. Önce `python -m skysearcher.prepare` ile indirilmiş olmalı.
+
+    shared : birçok yıldızın aynı anda karardığı anlar (`shared.py`) atılsın mı?
+    """
     with np.load(raw_path(tic, data)) as saved:
-        return LightCurve(saved["time"], saved["flux"].astype(float), saved["segment"].astype(int))
+        time, flux, segment = saved["time"], saved["flux"].astype(float), saved["segment"].astype(int)
+    if shared:
+        start, end = _shared_moments(Path(data) / "shared.csv")
+        last = np.searchsorted(start, time, side="right") - 1
+        own = (last < 0) | (time >= end[last])
+        time, flux, segment = time[own], flux[own], segment[own]
+    return LightCurve(time, flux, segment)
 
 
 def transit_model(time, star, period, t0, radius, impact):

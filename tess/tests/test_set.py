@@ -3,7 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skysearcher.cases import DATA, Case, Signal, _blocked, _eclipse, inject, load_tables, scramble, transit_model
+from skysearcher.cases import (
+    DATA, Case, Signal, _blocked, _eclipse, inject, load_raw, load_tables, raw_path, scramble, transit_model
+)
 from skysearcher.catalog import file_url, insolation_at, period_at
 from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize, threshold
 from skysearcher.detectors import transit_duration
@@ -11,6 +13,7 @@ from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multipl
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
 from skysearcher.report import compare_methods
 from skysearcher.scan import SCORE_LIMIT
+from skysearcher.shared import dips, shared_moments
 
 SUN = dict(radius=1.0, mass=1.0, teff=5772, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_2h=100.0)
 DWARF = dict(radius=0.48, mass=0.49, teff=3750, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_2h=250.0)
@@ -195,7 +198,49 @@ def test_ten_minute_bins_keep_dips_and_drop_flares(tmp_path):
     assert (bright < 0.985).sum() == pytest.approx(12, abs=1)
 
 
+@pytest.mark.parametrize("seconds, points", ((200, 3), (600, 1)))
+def test_full_frame_curves_get_the_same_steps(tmp_path, seconds, points):
+    from astropy.io import fits
+
+    time = 3000 + np.arange(0, 20, seconds / 86400)
+    flux = 1000 + np.random.default_rng(0).normal(0, 1, len(time))
+    inside = (time > 3010) & (time < 3010 + 2 / 24)
+    flux[inside] -= 20  # transit
+    flux[: 300 * points : 3 * points] = np.nan  # eksik ölçümler
+    columns = [fits.Column(name, "D", array=values) for name, values in (("TIME", time), ("PDCSAP_FLUX", flux))]
+    table = fits.BinTableHDU.from_columns([*columns, fits.Column("QUALITY", "J", array=np.zeros(len(time), np.int32))])
+    fits.HDUList([fits.PrimaryHDU(), table]).writeto(tmp_path / "a.fits")
+    when, bright = read_sector((tmp_path / "a.fits").read_bytes())
+    assert np.median(np.diff(when)) == pytest.approx(EXPOSURE_DAYS, rel=1e-6)
+    assert len(when) == pytest.approx(20 / EXPOSURE_DAYS - (100 if points == 1 else 0), abs=2)
+    assert (bright < 0.985).sum() == pytest.approx(12, abs=1)
+
+
+def test_moments_shared_by_many_stars_are_found_and_left_out(tmp_path):
+    rng = np.random.default_rng(0)
+    time = 1500 + np.arange(0, 25, EXPOSURE_DAYS)
+    curves = []
+    for star in range(100):
+        flux = 1 + rng.normal(0, 1e-3, len(time))
+        flux[(time > 1510) & (time < 1510.1)] -= 2e-3 * (star < 30)  # yıldızların üçte biri aynı anda kararır
+        flux[np.abs(time - 1501 - 0.2 * star) < 0.05] -= 3e-3  # her yıldızın kendi transiti
+        curves.append(LightCurve(time, flux, np.zeros(len(time), int), np.full(len(time), 1e-3)))
+    moments = shared_moments(map(dips, curves))
+    assert len(moments) == 1
+    assert 1509.9 < moments.start[0] < 1510.02 and 1510.08 < moments.end[0] < 1510.2
+    (tmp_path / "raw").mkdir()
+    np.savez(raw_path(7, tmp_path), time=time, flux=curves[0].flux, segment=curves[0].segment)
+    moments.to_csv(tmp_path / "shared.csv", index=False)
+    kept = load_raw(7, tmp_path).time
+    assert len(load_raw(7, tmp_path, shared=False).time) == len(time)
+    assert len(time) - len(kept) == pytest.approx((moments.end - moments.start)[0] / EXPOSURE_DAYS, abs=1)
+    assert not ((kept >= moments.start[0]) & (kept < moments.end[0])).any()
+
+
 def test_file_address():
+    assert file_url(278660115, 70, 0, 0).endswith(
+        "/tess-spoc/s0070/target/0000/0002/7866/0115/hlsp_tess-spoc_tess_phot_0000000278660115-s0070_tess_v1_lc.fits"
+    )
     assert file_url(278660115, 1, 2018206045859, 120).endswith(
         "/s0001/0000/0002/7866/0115/tess2018206045859-s0001-0000000278660115-0120-s_lc.fits"
     )
@@ -204,7 +249,7 @@ def test_file_address():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.tic.duplicated().any()
-    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final"}
+    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.tic.isin(signals.tic).any()
     assert (stars[stars.scan].best_snr > 7).all()

@@ -24,6 +24,8 @@ import requests
 TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 MAST = "https://archive.stsci.edu/missions/tess"
 S3 = "https://stpubdata.s3.amazonaws.com/tess/public/tid"  # aynı dosyaların herkese açık, hızlı kopyası
+FULL_FRAME = "https://stpubdata.s3.amazonaws.com/mast/hlsp/tess-spoc"  # tam kare görüntülerden çıkarılan eğriler
+FULL_FRAME_SECTORS = range(27, 82)  # öncekiler 30 dakikada bir ölçer, sonrakiler henüz yayımlanmadı
 
 # Yıldızın aldığı ışık, Dünya = 1. HABITABLE: Kopparapu ve ark. (2013) iyimser sınırlarına yakın.
 # SEARCH: yıldız parametrelerindeki hatayı karşılamak için biraz daha geniş arama aralığı.
@@ -93,8 +95,13 @@ def transit_hours(period, star):
 
 
 def file_url(tic, sector, start, code):
+    """Işık eğrisi dosyasının adresi. `start` ve `code` sıfırsa dosya tam kare görüntülerden gelir (TESS-SPOC)."""
     name = f"{int(tic):016d}"
-    folder = "/".join([f"s{int(sector):04d}", *(name[i : i + 4] for i in range(0, 16, 4))])
+    digits = [name[i : i + 4] for i in range(0, 16, 4)]
+    if not start:
+        file = f"hlsp_tess-spoc_tess_phot_{name}-s{int(sector):04d}_tess_v1_lc.fits"
+        return "/".join([FULL_FRAME, f"s{int(sector):04d}", "target", *digits, file])
+    folder = "/".join([f"s{int(sector):04d}", *digits])
     return f"{S3}/{folder}/tess{int(start):013d}-s{int(sector):04d}-{name}-{int(code):04d}-s_lc.fits"
 
 
@@ -108,6 +115,42 @@ def observed():
         for text in pool.map(lambda name: get(f"{MAST}/download_scripts/sector/{name}").decode(), scripts):
             rows += pattern.findall(text)
     return pd.DataFrame(rows, columns=["start", "sector", "tic", "code"]).astype(np.int64)
+
+
+def full_frame(files):
+    """2 dakikalık ölçümü olmayıp tam kare görüntülerden (TESS-SPOC) eğrisi çıkarılmış (yıldız, sektör) çiftleri.
+
+    TESS 56. sektörden sonra soğuk cücelerin çoğunu artık 2 dakikada bir ölçmüyor, ama görüntülerin tamamı hâlâ
+    iniyor. Arşiv her sektörün hedef listesini yayımlar. Listesi olmayan sektörde dosyalar tek tek sorulur.
+    """
+    tics = set(files.tic)
+    measured = {sector: set(part.tic) for sector, part in files.groupby("sector")}
+
+    def exists(row):
+        try:
+            return bool(get(file_url(*row, 0, 0), {"Range": "bytes=0-0"}))  # yalnızca ilk bayt
+        except requests.HTTPError as error:
+            if error.response.status_code != 404:
+                raise
+
+    def listed(sector):
+        name = f"hlsp_tess-spoc_tess_phot_s{sector:04d}_tess_v1_dl-lc.sh"
+        missing = tics - measured.get(sector, set())
+        try:
+            text = get(f"{FULL_FRAME}/download_scripts/{name}")
+        except requests.HTTPError as error:
+            if error.response.status_code != 404:
+                raise
+            rows = [(tic, sector) for tic in sorted(missing)]
+            with ThreadPoolExecutor(32) as pool:
+                return [row for row, found in zip(rows, pool.map(exists, rows)) if found]
+        found = missing & {int(tic) for tic in re.findall(rb"phot_(\d{16})-s\d{4}_tess_v1_lc", text)}
+        return [(tic, sector) for tic in sorted(found)]
+
+    with ThreadPoolExecutor(4) as pool:
+        rows = [row for part in pool.map(listed, FULL_FRAME_SECTORS) for row in part]
+    added = pd.DataFrame(rows, columns=["tic", "sector"]).assign(start=0, code=0)
+    return pd.concat([files, added[files.columns]]).sort_values(["tic", "sector"]).reset_index(drop=True)
 
 
 def cool_dwarfs():
@@ -246,4 +289,12 @@ def add_final(stars, signals, seed=2029):
     free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(1000, random_state=seed)
     stars.loc[free.index, "group"] = "quiet"
     stars.loc[free.index, "split"] = np.where(np.arange(len(free)) < 200, "tune", "final")
+    return stars
+
+
+def add_final2(stars, signals, seed=2030):
+    """Üçüncü sınav. Kalan sakin yıldızlardan 1000'i eşiği belirler (`limit`), 800'ü sınava girer (`final2`)."""
+    free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(1800, random_state=seed)
+    stars.loc[free.index, "group"] = "quiet"
+    stars.loc[free.index, "split"] = np.where(np.arange(len(free)) < 1000, "limit", "final2")
     return stars
