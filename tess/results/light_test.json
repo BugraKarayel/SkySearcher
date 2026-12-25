@@ -1,0 +1,57 @@
+{
+  "detector": "skysearcher.native:light",
+  "split": "test",
+  "threshold": 10.854486120170538,
+  "nulls": 800,
+  "injections": 800,
+  "recall": 0.20625,
+  "recall_95": [
+    0.16375,
+    0.24375
+  ],
+  "recall_earth_size": 0.10024449877750612,
+  "recall_by_snr": {
+    "0-5": [
+      0.001984126984126984,
+      504
+    ],
+    "5-7": [
+      0.17699115044247787,
+      113
+    ],
+    "7-10": [
+      0.63,
+      100
+    ],
+    "10-15": [
+      0.9555555555555556,
+      45
+    ],
+    "15-1000": [
+      1.0,
+      38
+    ]
+  },
+  "alias_rate": 0.00125,
+  "seconds_median": 0.17105204700001764,
+  "real_planets_found": [
+    11,
+    14
+  ],
+  "decoys_accepted": [
+    4,
+    135
+  ],
+  "grazing_accepted": [
+    15,
+    400
+  ],
+  "short_accepted": [
+    2,
+    400
+  ],
+  "seconds_per_star": 0.08377552032470703,
+  "stars_per_hour_per_core": 42971.98019238431,
+  "peak_mb": 259.28125,
+  "search_mb": 64.98046875
+}

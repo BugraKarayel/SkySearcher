@@ -1,0 +1,284 @@
+"""Adayları inceler: bilinenleri ayırır, kalanları sınavdan geçirir.
+
+    python -m skysearcher.scan --all --limit 0   # önce tarama. Zayıf sinyaller teleskop kaynaklı anları bulmak için gerekir
+    python -m skysearcher.vet                    # sonra inceleme, sonuç results/vetted.csv
+
+Her aday için şunlara bakılır:
+  known      : NASA'nın aday (TOI) ve gezegen listelerinde aynı sinyal var mı? `pipeline`: NASA'nın boru
+               hattı (SPOC) bu sinyali daha önce işaretlemiş mi?
+  chance     : yıldızın kendi parçaları karıştırılınca bu puana ne sıklıkta ulaşılıyor? Yalnızca öteki sınavları
+               geçen adaylar için hesaplanır: önce 100, bunu da geçenler için 1000 karıştırma.
+  transits   : verisi olan transit sayısı. `own`: bunlardan, aynı yıldızın bilinen başka bir gezegeninin
+               transitiyle çakışmayanlar. `alone`: başka yıldızlarda da olağandan çok çukur görülen anlara
+               veya teleskobun titrediği bilinen günlere (SHAKY) düşmeyenler. O anlarda kaynak yıldız değil teleskoptur.
+  strongest  : en güçlü transit çıkarılınca kalan sinyal/gürültü.
+  odd_even   : tek ve çift numaralı transitlerin derinlik farkı (sigma). Çift yıldızda büyük olur.
+  secondary  : yörüngenin geri kalanındaki en derin çukurun sinyal/gürültüsü.
+  at_edges   : veri boşluğunun kenarına düşen transitlerin oranı.
+  verdict    : bu ölçülerden çıkan sonuç, nedeniyle birlikte (`judge` işlevi).
+  offset     : ışığın azaldığı yer yıldızdan kaç açı saniyesi uzakta? `offset_sigma`: bu uzaklığın
+               ölçüm hatasına oranı. TESS'in bir pikseli 21 açı saniyesidir, yani kararan yıldız komşu olabilir.
+"""
+import argparse
+import io
+import os
+import re
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+
+import numpy as np
+import pandas as pd
+
+from . import native
+from .cases import DATA, load_raw, load_tables, scramble
+from .catalog import MAST, file_url, get, query
+from .lightcurve import BAD_QUALITY, EXPOSURE_DAYS, robust_sigma
+from .scan import SCORE_LIMIT
+
+RESULTS = DATA.parent / "results"
+RATIOS = (1.0, 2.0, 0.5, 3.0, 1 / 3)
+
+
+def same_signal(period, t0, hours, other_period, other_t0, start, end):
+    """İki sinyal aynı mı? Periyotlar eşit veya basit bir katı olmalı, transitler de gözlem boyunca çakışmalı."""
+    if np.isnan(other_period):  # tek transit: yalnızca anı karşılaştırılabilir
+        return abs((other_t0 - t0 + period / 2) % period - period / 2) < max(0.1, hours / 24)
+    for ratio in RATIOS:
+        if abs(period * ratio / other_period - 1) > 0.01:
+            continue
+        # Seyrek sinyalin her transitine, sık sinyalin bir transiti denk gelmeli.
+        (slow, first), (fast, anchor) = sorted(((period, t0), (other_period, other_t0)), reverse=True)
+        centers = first + slow * np.arange(np.ceil((start - first) / slow), (end - first) / slow)
+        off = np.abs((centers - anchor + fast / 2) % fast - fast / 2)
+        if len(off) and np.median(off) < max(0.15, hours / 24):
+            return True
+    return False
+
+
+def known_everywhere(signals):
+    """Bilinen sinyaller ve NASA'nın listesinde periyodu henüz bilinmeyen, tek transitli adaylar (TOI)."""
+    table = query("select tid,toi,pl_tranmid,pl_trandurh,pl_trandep,pl_rade from toi where pl_orbper is null")
+    table.columns = ["tic", "name", "t0", "hours", "depth", "planet_radius"]
+    table["name"], table["t0"], table["kind"] = "TOI-" + table.name.astype(str), table.t0 - 2457000.0, "candidate"
+    return pd.concat([signals, table])
+
+
+def pipeline_signals(tics):
+    """SPOC'un bu yıldızlarda işaretlediği bütün sinyaller (TCE). Bir kez indirilir, data/tce.csv'de saklanır."""
+    path = DATA / "tce.csv"
+    if not path.exists():
+        names = re.findall(r'href="(tess[^"]+tcestats\.csv)"', get(f"{MAST}/catalogs/tce/").decode())
+        columns = ["ticid", "tce_period", "tce_time0bt", "tce_duration", "tce_depth", "tce_model_snr", "sectors"]
+        with ThreadPoolExecutor(4) as pool:
+            tables = pool.map(lambda n: pd.read_csv(io.BytesIO(get(f"{MAST}/catalogs/tce/{n}")), comment="#", usecols=columns), names)
+            stars = set(load_tables()[0].tic)
+            pd.concat(t[t.ticid.isin(stars)] for t in tables).to_csv(path, index=False)
+    table = pd.read_csv(path)
+    return table[table.ticid.isin(tics)]
+
+
+def flux_tests(lc, c, others=(), busy=frozenset()):
+    """Temizlenmiş eğride tek tek transitlere bakar. `others`: yıldızın bilinen diğer gezegenleri."""
+    hours, period, t0 = c["hours"], c["period"], c["t0"]
+    number = np.round((lc.time - t0) / period).astype(int)
+    phase = lc.time - t0 - number * period
+    half = hours / 48
+    inside = np.abs(phase) <= half + EXPOSURE_DAYS / 2
+    weight = 1 / lc.error**2
+    events, at = np.unique(number[inside], return_inverse=True)
+    total = np.bincount(at, weight[inside])
+    depth = np.bincount(at, (weight * (1 - lc.flux))[inside]) / total
+    full = total > 0.3 * np.median(total)
+    events, total, depth = events[full], total[full], depth[full]
+    mean = np.average(depth, weights=total)
+    snr = depth * np.sqrt(total)
+    strongest = np.argmax(snr)
+    rest = np.arange(len(events)) != strongest
+    odd = events % 2 == 1
+    odd_even = np.nan
+    if 0 < odd.sum() < len(events):
+        a, b = (np.average(depth[k], weights=total[k]) for k in (odd, ~odd))
+        odd_even = abs(a - b) / np.sqrt(1 / total[odd].sum() + 1 / total[~odd].sum())
+    edges = np.flatnonzero(np.diff(lc.time) > 0.3)
+    walls = np.r_[lc.time[0], lc.time[edges], lc.time[edges + 1], lc.time[-1]]
+    centers = t0 + events * period
+    near = np.min(np.abs(centers[:, None] - walls[None, :]), axis=1) < 2 * hours / 24
+
+    own = np.ones(len(events), bool)
+    for other in others:
+        away = np.abs((centers - other.t0 + other.period / 2) % other.period - other.period / 2)
+        own &= away > (hours + other.hours) / 48 + 0.03
+    alone = own & np.array([int(t / STEP) not in busy and not any(a < t < b for a, b in SHAKY) for t in centers])
+
+    # Bütün evrelerdeki en derin ikinci çukur
+    bins = max(20, int(period * 24 / hours * 2))
+    place = ((phase / period + 0.5) * bins).astype(int) % bins
+    w, d = np.bincount(place, weight, bins), np.bincount(place, weight * (1 - lc.flux), bins)
+    w, d = w + np.roll(w, -1), d + np.roll(d, -1)
+    away = np.abs((np.arange(bins) + 1) / bins - 0.5) * period > 1.5 * hours / 24
+    usable = away & (w > 0.3 * np.median(w[w > 0]))
+    return dict(
+        transits=len(events), own=int(own.sum()), alone=int(alone.sum()), depth=1e6 * mean, odd_even=odd_even, at_edges=near.mean(),
+        strongest=np.sum((depth * total)[rest]) / np.sqrt(total[rest].sum()) if rest.any() else 0,
+        secondary=np.max(d[usable] / np.sqrt(w[usable])) if usable.any() else np.nan,
+    )
+
+
+STEP = 0.1  # gün
+SHAKY = ((1347.0, 1350.0),)  # 1. sektörde teleskobun yön tutuşunun bozulduğu günler, BTJD (arXiv:1812.05881)
+
+
+def busy_moments(found, sigma=4.0):
+    """Birçok yıldızda aynı anda çukur görülen anlar (saçılan ışık, titreşim). STEP günlük dilimlerin numaraları.
+
+    Bütün yıldızların zayıf sinyalleri kullanılır. Bir dilimde beklenen çukur sayısı, o anda verisi olan
+    yıldız sayısıyla orantılıdır.
+    """
+    watched, dips = Counter(), Counter()
+    for tic, rows in found.groupby("tic"):
+        lc = load_raw(tic)
+        watched.update(np.unique((lc.time / STEP).astype(int)).tolist())
+        for c in rows.itertuples():
+            centers = c.t0 + np.unique(np.round((lc.time - c.t0) / c.period)) * c.period
+            seen = np.searchsorted(lc.time, centers + c.hours / 48) > np.searchsorted(lc.time, centers - c.hours / 48)
+            dips.update((centers[seen] / STEP).astype(int).tolist())
+    rate = dips.total() / watched.total()
+    return {i for i, n in dips.items() if n >= 5 and n - rate * watched[i] > sigma * np.sqrt(max(1, rate * watched[i]))}
+
+
+def chance(lc, star, score, rounds):
+    """Karıştırılmış eğrilerde bu puana ulaşma oranı. Sıfır çıkarsa gerçek oran kabaca 3/rounds'tan küçüktür."""
+    tops = []
+    for i in range(rounds):
+        found = native.light(scramble(lc, np.random.default_rng([int(star["tic"]), i])), star)
+        tops.append(max((c.score for c in found), default=0.0))
+    return float(np.mean(np.array(tops) >= score))
+
+
+def _sector_offset(content, c):
+    """Bir sektörde, transit sırasında ışık merkezinin kaymasından sinyalin geldiği yer (açı saniyesi)."""
+    from astropy.io import fits
+    from astropy.wcs import WCS
+    from scipy.ndimage import median_filter
+
+    with fits.open(io.BytesIO(content)) as hdu:
+        head, data, mask = hdu[0].header, hdu[1].data, hdu[2].header
+        crowd = hdu[1].header.get("CROWDSAP") or 1.0
+        time = np.asarray(data["TIME"], float)
+        good = ((np.asarray(data["QUALITY"]) & BAD_QUALITY) == 0) & np.isfinite(time)
+        flux, x, y = (np.asarray(data[n], float) for n in ("SAP_FLUX", "MOM_CENTR1", "MOM_CENTR2"))
+        px, py = (np.nan_to_num(np.asarray(data[n], float)) for n in ("POS_CORR1", "POS_CORR2"))
+    good &= np.isfinite(flux) & np.isfinite(x) & np.isfinite(y)
+    time, flux, x, y = time[good], flux[good], (x - px)[good], (y - py)[good]
+    phase = np.abs((time - c["t0"] + c["period"] / 2) % c["period"] - c["period"] / 2) * 24
+    inside, around = phase < 0.45 * c["hours"], (phase > 0.75 * c["hours"]) & (phase < 0.75 * c["hours"] + 4)
+    if inside.sum() < 0.3 * c["hours"] * 30 or around.sum() < 60:
+        return None
+    wide = 721  # bir gün: yıldızın dönmesi ve uzay aracının yavaş kayması çıkarılır, transit kalır
+    shift, error = [], []
+    for column in (x, y):
+        rest = column - median_filter(column, wide)
+        shift.append(np.median(rest[inside]) - np.median(rest[around]))
+        block = rest[: len(rest) // 30 * 30].reshape(-1, 30).mean(1)  # bir saatlik ortalamaların dağılımı
+        error.append(robust_sigma(block) * np.sqrt(1 / (inside.sum() / 30) + 1 / (around.sum() / 30)) * 1.25)
+    depth = c["depth"] * 1e-6 * crowd  # açıklığın toplam ışığındaki azalma
+    wcs = WCS(mask)
+    years = (np.median(time) + 2457000 - 2451545) / 365.25
+    dec = head["DEC_OBJ"] + (head.get("PMDEC") or 0) * years / 3.6e6
+    ra = head["RA_OBJ"] + (head.get("PMRA") or 0) * years / 3.6e6 / np.cos(np.radians(dec))
+    corner = mask["CRVAL1P"], mask["CRVAL2P"]
+    target = [float(v) + k for v, k in zip(wcs.all_world2pix(ra, dec, 0), corner)]
+    source = [np.median(v) - s * (1 - depth) / depth for v, s in zip((x, y), shift)]
+    scale = wcs.pixel_scale_matrix * 3600  # pikselden gökyüzüne (doğu, kuzey)
+    offset = scale @ (np.array(source) - target)
+    spread = np.sqrt((scale**2) @ (np.array(error) / depth) ** 2)
+    return offset, spread
+
+
+def centroid(tic, c, files):
+    """Bütün sektörlerin ağırlıklı ortalaması: uzaklık (açı saniyesi) ve kaç sigma olduğu."""
+    rows = files[files.tic == tic]
+    with ThreadPoolExecutor(8) as pool:
+        found = [r for r in pool.map(lambda r: _sector_offset(get(file_url(tic, r.sector, r.start, r.code)), c), rows.itertuples()) if r]
+    if not found:
+        return dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan)
+    offset, spread = (np.array(v) for v in zip(*found))
+    spread = np.hypot(spread, 1.0)  # yıldızın konumundaki ve açıklıktaki küçük kaymalar için pay
+    weight = 1 / spread**2
+    mean, error = (offset * weight).sum(0) / weight.sum(0), np.sqrt(1 / weight.sum(0))
+    if len(found) > 2:  # sektörler birbirinden hatalarından fazla ayrılıyorsa hata büyütülür
+        error = error * np.sqrt(np.maximum(1, (((offset - mean) / spread) ** 2).sum(0) / (len(found) - 1)))
+    distance = np.hypot(*mean)
+    return dict(offset=distance, offset_error=np.hypot(*error) / np.sqrt(2), offset_sigma=np.hypot(*(mean / error)))
+
+
+NEW = "zayıf yeni sinyal"
+
+
+def judge(c):
+    """Adayın durumu. İlk takılan sınav yazılır."""
+    if c["known"]:
+        return {"planet": "bilinen gezegen", "candidate": "bilinen aday"}.get(c["known_kind"], "bilinen sahte")
+    checks = (
+        (c["own"] < 3, "bilinen gezegenin transitleri"),
+        (c["alone"] < 3, "aynı anda başka yıldızlarda da çukur var"),
+        (c["offset_sigma"] > 3 and c["offset"] > 6, "ışık komşu yıldızdan azalıyor"),
+        (c["odd_even"] > 3, "tek ve çift transitler farklı derinlikte"),
+        (c["secondary"] > max(6, 0.6 * c["snr"]), "başka evrelerde de benzer çukur var"),
+        (c["at_edges"] >= 0.5, "transitler veri boşluklarının kenarında"),
+        (c["strongest"] < 5, "sinyali tek bir transit taşıyor"),
+        (c["chance"] > 0.01, "gürültü de bu puanı verebiliyor"),
+    )
+    return next((reason for failed, reason in checks if failed), NEW)
+
+
+def _examine(job):
+    c, star, signals, events, files, rounds, busy = job
+    raw = load_raw(star["tic"])
+    lc = native.clean(raw)
+    span = lc.time[0], lc.time[-1]
+    match = next((s for _, s in signals.iterrows() if same_signal(c["period"], c["t0"], c["hours"], s.period, s.t0, *span)), None)
+    others = [s for _, s in signals.iterrows() if s is not match and s.period > 0]
+    others = [s for s in others if match is None or s["name"] != match["name"]]
+    row = dict(c) | flux_tests(lc, c, others, busy)
+    row["known"], row["known_kind"] = ("", "") if match is None else (match["name"], match.kind)
+    row["pipeline"] = sum(same_signal(c["period"], c["t0"], c["hours"], e.tce_period, e.tce_time0bt, *span) for e in events.itertuples())
+    row |= centroid(star["tic"], row, files) | {k: star[k] for k in ("teff", "tessmag", "sectors")} | {"star_radius": star["radius"]}
+    row["chance"] = np.nan
+    for count in (rounds, 10 * rounds):
+        if count and judge(row) == NEW:
+            row["chance"] = chance(lc, star, c["score"], count)
+    return row | {"verdict": judge(row)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Adayları inceler.")
+    parser.add_argument("--rounds", type=int, default=100, help="şans olasılığı için karıştırma sayısı. Son kalanlarda 10 katı kullanılır")
+    parser.add_argument("--limit", type=float, default=SCORE_LIMIT, help="incelenecek en düşük puan")
+    parser.add_argument("--input", default=RESULTS / "candidates.csv")
+    parser.add_argument("--out", default=RESULTS / "vetted.csv")
+    args = parser.parse_args()
+    found = pd.read_csv(args.input)
+    busy = busy_moments(found)
+    found = found[found.score > args.limit].sort_values("score", ascending=False)
+    stars, signals = load_tables()
+    stars, signals = stars.set_index("tic", drop=False), known_everywhere(signals)
+    files, events = pd.read_csv(DATA / "files.csv"), pipeline_signals(found.tic)
+    jobs = [
+        (c, stars.loc[c["tic"]].to_dict(), signals[signals.tic == c["tic"]], events[events.ticid == c["tic"]],
+         files[files.tic == c["tic"]], args.rounds, busy)
+        for c in found.to_dict("records")
+    ]
+    rows = []
+    with ProcessPoolExecutor(os.cpu_count()) as pool:
+        for i, row in enumerate(pool.map(_examine, jobs), 1):
+            rows.append(row)
+            if i % 10 == 0 or i == len(jobs):
+                print(f"{i}/{len(jobs)} aday incelendi", flush=True)
+    table = pd.DataFrame(rows)
+    table.to_csv(args.out, index=False, float_format="%.7g")
+    print(table.verdict.value_counts().to_string())
+
+
+if __name__ == "__main__":
+    main()

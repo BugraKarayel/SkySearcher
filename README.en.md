@@ -12,6 +12,9 @@ All 5,496 cool stars that Kepler observed have now been searched. The search fou
 candidates, no certain new planet, and four weak signals worth checking with other data. See the
 [survey report](survey/README.en.md).
 
+This page covers the Kepler version. A version for NASA's TESS telescope, with its own code, tests, results from 5,650
+stars and [documentation](tess/README.en.md), is in the `tess/` folder.
+
 Code comments, command output and the names in the output tables are in Turkish. This page explains
 them where they matter.
 
