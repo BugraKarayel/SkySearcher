@@ -4,7 +4,8 @@
     python -m skysearcher.prepare --exam     # yalnızca sınavda kullanılanları indir
     python -m skysearcher.prepare --reselect # yıldız listesini NASA arşivlerinden yeniden kur
 
-FITS dosyaları diske yazılmaz, bellekte küçültülür. Yarıda kesilirse yeniden çalıştırmak kaldığı
+Yıldızın 2 dakikalık ölçümü olmayan sektörlerde tam kare görüntülerden çıkarılan eğri indirilir. Yıldız listesi
+yeniden kurulduysa ardından `python -m skysearcher.shared` çalıştırılmalıdır. FITS dosyaları diske yazılmaz, bellekte küçültülür. Yarıda kesilirse yeniden çalıştırmak kaldığı
 yerden devam eder.
 """
 import argparse
@@ -15,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from .cases import DATA, load_tables, raw_path
-from .catalog import add_final, file_url, get, select
+from .catalog import add_final, add_final2, file_url, full_frame, get, select
 from .lightcurve import join_sectors, read_sector
 
 
@@ -57,10 +58,10 @@ def main():
     DATA.mkdir(exist_ok=True)
     if args.reselect:
         stars, signals, files = select()
-        stars = add_final(stars, signals)
+        stars = add_final2(add_final(stars, signals), signals)
         stars.to_csv(DATA / "stars.csv", index=False, float_format="%.6g")
         signals.to_csv(DATA / "signals.csv", index=False)
-        files.to_csv(DATA / "files.csv", index=False)
+        full_frame(files).to_csv(DATA / "files.csv", index=False)
     stars, _ = load_tables()
     if args.exam:
         stars = stars[stars.group != ""]
