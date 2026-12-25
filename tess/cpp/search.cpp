@@ -1,7 +1,6 @@
 // Hafif arama. Adımların anlatımı skysearcher/light.py dosyasının başında.
 #include <algorithm>
 #include <cmath>
-#include <map>
 
 #include "simd.hpp"
 #include "skysearch.hpp"
@@ -294,38 +293,29 @@ struct Signal {
     int width = 0;
 };
 
-// Kutu toplamları, `step` kadans aralıkla yan yana dizilmiş: başlangıcı aynı kalanı veren kutular
-// aynı satırdadır. Böylece adım adım ilerleyen bir arama belleği sırayla okur.
-struct Strided {
-    int step, length;
-    Boxes boxes;
-
-    static std::vector<float> arrange(const std::vector<double>& sums, int width, int step, int length) {
-        std::vector<float> box(sums.size() - width), out(size_t(length) * step);
-        for (size_t i = 0; i < box.size(); ++i) box[i] = float(sums[i + width] - sums[i]);
-        for (int r = 0; r < step; ++r) {
-            float* row = &out[size_t(r) * length];
-            for (size_t i = r; i < box.size(); i += step) *row++ = box[i];
-        }
-        return out;
-    }
-    // Yarım gözlemden uzun periyot aranmaz, satır sonundaki boşluk buna yeter.
-    Strided(const Sums& sums, int width, double shortest)
-        : step(std::max(1, width / 3)), length(3 * (sums.n / step) / 2 + SPARE + 2),
-          boxes(arrange(sums.dip, width, step, length), arrange(sums.weight, width, step, length), int(shortest / step) - 1) {}
-};
-
-double best_start(const Strided& strided, int starts, double period) {
-    std::vector<int> rows;
+// Verilen periyotta en iyi başlangıç anı (kadans). Kutu, genişliğinin üçte biri kadar adımlarla kaydırılır.
+// Yörüngeler düz sırayla üst üste toplanır: bellek baştan sona okunur ve hiçbir ara tablo kurulmaz.
+double best_start(const Sums& sums, int width, double period) {
+    const int step = std::max(1, width / 3), starts = sums.n - width + 1;
+    const int length = (int(period / step) + 1) * step;
+    static thread_local std::vector<float> dip, weight;
+    dip.assign(length, 0);
+    weight.assign(length, 0);
     for (double first = 0; first < starts; first += period) {
         const int base = int(first + 0.5);
-        rows.push_back(base % strided.step * strided.length + base / strided.step);
+        const int from = std::max(0, sums.next[std::min(base, sums.n)] - base - width + 1);  // baştaki boşluk atlanır
+        const int to = std::min(length, starts - base);
+        const double *a = sums.dip.data() + base, *b = sums.weight.data() + base;
+        float *d = dip.data(), *w = weight.data();
+        for (int k = from; k < to; ++k) d[k] += float(a[k + width] - a[k]);
+        for (int k = from; k < to; ++k) w[k] += float(b[k + width] - b[k]);
     }
-    const int phases = int(period / strided.step) + 1;
-    std::vector<int> busy(rows.size() + 1);
     Best best;
-    for (int from = 0; from < phases; from += BLOCK) scan_filled(strided.boxes, rows.data(), int(rows.size()), busy.data(), from, phases, best);
-    return double(best.phase) * strided.step;
+    for (int k = 0; k < length; k += step) {
+        const float positive = std::max(dip[k], 0.f), gain = positive * positive / (weight[k] + 1e-3f);
+        if (gain > best.gain) best.gain = gain, best.phase = k;
+    }
+    return best.phase;
 }
 
 double fold_snr(const Sums& sums, double period, double start, int width) {
@@ -622,7 +612,6 @@ double height_of(const Option& option, const Background& ground) {
 // En iyi tepeleri inceltir, zeminden en çok yükselenden başlayarak sıralar. Son ince adım yalnızca ilk
 // FINALISTS tepeye uygulanır: gerisi zaten öne geçemez.
 std::vector<Option> examine(const Sums& sums, const Periodogram& table, const Background& ground, const Star& star) {
-    std::map<int, Strided> boxes;
     std::vector<Option> options;
     const auto measure = [&](Option& option) {
         const Events events(sums, option.signal.period, option.signal.start, option.signal.width);
@@ -637,8 +626,7 @@ std::vector<Option> examine(const Sums& sums, const Periodogram& table, const Ba
     for (int i : find_peaks(table.power, ground)) {
         const double period = table.period[i] / EXPOSURE_DAYS;
         const int width = box_width(table.period[i], star);
-        const Strided& strided = boxes.try_emplace(width, sums, width, star.period_min / EXPOSURE_DAYS).first->second;
-        const double start = best_start(strided, sums.n - width + 1, period);
+        const double start = best_start(sums, width, period);
         Option option;
         option.place = i;
         option.signal = sharpen(sums, {fold_snr(sums, period, start, width), period, start, width}, 1.0, widest(table.period[i]));
