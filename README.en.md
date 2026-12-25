@@ -8,6 +8,10 @@ stars, using light curves from NASA's Kepler telescope. It is built to run fast 
 In its exam on 251 stars it found as many injected planets as the classic Box Least Squares (BLS) search
 (54% each at a 1% false alarm rate), while the search step was about 100 times shorter.
 
+All 5,496 cool stars that Kepler observed have now been searched. The search found 35 of the 39 known small planets and
+candidates, no certain new planet, and four weak signals worth checking with other data. See the
+[survey report](survey/README.en.md).
+
 Code comments, command output and the names in the output tables are in Turkish. This page explains
 them where they matter.
 
@@ -284,8 +288,9 @@ pass it as `module:function`. See [`skysearcher/detectors.py`](skysearcher/detec
   radius is too large, a real planet's transit looks too short. A very elongated orbit can have the same effect.
 - Star properties come from the Kepler DR25 catalogue, and some have been corrected since. The search range is
   wider than the habitable zone for this reason.
-- Only false signals that can be recognised from the light curve are covered. Light leaking in from a neighbouring
-  star needs image data.
+- The exam only covers false signals that can be recognised from the light curve. The `scan` command cannot spot light
+  leaking in from a neighbouring star. `pixels.py` does that with image data.
+- Every cool Kepler star has now been searched. If the algorithm changes again, an independent exam needs other stars.
 - Artificial transits are added after Kepler's own corrections, so small losses in that step are not measured.
 - Some "planet-free" light curves may contain an undiscovered planet. This makes the false alarm rate look
   slightly higher than it is.
@@ -298,6 +303,9 @@ pass it as `module:function`. See [`skysearcher/detectors.py`](skysearcher/detec
 | `skysearcher/lightcurve.py` | Reading FITS files, cleaning light curves |
 | `skysearcher/light.py` | The search algorithm, readable Python version |
 | `skysearcher/scan.py` | The star scanning command |
+| `skysearcher/survey.py`, `vet.py`, `pixels.py` | The full survey, vetting its signals, the pixel check |
+| `skysearcher/publish.py`, `figures.py` | Tables and plots in `survey/` |
+| `survey/` | Report, candidate list and plots of the full survey |
 | `skysearcher/build.py`, `native.py`, `speed.py` | Compiling, calling and timing the C++ core |
 | `skysearcher/detectors.py` | Reference methods: BLS and TLS |
 | `skysearcher/cases.py` | Artificial transits and binaries, shuffled light curves, exam cases |

@@ -154,8 +154,8 @@ def inject_binary(raw, star, rng, short=False):
             return LightCurve(raw.time, raw.flux * (1 - lost), raw.segment)
 
 
-def inject(raw, star, rng):
-    """Yaşanabilir bölgeye rastgele bir gezegen koyar. En az üç transiti ölçülmüş olmalı."""
+def inject(raw, star, rng, needed=3):
+    """Yaşanabilir bölgeye rastgele bir gezegen koyar. En az `needed` transiti ölçülmüş olmalı."""
     while True:
         radius = np.exp(rng.uniform(*np.log(RADIUS_RANGE)))
         insolation = np.exp(rng.uniform(*np.log(HABITABLE)))
@@ -166,9 +166,9 @@ def inject(raw, star, rng):
         phase = (raw.time - t0 + period / 2) % period - period / 2
         inside = np.abs(phase) < duration / 2
         covered = inside.sum() * EXPOSURE_DAYS / duration  # veriye düşen transit sayısı
-        if covered >= 3:
+        if covered >= needed:
             break
-    depth = np.mean(1 - model[inside])
+    depth = np.mean(1 - model[inside]) if inside.any() else 0.0
     noise = star["noise_3h"] * 1e-6 * np.sqrt(3 / (duration * 24))
     signal = Signal(period, t0, duration, 1e6 * depth, radius, insolation, depth / noise * np.sqrt(covered))
     return LightCurve(raw.time, raw.flux * model, raw.segment), signal

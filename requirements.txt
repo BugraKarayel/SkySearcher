@@ -5,6 +5,8 @@ astropy>=6.1
 batman-package>=2.5
 setuptools
 requests
+scipy
+matplotlib
 psutil
 pytest
 transitleastsquares>=2.3

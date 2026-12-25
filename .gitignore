@@ -1,6 +1,7 @@
 data/raw/
 data/raw.tar
 data/fits/
+data/pixels/
 results/
 __pycache__/
 .venv/

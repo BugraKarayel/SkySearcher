@@ -16,6 +16,10 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] 3. adım: hafif algoritma
 - [x] C++ çekirdeği: temizlik ve arama
 - [x] Çift yıldız elemesi: V biçimi ve periyot katı yoklamaları
+- [x] Büyük tarama: 5.496 soğuk yıldızın tamamı ([rapor](survey/README.md))
+
+Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
+başka bir veriyle bakılmaya değer olarak listelendi.
 
 ## Kurulum
 
@@ -242,6 +246,9 @@ bilgisayarda henüz çalıştırılmadı.
 | `cpp/simd.hpp`, `cpp/api.cpp` | Vektör yazmaçları, Python'dan çağrılan işlevler |
 | `build.py`, `native.py`, `speed.py` | C++ çekirdeğini derleme, çağırma, Python ile karşılaştırma |
 | `scan.py` | Yıldız tarama komutu |
+| `survey.py`, `vet.py`, `pixels.py` | Büyük tarama, adayların incelenmesi, piksel yoklaması |
+| `publish.py`, `figures.py` | `survey/` klasöründeki tablolar ve grafikler |
+| `survey/` | Büyük taramanın raporu, aday listesi ve grafikleri |
 | `detectors.py` | Referans yöntemler: BLS ve TLS |
 | `report.py` | Yöntemleri aynı örneklerde karşılaştırma |
 | `audit.py` | Setin denetimi |
@@ -252,8 +259,9 @@ bilgisayarda henüz çalıştırılmadı.
   hataların düzeltilmesi sırasında oluşan küçük kayıplar ölçülmüyor.
 - Yıldızların yarıçap ve kütlesi Kepler DR25 kataloğundan. Bazıları sonradan düzeltildi, örneğin
   Kepler-1649. Arama aralığı bu yüzden yaşanabilir bölgeden biraz geniş tutuldu.
-- Sahte sinyallerden yalnızca ışık eğrisinden anlaşılabilenler alındı. Komşu yıldızdan bulaşan ışığı
-  ayırmak için görüntü verisi gerekir.
+- Sınavdaki sahte sinyallerden yalnızca ışık eğrisinden anlaşılabilenler alındı. Komşu yıldızdan bulaşan ışığı
+  `scan` komutu ayırmaz, bunun için görüntü verisi kullanan `pixels.py` var.
+- Bütün soğuk Kepler yıldızları artık tarandı. Algoritma yeniden değişirse bağımsız sınav için başka yıldızlar gerekir.
 - "Gezegensiz" eğrilerin bir bölümünde henüz bilinmeyen gerçek bir gezegen olabilir. Bu, yanlış alarmı
   olduğundan biraz yüksek gösterir.
 

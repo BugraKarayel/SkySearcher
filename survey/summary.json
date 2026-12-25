@@ -1,0 +1,91 @@
+{
+  "stars": 5496,
+  "downloaded": 5495,
+  "searched": 5339,
+  "signals": 133,
+  "stars_with_signal": 125,
+  "decisions": {
+    "zayıf sinyal": 65,
+    "bilinen gezegen": 29,
+    "elendi": 24,
+    "bilinen aday": 8,
+    "öne çıkan sinyal": 4,
+    "bilinen sahte": 3
+  },
+  "rejected_because": {
+    "sinyal tek bir çukura dayanıyor": 13,
+    "kararan yıldız hedef değil": 8,
+    "temizlik ayarı değişince zayıflıyor": 2,
+    "üçten az transit": 1
+  },
+  "above": {
+    "9.2": {
+      "uncatalogued": 92,
+      "kept": 69,
+      "inverted": 77,
+      "scrambled": 79.0
+    },
+    "9.6": {
+      "uncatalogued": 38,
+      "kept": 28,
+      "inverted": 37,
+      "scrambled": 37.0
+    },
+    "10": {
+      "uncatalogued": 17,
+      "kept": 11,
+      "inverted": 18,
+      "scrambled": 15.8
+    },
+    "10.5": {
+      "uncatalogued": 10,
+      "kept": 5,
+      "inverted": 4,
+      "scrambled": 6.8
+    },
+    "11": {
+      "uncatalogued": 7,
+      "kept": 4,
+      "inverted": 1,
+      "scrambled": 2.4
+    },
+    "11.5": {
+      "uncatalogued": 1,
+      "kept": 0,
+      "inverted": 0,
+      "scrambled": 0.6
+    },
+    "12": {
+      "uncatalogued": 1,
+      "kept": 0,
+      "inverted": 0,
+      "scrambled": 0.4
+    }
+  },
+  "injected": 5335,
+  "injected_found": 0.4089971883786317,
+  "injected_found_by_snr": {
+    "0-5": [
+      0.008116883116883116,
+      2464
+    ],
+    "5-7": [
+      0.25749559082892415,
+      567
+    ],
+    "7-10": [
+      0.6982343499197432,
+      623
+    ],
+    "10-15": [
+      0.89937106918239,
+      636
+    ],
+    "15-10000": [
+      0.9655502392344497,
+      1045
+    ]
+  },
+  "injected_found_earth_size_habitable": 0.35207644248438075,
+  "radius_ratio_median": 0.972016886004915
+}
