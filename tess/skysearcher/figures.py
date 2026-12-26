@@ -27,7 +27,7 @@ plt.rcParams |= {
 
 def recall_by_strength():
     """Son sınavda bulunan yapay gezegen oranı, sinyalin gücüne göre: önceki ve bu sürüm, iki ayrı bölgede."""
-    versions = json.loads((RESULTS / "light_final4.json").read_text(encoding="utf-8"))["surumler"].values()
+    versions = json.loads((RESULTS / "light_final5.json").read_text(encoding="utf-8"))["surumler"].values()
     regions = (("recall_by_snr", "Yaşanabilir bölge"), ("recall_near_by_snr", "Hemen içi: Dünya'nın 1,5-6 katı ışık"))
     fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), sharey=True)
     for ax, (key, title) in zip(axes, regions):
@@ -54,7 +54,7 @@ def recall_by_strength():
 
 def accepted_binaries():
     """Son sınavda gezegen sanılan yapay çift yıldızlar, türüne göre: önceki ve bu sürüm."""
-    versions = json.loads((RESULTS / "light_final4.json").read_text(encoding="utf-8"))["surumler"].values()
+    versions = json.loads((RESULTS / "light_final5.json").read_text(encoding="utf-8"))["surumler"].values()
     kinds = (("blend_accepted", "Komşu\nçift yıldız"), ("shape_accepted", "Gerçek tutulma\nbiçimi"),
              ("grazing_accepted", "Sıyıran\nçift yıldız"), ("short_accepted", "Kısa periyotlu\nçift yıldız"))
     fig, ax = plt.subplots(figsize=(8, 3.8))

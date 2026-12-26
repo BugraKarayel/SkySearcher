@@ -1,4 +1,5 @@
 data/raw/
+data/real/raw
 data/raw.tar
 data/fits/
 results/*.jsonl

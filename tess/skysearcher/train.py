@@ -17,13 +17,18 @@ import numpy as np
 
 from . import binaries, native, shapes
 from .cases import load_raw, load_tables, scramble
-from .network import WEIGHTS
+from .network import ANSWERS, WEIGHTS
 from .views import views
 
 LOWEST = 8.5  # tarama eşiğinin (9,0) altındaki adaylar da örnektir, sayıları çoktur ve daha zordur
 MIX = ("planet", "target", "noise", "planet", "blend", "planet", "shape", "planet", "short", "noise", "planet", "blend", "planet", "shape")
 SHARE = dict(planet=1.0, target=0.27, blend=0.33, short=0.10, shape=0.30, noise=1.0)  # türlerin eğitimdeki ağırlığı
 NETWORKS, EPOCHS, BATCH, RATE = 4, 16, 512, 2e-3
+
+
+def answers(kind):
+    """Örneklerin doğru cevabı, `network.ANSWERS` içindeki sırayla: gezegen 0, çift yıldız 1, gürültü 2."""
+    return np.select([kind == "planet", kind == "noise"], [0, 2], 1)
 
 
 def example(job):
@@ -72,7 +77,7 @@ def network(mean, scale):
             self.close3, self.close4 = nn.Conv1d(16, 24, 3, padding=1), nn.Linear(24 * 11, 24)
             self.wide1, self.wide2 = nn.Conv1d(2, 8, 5, padding=2), nn.Conv1d(8, 16, 5, padding=2)
             self.wide3 = nn.Linear(16 * 8, 16)
-            self.join1, self.join2, self.join3 = nn.Linear(5 * 24 + 16 + len(mean), 64), nn.Linear(64, 32), nn.Linear(32, 1)
+            self.join1, self.join2, self.join3 = nn.Linear(5 * 24 + 16 + len(mean), 64), nn.Linear(64, 32), nn.Linear(32, len(ANSWERS))
             self.drop = nn.Dropout(0.3)
             self.register_buffer("mean", mean)
             self.register_buffer("scale", scale)
@@ -84,7 +89,7 @@ def network(mean, scale):
             y = f.max_pool1d(f.relu(self.wide1(wide)), 4)
             y = f.relu(self.wide3(f.max_pool1d(f.relu(self.wide2(y)), 4).flatten(1)))
             z = self.drop(torch.cat([x, y, (numbers - self.mean) / self.scale], 1))
-            return self.join3(self.drop(f.relu(self.join2(self.drop(f.relu(self.join1(z))))))).squeeze(1)
+            return self.join3(self.drop(f.relu(self.join2(self.drop(f.relu(self.join1(z)))))))
 
     return Network()
 
@@ -99,10 +104,10 @@ def _load(paths):
         here = data["kind"] == kind
         weight[here] = share / max(1, here.sum())
     inputs = [torch.tensor(data[name]) for name in ("close", "wide", "numbers")]
-    return inputs, torch.tensor(data["kind"] != "planet", dtype=torch.float32), torch.tensor(weight / weight.mean(), dtype=torch.float32)
+    return inputs, torch.tensor(answers(data["kind"])), torch.tensor(weight / weight.mean(), dtype=torch.float32)
 
 
-def _odds(net, inputs):
+def _logits(net, inputs):
     import torch
 
     net.eval()
@@ -131,7 +136,7 @@ def _fit_one(job):
             close, wide, numbers = (x[pick] for x in inputs)
             if torch.rand(1) < 0.5:
                 close = close.flip(-1)  # transit zamanda simetriktir
-            loss = (f.binary_cross_entropy_with_logits(net(close, wide, numbers), answer[pick], reduction="none") * weight[pick]).mean()
+            loss = (f.cross_entropy(net(close, wide, numbers), answer[pick], reduction="none") * weight[pick]).mean()
             rule.zero_grad()
             loss.backward()
             rule.step()
@@ -139,7 +144,7 @@ def _fit_one(job):
     loss = np.nan
     if check:
         inputs, answer, weight = _load(check)
-        loss = float((f.binary_cross_entropy_with_logits(_odds(net, inputs), answer, reduction="none") * weight).mean())
+        loss = float((f.cross_entropy(_logits(net, inputs), answer, reduction="none") * weight).mean())
     return {name: values.numpy().copy() for name, values in net.state_dict().items()}, loss
 
 

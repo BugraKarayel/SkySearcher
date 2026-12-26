@@ -77,7 +77,8 @@ def load_raw(tic, data=DATA, shared=True):
     with np.load(raw_path(tic, data)) as saved:
         time, flux, segment = saved["time"], saved["flux"].astype(float), saved["segment"].astype(int)
     if shared:
-        start, end = _shared_moments(Path(data) / "shared.csv")
+        own_list = Path(data) / "shared.csv"  # an teleskoba aittir, listesi olmayan set (real.py) ana setinkini kullanır
+        start, end = _shared_moments(own_list if own_list.exists() else DATA / "shared.csv")
         last = np.searchsorted(start, time, side="right") - 1
         own = (last < 0) | (time >= end[last])
         time, flux, segment = time[own], flux[own], segment[own]

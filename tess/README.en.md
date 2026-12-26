@@ -13,29 +13,29 @@ Code comments, command output and the names in the output tables are in Turkish.
 
 ## Results
 
-5,650 stars were scanned in about 6 minutes on a 4-core cloud machine. The search covers orbits receiving 0.15 to 6 times the light Earth gets (for
+5,650 stars were scanned on a 4-core cloud machine. The search covers orbits receiving 0.15 to 6 times the light Earth gets (for
 comparison: Venus 1.9, Mercury 6.7). A small [deep learning network](#the-deep-learning-network) looks at every signal that was found and says whether
-it resembles a planet, or rather a binary star or noise.
+it resembles a planet, a binary star or noise.
 
-- 87 signals passed the threshold and the network. 37 are known planets and 8 are known candidates, including TOI-700 d and e and TOI-715 b
+- 102 signals passed the limits. 40 are known planets and 8 are known candidates, including TOI-700 d and e and TOI-715 b
   in the habitable zone. The search was not told where they are.
-- The network wrongly dropped four known planets that had passed the threshold: TOI-1231 b, LHS 1140 c, TOI-789 c and TOI-1266 c.
+- TOI-1231 b is the only known planet the network wrongly dropped. LHS 1140 c, TOI-789 c and TOI-1266 c, which the previous version dropped, now pass.
 - **TOI-2433.01** has no period in NASA's candidate table. The search found 65.459 days and 1.57 Earth radii. An
   independent 2026 study also gives 65.459 days ([arXiv:2607.23781](https://arxiv.org/abs/2607.23781)).
-- **No new planet has been proven.** 41 signals are not in NASA's lists (73 before the network), and noise alone would give about 50. 22 passed
+- **No new planet has been proven.** 53 signals are not in NASA's lists, and noise alone would give about 50. 25 passed
   vetting, and those with a score below 11 are probably noise.
 
-The most notable signals that are not in the lists. None is confirmed, all are only worth observing again. "Doubt" is the answer of the network: zero
+The most notable signals that are not in the lists. None is confirmed, all are only worth observing again. "Binary / noise" are the two answers of the network: zero
 means undecided and negative values look like a planet.
 
-| Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Doubt | Status |
+| Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Binary / noise | Status |
 |---|---|---|---|---|---|---|---|
-| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.4 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
-| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -1.1 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
-| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -0.5 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
-| TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.4 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
-| TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.3 | The star itself dims. It was observed in only two sectors |
-| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | 0.4 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
+| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.3 / -16.0 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
+| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -0.9 / -8.1 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
+| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -1.2 / -7.3 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
+| TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.4 / -7.7 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
+| TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.2 / -4.8 | The star itself dims. It was observed in only two sectors |
+| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | -0.1 / -0.5 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
 
 Where the light drops was measured by comparing the pixels that dim during transit with the neighbours in the Gaia catalogue. TIC 355815567 and
 TIC 417732194 in our list were also announced by [other](https://github.com/eumemic/exoplanets) [searches](https://github.com/AClaybrook/tess-planet-candidates).
@@ -54,7 +54,7 @@ source .venv/bin/activate       (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt
 python -m pytest                needs no download
 python -m skysearcher.build     compiles the C++ core (on Windows first: pip install ziglang)
-python -m skysearcher.prepare   downloads the light curves: 70,467 files, 1.8 GB on disk
+python -m skysearcher.prepare   downloads the light curves: 78,647 files, 2 GB on disk
 ```
 
 `prepare` reads from the public Amazon copy of the NASA archive and takes about 20 minutes in the cloud. Add `--exam`
@@ -67,6 +67,8 @@ python -m skysearcher.scan --all --limit 0    every star in the list
 python -m skysearcher.vet                     vets the signals, writes results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 tests a signal on data the search did not use
 python -m skysearcher.shared                  recomputes the shared-dip moments (the list is included)
+python -m skysearcher.real --prepare          downloads the curves of NASA's real signals (6,874 files)
+python -m skysearcher.real                    tests the network on those signals, writes results/real.csv
 python -m skysearcher.figures                 draws the figures
 ```
 
@@ -90,35 +92,33 @@ python -m skysearcher.figures                 draws the figures
 
 ## Exam
 
-The score threshold of 9.0 and the limit of the network were chosen together: 0.9% of 10,000 shuffled, planet-free light curves of 1,000 `limit` stars
-pass both. The network also recognises most of the noise, which is why the threshold could drop from the previous 10.6.
+A signal must meet three conditions to count as a planet: a score above 8.5, evidence (score minus the network's noise answer) above 9.2, and a
+binary answer of at most 0.7. The limits were chosen together: 0.9% of 10,000 shuffled, planet-free light curves of 1,000 `limit` stars pass all three.
 
 ### This version against the previous one
 
-The network and the thresholds were frozen and then tested once on 800 `final4` stars that had never been used. The same 9,600 questions were
-searched twice: with the previous version (hand-written shape test, threshold 10.6) and with this one (deep learning network, threshold 9.0).
+The network used to give one answer: not a planet. It now answers separately for binary stars and for noise. The network and the limits were frozen
+and then tested once on 800 `final5` stars that had never been scanned. The search is the same in both versions, so both rules were applied to the same
+candidates from 9,600 questions.
 
-| | Previous version | This version |
+| | Previous version (one answer) | This version (three answers) |
 |---|---|---|
-| Neighbouring binaries taken for planets | 339/800 | **126/800** |
-| Eclipses with the shape of a real binary taken for planets | 358/800 | **246/800** |
-| Grazing binaries taken for planets | **35/800** | 62/800 |
-| Short-period binaries taken for planets | 10/800 | 8/800 |
-| False alarms on 1,600 planet-free curves | 19 | 12 |
-| Habitable zone, 800 random planets found | 26.0% | 26.4% |
-| Habitable zone, 1,600 hard planets (signal-to-noise ratio of 5 to 12) | 51.2% | **52.8%** |
-| Just inside it (1.5 to 6 times Earth's light), 800 random planets | 45.6% | 46.9% |
-| Just inside it, 1,600 hard planets | 66.1% | **70.4%** |
+| Neighbouring binaries taken for planets | 153/800 | **132/800** |
+| Eclipses with the shape of a real binary taken for planets | 247/800 | **223/800** |
+| Grazing binaries taken for planets | 66/800 | 56/800 |
+| Short-period binaries taken for planets | 7/800 | 12/800 |
+| False alarms on 1,600 planet-free curves | 19 | 20 |
+| Habitable zone, 800 random planets found | 6.1% | 6.5% |
+| Habitable zone, 1,600 hard planets (signal-to-noise ratio of 5 to 12) | 33.9% | **36.1%** |
+| Just inside it (1.5 to 6 times Earth's light), 800 random planets | 19.4% | 20.4% |
+| Just inside it, 1,600 hard planets | 60.0% | **61.0%** |
 
-- **Most neighbouring binaries are now rejected.** The difference is 23 to 30 points for neighbouring binaries and 11 to 17 points for real shapes
-  (95% confidence). All binaries were made as shallow as a planet, so the question is hard on purpose.
-- **Overall no planets were lost and a few were gained.** For hard planets the gain is 0.1 to 3.1 points in the habitable zone and 2.8 to 5.9
-  points just inside it. It comes from weak signals. Among very strong signals the network wrongly drops a few planets.
-- **Grazing binaries are the price.** The old test was better when the target star itself is the binary. After the light curve tests in `vet.py`, 59
-  of them are left (27 with the previous version). Over all four kinds, the number left falls from 611 to 402 out of 3,200.
-- **On real signals.** The network rejects 20 of 27 known false positives around cool stars (the old test rejected 1) and wrongly drops 10 of 248
-  known planets (the old test 7). None of them was used in training. Most of these false positives have periods shorter than the search range and
-  there are few of them, so the exam above is the real measure.
+- **More planets and fewer binaries at the same false alarm rate.** The gain is 1.0 to 2.2 points for hard planets, and binaries fall by 0.9 to 2.2
+  points (95% confidence). It is small but not chance: 79 planets were gained and 28 lost.
+- **The gain comes from weak signals.** A signal with a borderline score but a very clean shape can now pass.
+- **Short-period binaries are unclear.** The rise from 7 to 12 may be chance, the numbers are small.
+- **The rates are lower than in earlier exams.** These stars lie just below the scan limit, so they are noisier or were observed for less time. The
+  comparison is fair because both versions saw the same stars, but the scanned stars do better.
 
 ![Binaries taken for planets](results/sekiller/cift_yildizlar.png)
 
@@ -129,6 +129,42 @@ neighbouring binaries, real eclipse shapes, grazing binaries, short-period binar
 
 *Share of injected planets found by the previous version (grey) and by this one (blue), by signal-to-noise ratio. Left: habitable zone. Right:
 just inside it. The number under each pair is how many were injected.*
+
+### On real false positives
+
+The binaries above are artificial. `real.py` also measures the network on real signals from NASA's table: confirmed planets, and candidates that
+turned out to be false. None of them was used in training. Of the signals the search finds, the network rejects:
+
+| | Previous version | This version | 95% interval of this version |
+|---|---|---|---|
+| Cool stars, false positives | 16/21 | 16/21 | 53-92% |
+| Cool stars, planets (wrongly) | 7/207 | **5/208** | 1-6% |
+| Hotter stars (4,500-7,500 K), false positives | 78/125 | **86/125** | 60-77% |
+| Hotter stars, planets (wrongly) | 18/283 | **10/283** | 2-6% |
+
+- **The limit is looser on stars with a known planet.** A new signal on such a star is about 20 times more likely to be real
+  ([arXiv:2103.12538](https://arxiv.org/abs/2103.12538)), so `vet.py` raises the binary limit there by ln 20, or 3. Only one of the 146 real false
+  positives is on such a star, and the network still rejects it. The rule brought back 11 of the planets the previous version had rejected.
+- **There are few false positives around cool stars.** The search itself does not find 80 of the 102 in NASA's table, mostly because their dips are too
+  deep for a small planet. That leaves 21, so the interval is wide.
+- **Hotter stars are not what the search is for**, and the network was not trained on them. It still recognises two thirds of their false positives.
+
+### Fifth exam
+
+The first version of the network was tested once on 800 `final4` stars. The same 9,600 questions were searched with the hand-written shape test
+(threshold 10.6) and with the network (threshold 9.0).
+
+| | Hand-written test | First network |
+|---|---|---|
+| Neighbouring binaries taken for planets | 339/800 | **126/800** |
+| Eclipses with the shape of a real binary taken for planets | 358/800 | **246/800** |
+| Grazing binaries taken for planets | **35/800** | 62/800 |
+| Short-period binaries taken for planets | 10/800 | 8/800 |
+| False alarms on 1,600 planet-free curves | 19 | 12 |
+| Habitable zone, 1,600 hard planets found | 51.2% | **52.8%** |
+| Just inside it, 1,600 hard planets found | 66.1% | **70.4%** |
+
+Grazing binaries were the price: the old test was better when the target star itself is the binary.
 
 ### Fourth exam
 
@@ -191,7 +227,7 @@ The first version, with a threshold of 11.0, ran once on 548 `test` stars.
 
 The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
 
-The `test`, `final`, `final2`, `final3` and `final4` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
+The `test`, `final`, `final2`, `final3`, `final4` and `final5` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 
 ## How the algorithm works
 
@@ -227,8 +263,10 @@ It worked well when the target itself was the binary, but let most neighbouring 
   For that reason part of the eclipse shapes come from 696 real binaries in the [TESS eclipsing binary catalogue](https://arxiv.org/abs/2110.13382) (`shapes.py`).
 - **How big it is.** The average of four small networks with 23,800 weights each, in a 0.4 MB file. Training needs PyTorch (`train.py`), using it does
   not: numpy evaluates a candidate in a few milliseconds.
-- **What the answer means.** The `doubt` column is ln(not a planet / planet). Zero means undecided and negative values look like a planet. The odds refer
-  to the training set and are not a real probability on the sky.
+- **What the answer means.** It gives two numbers. `binary` is ln(binary / planet) and `noise` is ln(noise / planet). Zero means undecided and negative
+  values look like a planet. The odds refer to the training set and are not a real probability on the sky.
+- **Why two numbers.** A strong signal cannot be noise but can still be a binary. So `noise` is combined with the search score (evidence = score -
+  `noise`), while `binary` keeps its own limit. Adding both to the score as one number was tried, and binaries taken for planets rose from 14% to 34%.
 
 ## Limitations
 
@@ -249,7 +287,8 @@ It worked well when the target itself was the binary, but let most neighbouring 
 Light curves: TESS, NASA, through MAST and its public Amazon copy, full-frame light curves from TESS-SPOC
 ([arXiv:2011.05495](https://arxiv.org/abs/2011.05495)), and MIT's QLP. Known planets and candidates: NASA Exoplanet Archive.
 Spacecraft jitter in sector 1: [arXiv:1812.05881](https://arxiv.org/abs/1812.05881). Deep learning network: AstroNet-Triage-v2
-([arXiv:2301.01371](https://arxiv.org/abs/2301.01371)), ExoMiner++ ([arXiv:2502.09790](https://arxiv.org/abs/2502.09790)) and RAVEN ([arXiv:2509.17645](https://arxiv.org/abs/2509.17645)). Eclipsing binary
+([arXiv:2301.01371](https://arxiv.org/abs/2301.01371)), ExoMiner++ ([arXiv:2502.09790](https://arxiv.org/abs/2502.09790)) and RAVEN ([arXiv:2509.17645](https://arxiv.org/abs/2509.17645)). Reliability of multi-planet
+systems: [arXiv:2103.12538](https://arxiv.org/abs/2103.12538). Eclipsing binary
 catalogue: [arXiv:2110.13382](https://arxiv.org/abs/2110.13382). Vetting follows ideas from LEO-Vetter,
 [arXiv:2509.10619](https://arxiv.org/abs/2509.10619). Not trusting transits that coincide with many other signals follows the Skye test of the Kepler DR25
 catalogue, [arXiv:1710.06758](https://arxiv.org/abs/1710.06758). Removing the waves of fast rotators follows ideas from
