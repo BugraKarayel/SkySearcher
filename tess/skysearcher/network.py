@@ -11,6 +11,9 @@ Ağ iki soruya ayrı cevap verir, çünkü ikisinin kanıtı farklı yerdedir:
   noise  : ln(gürültü / gezegen). Aramanın puanı da aynı soruya bakar. İkisi tek sayıda birleşir: kanıt = puan - noise (EVIDENCE_LIMIT).
            Böylece biçimi çok düzgün olan zayıf bir sinyal geçebilir, puanı sınırda ve biçimi bozuk olan geçemez.
 
+Sayılar (`views.NUMBERS`) ağa iki biçimde girer: ölçeklenmiş hâlleriyle ve kutulara bölünmüş olarak (arXiv:2203.05556). Bir sayının geçtiği
+her kutu 1, içinde bulunduğu kutu 0 ile 1 arasında, sonrakiler 0 olur. Böylece ağ bir sayının değişik aralıklarına ayrı ayrı bakabilir.
+
 Sıfır kararsızlık demektir, 2 yaklaşık sekizde bir olasılıkla gezegen. Oranlar eğitim setinin karışımına göredir (üç tür eşit
 ağırlıkta), gökyüzündeki gerçek oranlar değildir.
 """
@@ -26,7 +29,7 @@ from .views import views
 WEIGHTS = Path(__file__).resolve().parent.parent / "data" / "network.npz"
 ANSWERS = ("planet", "binary", "noise")  # ağın üç çıkışı, bu sırayla
 SCORE_LIMIT = 8.5  # aramanın puanı en az bu olmalı, ağ bundan zayıf sinyallerle eğitilmedi
-EVIDENCE_LIMIT = 9.2  # puan - noise bunu geçmeli. İki sınırı birlikte `limit` yıldızlarının gezegensiz eğrilerinin %0,9'u geçiyor
+EVIDENCE_LIMIT = 9.1  # puan - noise bunu geçmeli. İki sınırı birlikte `limit` yıldızlarının gezegensiz eğrilerinin %1,0'ı geçiyor
 BINARY_LIMIT = 0.7  # binary bunu geçerse aday gezegen sayılmaz
 SIBLING = 3.0  # ln 20. Gezegeni olan yıldızdaki sinyal yaklaşık 20 kat daha çok gezegendir (arXiv:2103.12538), sınır bu kadar gevşer
 
@@ -59,6 +62,8 @@ def _forward(w, close, wide, numbers):
     x = _pool(conv(wide, "wide1"), 4)
     parts.append(_dense(_pool(conv(x, "wide2"), 4).ravel(), w, "wide3"))
     parts.append((numbers - w["mean"]) / w["scale"])
+    full = np.clip((numbers[:, None] - w["low"]) / w["step"], 0, 1)  # her sayının kutuları
+    parts.append(np.maximum(np.einsum("kb,kbd->kd", full, w["box1"]) + w["box0"], 0).ravel())
     x = _dense(_dense(np.concatenate(parts), w, "join1"), w, "join2")
     return w["join3.weight"] @ x + w["join3.bias"]
 

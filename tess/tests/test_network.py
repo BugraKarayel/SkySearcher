@@ -101,3 +101,17 @@ def test_noise_answer_joins_the_score():
     assert not accepted(strong)
     strong.binary = 3.0  # yıldızın bilinen bir gezegeni varsa sınır gevşer
     assert not accepted(strong) and accepted(strong, siblings=1)
+
+
+def test_numpy_agrees_with_torch():
+    torch = pytest.importorskip("torch")
+    from skysearcher.network import _forward
+    from skysearcher.train import _logits, network
+
+    rng = np.random.default_rng(0)
+    examples = [rng.normal(size=(50, *shape)).astype(np.float32) for shape in ((len(LOCAL), 2, BINS), (2, WIDE), (len(NUMBERS),))]
+    examples[2][:, 3] = 1.0  # hep aynı olan bir sayı da bölmeyi bozmamalı
+    net = network(torch.tensor(examples[2]))
+    weights = {name: values.numpy() for name, values in net.state_dict().items()}
+    both = _logits(net, [torch.tensor(x) for x in examples]).numpy()
+    assert np.allclose([_forward(weights, *seen) for seen in zip(*examples)], both, atol=1e-4)
