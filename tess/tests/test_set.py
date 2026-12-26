@@ -254,7 +254,7 @@ def test_file_address():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.tic.duplicated().any()
-    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3", "final4", "final5"}
+    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3", "final4", "final5", "final6"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.tic.isin(signals.tic).any()
     assert (stars[stars.scan].best_snr > 7).all()

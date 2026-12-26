@@ -22,20 +22,22 @@ it resembles a planet, a binary star or noise.
 - TOI-1231 b is the only known planet the network wrongly dropped. LHS 1140 c, TOI-789 c and TOI-1266 c, which the previous version dropped, now pass.
 - **TOI-2433.01** has no period in NASA's candidate table. The search found 65.459 days and 1.57 Earth radii. An
   independent 2026 study also gives 65.459 days ([arXiv:2607.23781](https://arxiv.org/abs/2607.23781)).
-- **No new planet has been proven.** 53 signals are not in NASA's lists, and noise alone would give about 50. 25 passed
+- **No new planet has been proven.** 53 signals are not in NASA's lists, and noise alone would give about 55. 22 passed
   vetting, and those with a score below 11 are probably noise.
+- **The list hardly changed after the last updates.** No known planet or candidate was gained or lost. Among the weak signals that pass vetting three are new
+  and six are gone, all with a score below 10.5.
 
 The most notable signals that are not in the lists. None is confirmed, all are only worth observing again. "Binary / noise" are the two answers of the network: zero
 means undecided and negative values look like a planet.
 
 | Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Binary / noise | Status |
 |---|---|---|---|---|---|---|---|
-| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.3 / -16.0 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
-| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -0.9 / -8.1 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
-| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -1.2 / -7.3 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
-| TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.4 / -7.7 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
-| TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.2 / -4.8 | The star itself dims. It was observed in only two sectors |
-| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | -0.1 / -0.5 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
+| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.5 / -15.9 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
+| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -0.7 / -8.9 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
+| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -1.2 / -8.0 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
+| TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.6 / -8.8 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
+| TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.5 / -5.8 | The star itself dims. It was observed in only two sectors |
+| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | -0.3 / -0.8 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
 
 Where the light drops was measured by comparing the pixels that dim during transit with the neighbours in the Gaia catalogue. TIC 355815567 and
 TIC 417732194 in our list were also announced by [other](https://github.com/eumemic/exoplanets) [searches](https://github.com/AClaybrook/tess-planet-candidates).
@@ -54,7 +56,7 @@ source .venv/bin/activate       (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt
 python -m pytest                needs no download
 python -m skysearcher.build     compiles the C++ core (on Windows first: pip install ziglang)
-python -m skysearcher.prepare   downloads the light curves: 78,647 files, 2 GB on disk
+python -m skysearcher.prepare   downloads the light curves: 90,511 files, 2.4 GB on disk
 ```
 
 `prepare` reads from the public Amazon copy of the NASA archive and takes about 20 minutes in the cloud. Add `--exam`
@@ -69,6 +71,7 @@ python -m skysearcher.recheck --tic 259902632 tests a signal on data the search 
 python -m skysearcher.shared                  recomputes the shared-dip moments (the list is included)
 python -m skysearcher.real --prepare          downloads the curves of NASA's real signals (6,874 files)
 python -m skysearcher.real                    tests the network on those signals, writes results/real.csv
+python -m skysearcher.real --centroid --out results/real_centroid.csv     also checks where the light drops
 python -m skysearcher.figures                 draws the figures
 ```
 
@@ -92,37 +95,52 @@ python -m skysearcher.figures                 draws the figures
 
 ## Exam
 
-A signal must meet three conditions to count as a planet: a score above 8.5, evidence (score minus the network's noise answer) above 9.2, and a
-binary answer of at most 0.7. The limits were chosen together: 0.9% of 10,000 shuffled, planet-free light curves of 1,000 `limit` stars pass all three.
+A signal must meet three conditions to count as a planet: a score above 8.5, evidence (score minus the network's noise answer) above 9.1, and a
+binary answer of at most 0.7. The limits were chosen together: 1.0% of 30,000 shuffled, planet-free light curves of 1,000 `limit` stars pass all three.
 
 ### This version against the previous one
 
-The network used to give one answer: not a planet. It now answers separately for binary stars and for noise. The network and the limits were frozen
-and then tested once on 800 `final5` stars that had never been scanned. The search is the same in both versions, so both rules were applied to the same
-candidates from 9,600 questions.
+In the previous version the network gave one answer: not a planet. The interim version split it into two, one for binary stars and one for noise. In this
+version the numbers also go into the network split into boxes, and the place where the light drops is compared with the neighbouring stars. The code, the
+network and the limits were frozen, the plan was written down, and the three versions were tested once on 1,200 `final6` stars that had never been
+scanned. The search is the same in all three, so three rules were applied to the same candidates from 16,800 questions.
 
-| | Previous version (one answer) | This version (three answers) |
-|---|---|---|
-| Neighbouring binaries taken for planets | 153/800 | **132/800** |
-| Eclipses with the shape of a real binary taken for planets | 247/800 | **223/800** |
-| Grazing binaries taken for planets | 66/800 | 56/800 |
-| Short-period binaries taken for planets | 7/800 | 12/800 |
-| False alarms on 1,600 planet-free curves | 19 | 20 |
-| Habitable zone, 800 random planets found | 6.1% | 6.5% |
-| Habitable zone, 1,600 hard planets (signal-to-noise ratio of 5 to 12) | 33.9% | **36.1%** |
-| Just inside it (1.5 to 6 times Earth's light), 800 random planets | 19.4% | 20.4% |
-| Just inside it, 1,600 hard planets | 60.0% | **61.0%** |
+| | Previous version | Interim version | This version | Change from the previous one, points (95% interval) |
+|---|---|---|---|---|
+| Hard planets found (signal-to-noise ratio of 5 to 12), 4,800 | 41.8% | 43.5% | **44.3%** | +2.5 (+1.8 to +3.2) |
+| - in the habitable zone, 2,400 | 28.0% | 29.5% | 30.9% | +2.8 (+2.0 to +3.7) |
+| - just inside it (1.5 to 6 times Earth's light), 2,400 | 55.6% | 57.5% | 57.8% | +2.2 (+1.2 to +3.1) |
+| Random planets found, habitable zone, 1,200 | 4.4% | 4.7% | 4.7% | +0.3 (-0.1 to +0.7) |
+| Random planets found, just inside it, 1,200 | 14.8% | 15.8% | 15.7% | +0.9 (+0.2 to +1.7) |
+| Binaries taken for planets, all | 749/4,800 | 692/4,800 | **680/4,800** | -1.4 (-2.1 to -0.8) |
+| - neighbouring binaries | 222/1,200 | 210/1,200 | 195/1,200 | -2.3 (-3.7 to -0.8) |
+| - eclipses with the shape of a real binary | 411/1,200 | 378/1,200 | 382/1,200 | -2.4 (-3.9 to -0.9) |
+| - grazing binaries | 104/1,200 | 87/1,200 | 85/1,200 | -1.6 (-2.7 to -0.5) |
+| - short-period binaries | 12/1,200 | 17/1,200 | 18/1,200 | +0.5 (-0.1 to +1.1) |
+| False alarms on 4,800 planet-free curves | 53 | 62 | 68 | +0.3 (0.0 to +0.6) |
 
-- **More planets and fewer binaries at the same false alarm rate.** The gain is 1.0 to 2.2 points for hard planets, and binaries fall by 0.9 to 2.2
-  points (95% confidence). It is small but not chance: 79 planets were gained and 28 lost.
-- **The gain comes from weak signals.** A signal with a borderline score but a very clean shape can now pass.
-- **Short-period binaries are unclear.** The rise from 7 to 12 may be chance, the numbers are small.
-- **The rates are lower than in earlier exams.** These stars lie just below the scan limit, so they are noisier or were observed for less time. The
-  comparison is fair because both versions saw the same stars, but the scanned stars do better.
+- **The gain of the last change is small.** This version finds 0.85 points more hard planets than the interim one (interval 0.4 to 1.3). For all
+  binaries together no difference was seen between the two: -0.25 points, interval -0.7 to +0.2.
+- **False alarms rose a little**, from 1.1% in the previous version to 1.4%. We checked after the exam: with an equal number of false alarms the gain in
+  hard planets would have been 1.7 points instead of 2.5.
+- **The rates are lower than in earlier exams.** These stars lie below the scan limit and are slightly noisier than the `final5` stars. The comparison is
+  fair because all versions saw the same stars, but the scanned stars do better.
+
+After the network, the place where the light drops is checked too. Artificial binaries have no pixels, so this measurement was simulated: the binaries were
+put at the positions of real Gaia neighbours, with the measurement error seen on real candidates.
+
+| Passing the network and the check of the place | Previous version | Interim version | This version |
+|---|---|---|---|
+| Binaries put on a real neighbour, 1,354 | 7.5% | 7.6% | **3.0%** |
+| Binaries in a companion too close to be seen separately, 2,400 | 25.2% | 23.3% | 22.7% |
+| Hard planets, 4,800 | 40.1% | 41.7% | **42.4%** |
+
+The fall for neighbouring binaries is 3.9 to 5.5 points (against the interim version, 95% confidence). Checking the place costs about 2 points of the hard
+planets in all three versions. A binary at the same place as the star cannot be told apart by this measurement either.
 
 ![Binaries taken for planets](results/sekiller/cift_yildizlar.png)
 
-*Share of artificial binaries taken for planets by the previous version (grey) and this one (blue), lower is better. From left to right:
+*Share of artificial binaries taken for planets by the previous version (grey) and this one (blue), network only, lower is better. From left to right:
 neighbouring binaries, real eclipse shapes, grazing binaries, short-period binaries.*
 
 ![Recall by signal strength](results/sekiller/bulma_orani.png)
@@ -133,21 +151,38 @@ just inside it. The number under each pair is how many were injected.*
 ### On real false positives
 
 The binaries above are artificial. `real.py` also measures the network on real signals from NASA's table: confirmed planets, and candidates that
-turned out to be false. None of them was used in training. Of the signals the search finds, the network rejects:
+turned out to be false. None of them was used in training, but we looked at them several times while choosing the method, so this table is not an
+independent exam. Of the signals the search finds, these are rejected:
 
-| | Previous version | This version | 95% interval of this version |
-|---|---|---|---|
-| Cool stars, false positives | 16/21 | 16/21 | 53-92% |
-| Cool stars, planets (wrongly) | 7/207 | **5/208** | 1-6% |
-| Hotter stars (4,500-7,500 K), false positives | 78/125 | **86/125** | 60-77% |
-| Hotter stars, planets (wrongly) | 18/283 | **10/283** | 2-6% |
+| | Previous version, network | This version, network | This version, network and place of the light | 95% interval of the last column |
+|---|---|---|---|---|
+| Cool stars, false positives | 16/21 | 16/21 | **19/21** | 70-99% |
+| Cool stars, planets (wrongly) | 7/207 | 5/208 | 5/208 | 1-6% |
+| Hotter stars (4,500-7,500 K), false positives | 78/125 | 89/125 | **121/125** | 92-99% |
+| Hotter stars, planets (wrongly) | 18/283 | 9/283 | 10/283 | 2-6% |
 
+- **The place of the light is a real measurement here.** Nothing in this table is simulated, the place that dims was measured from NASA's pixels. Earlier
+  versions used a fixed distance limit. With the interim network that limit rejected 119 false positives and 18 planets on the hotter stars, the new rule
+  rejects 121 false positives and 10 planets.
 - **The limit is looser on stars with a known planet.** A new signal on such a star is about 20 times more likely to be real
   ([arXiv:2103.12538](https://arxiv.org/abs/2103.12538)), so `vet.py` raises the binary limit there by ln 20, or 3. Only one of the 146 real false
-  positives is on such a star, and the network still rejects it. The rule brought back 11 of the planets the previous version had rejected.
+  positives is on such a star, and the network still rejects it. Without the rule 20 more planets would be rejected.
 - **There are few false positives around cool stars.** The search itself does not find 80 of the 102 in NASA's table, mostly because their dips are too
   deep for a small planet. That leaves 21, so the interval is wide.
-- **Hotter stars are not what the search is for**, and the network was not trained on them. It still recognises two thirds of their false positives.
+- **Hotter stars are not what the search is for**, and the network was not trained on them. It still recognises seven in ten of their false positives by itself.
+
+### Sixth exam
+
+Splitting the answer was tested once on 800 `final5` stars, with 9,600 questions.
+
+| | Previous version (one answer) | Interim version (three answers) |
+|---|---|---|
+| Binaries taken for planets, all | 473/3,200 | **423/3,200** |
+| False alarms on 1,600 planet-free curves | 19 | 20 |
+| Habitable zone, 1,600 hard planets found | 33.9% | **36.1%** |
+| Just inside it, 1,600 hard planets found | 60.0% | **61.0%** |
+
+The gain was 1.0 to 2.2 points for hard planets, and binaries fell by 0.9 to 2.2 points. The `final6` exam confirmed both.
 
 ### Fifth exam
 
@@ -227,7 +262,7 @@ The first version, with a threshold of 11.0, ran once on 548 `test` stars.
 
 The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
 
-The `test`, `final`, `final2`, `final3`, `final4` and `final5` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
+The `test`, `final`, `final2`, `final3`, `final4`, `final5` and `final6` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 
 ## How the algorithm works
 
@@ -257,16 +292,21 @@ It worked well when the target itself was the binary, but let most neighbouring 
   clearest other dip in the orbit, the point half a period later, and the whole orbit, together with 17 numbers such as duration, depth and transit
   count. The horizontal axis is not days but the duration of a central planet transit on that orbit. The idea comes from
   [AstroNet-Triage-v2](https://arxiv.org/abs/2301.01371) and [ExoMiner++](https://arxiv.org/abs/2502.09790).
+- **How the numbers go in.** In two forms: as they are, and split into 16 boxes ([arXiv:2203.05556](https://arxiv.org/abs/2203.05556)). This lets the
+  network treat different ranges of a number separately.
 - **What it learned from.** Planets and binaries were added to the raw light curves of real stars (`binaries.py`), and each curve was cleaned and
   searched. The network was shown what the search found: 30,548 planets, 17,700 binaries and 9,607 noise signals from shuffled curves. A network
   trained only on its own synthetic binaries was [shown](https://arxiv.org/abs/2610.42009) to do no better than a coin toss on real false positives.
   For that reason part of the eclipse shapes come from 696 real binaries in the [TESS eclipsing binary catalogue](https://arxiv.org/abs/2110.13382) (`shapes.py`).
-- **How big it is.** The average of four small networks with 23,800 weights each, in a 0.4 MB file. Training needs PyTorch (`train.py`), using it does
+- **How big it is.** The average of four small networks with about 29,400 weights each, in a 0.4 MB file. Training needs PyTorch (`train.py`), using it does
   not: numpy evaluates a candidate in a few milliseconds.
 - **What the answer means.** It gives two numbers. `binary` is ln(binary / planet) and `noise` is ln(noise / planet). Zero means undecided and negative
   values look like a planet. The odds refer to the training set and are not a real probability on the sky.
 - **Why two numbers.** A strong signal cannot be noise but can still be a binary. So `noise` is combined with the search score (evidence = score -
   `noise`), while `binary` keeps its own limit. Adding both to the score as one number was tried, and binaries taken for planets rose from 14% to 34%.
+- **Where the neighbours come in.** The network sees only the light curve. `vet.py` measures where the light drops during transit and compares that place
+  with the neighbours in Gaia (`neighbours.py`). If the place fits a neighbour bright enough to cause the dip, this is added to the binary answer, and
+  the sum is held against the same limit of 0.7. Having a neighbour nearby does not reject anything by itself.
 
 ## Limitations
 
@@ -277,6 +317,8 @@ It worked well when the target itself was the binary, but let most neighbouring 
 - A real planet crossing very close to the edge of its star can be mistaken for a binary and dropped.
 - A flat-bottomed neighbouring binary with no visible second eclipse cannot be told from a planet by the light curve alone, and the network cannot do it
   either. That takes the pixels, Gaia data or new observations.
+- The gain of the last change (splitting the numbers into boxes) is small: less than one point for hard planets.
+- In the exam the place where the light drops was simulated, not measured. With real pixels it was tested only on the 146 false positives in NASA's table.
 - At least three transits are needed. A planet with only two measured transits is not listed, however strong its signal is.
 - On sparsely observed stars, multiples of the period can be impossible to tell apart.
 - Only stars with 2-minute data in at least one sector were scanned.

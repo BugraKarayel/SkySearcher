@@ -54,7 +54,7 @@ def shared_moments(curves):
 
 def main():
     stars, _ = load_tables()
-    tics = [tic for tic in stars.tic[stars.split != "final5"] if raw_path(tic).exists()]
+    tics = [tic for tic in stars.tic[~stars.split.isin(("final5", "final6"))] if raw_path(tic).exists()]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         found = shared_moments(pool.map(lambda tic: dips(native.clean(load_raw(tic, shared=False))), tics))
     found.to_csv(DATA / "shared.csv", index=False, float_format="%.4f")

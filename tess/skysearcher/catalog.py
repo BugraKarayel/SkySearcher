@@ -275,10 +275,11 @@ def select(n_quiet=600, seed=2028):
     real = set(signals[signals.kind != "false"].tic)
     fake = (set(signals[signals.kind == "false"].tic) | deep_eclipses(stars.tic[chosen])) - real
     decoy = stars.tic.isin(fake) & (transits >= NEEDED_TRANSITS)
-    # Altıncı sınavın yıldızları: tarama sınırının hemen altında kalan, hiç taranmamış sakin yıldızlar.
+    # Son iki sınavın yıldızları: tarama sınırının hemen altında kalan, hiç taranmamış sakin yıldızlar. Aradaki 20 yıldız yedekti.
     spare = ~chosen & (transits >= NEEDED_TRANSITS) & (stars.sectors >= 2) & ~stars.tic.isin(signals.tic)
-    final5 = stars[spare & ~decoy].nlargest(800, "best_snr").tic
-    stars = stars[chosen | planet | decoy | stars.tic.isin(final5)].sort_values("tic").reset_index(drop=True)
+    spare = stars[spare & ~decoy].nlargest(2020, "best_snr").tic
+    finals = {"final5": spare.iloc[:800], "final6": spare.iloc[820:]}
+    stars = stars[chosen | planet | decoy | stars.tic.isin(pd.concat(finals))].sort_values("tic").reset_index(drop=True)
     stars["group"], stars["split"] = "", ""
     stars.loc[stars.tic.isin(small.tic), "group"] = "planet"
     stars.loc[stars.tic.isin(fake), "group"] = "decoy"
@@ -289,7 +290,8 @@ def select(n_quiet=600, seed=2028):
     for _, rows in stars[stars.group != ""].groupby("group"):
         order = rng.permutation(rows.index)  # üçte biri ayar (dev), kalanı son sınav (test)
         stars.loc[order, "split"] = np.where(np.arange(len(order)) < round(len(order) / 3), "dev", "test")
-    stars.loc[stars.tic.isin(final5), ["group", "split"]] = "quiet", "final5"
+    for name, tics in finals.items():
+        stars.loc[stars.tic.isin(tics), ["group", "split"]] = "quiet", name
     return stars, signals[signals.tic.isin(stars.tic)], files[files.tic.isin(stars.tic)].sort_values(["tic", "sector"])
 
 
