@@ -13,29 +13,32 @@ Code comments, command output and the names in the output tables are in Turkish.
 
 ## Results
 
-5,650 stars were scanned in about 6 minutes on a 4-core cloud machine. The search now covers not only the habitable zone but also the warm
-orbits just inside it: planets receiving 0.15 to 6 times the light Earth gets (for comparison: Venus 1.9, Mercury 6.7).
+5,650 stars were scanned in about 6 minutes on a 4-core cloud machine. The search covers orbits receiving 0.15 to 6 times the light Earth gets (for
+comparison: Venus 1.9, Mercury 6.7). A small [deep learning network](#the-deep-learning-network) looks at every signal that was found and says whether
+it resembles a planet, or rather a binary star or noise.
 
-- 124 signals passed the threshold. 40 are known planets and 8 are known candidates, including TOI-700 d and e and TOI-715 b
+- 87 signals passed the threshold and the network. 37 are known planets and 8 are known candidates, including TOI-700 d and e and TOI-715 b
   in the habitable zone. The search was not told where they are.
-- **TOI-2433.01** has no period in NASA's candidate table. The search found 65.459 days and 1.54 Earth radii. An
+- The network wrongly dropped four known planets that had passed the threshold: TOI-1231 b, LHS 1140 c, TOI-789 c and TOI-1266 c.
+- **TOI-2433.01** has no period in NASA's candidate table. The search found 65.459 days and 1.57 Earth radii. An
   independent 2026 study also gives 65.459 days ([arXiv:2607.23781](https://arxiv.org/abs/2607.23781)).
-- **No new planet has been proven.** 73 signals are not in NASA's lists, and noise alone would give about 60. 31 passed vetting, most of them
-  close to the threshold and probably noise. Two are already known: TIC 355815567 is the GJ 3514 candidate announced by
-  [another search](https://github.com/eumemic/exoplanets) in 2026, and the 2.75-day signal of TIC 181804752 is most likely the planet LP 791-18 d,
-  with a period 0.05% off the catalogue value.
+- **No new planet has been proven.** 41 signals are not in NASA's lists (73 before the network), and noise alone would give about 50. 22 passed
+  vetting, and those with a score below 11 are probably noise.
 
-The four most notable signals that are not in the lists. None is confirmed, all are only worth observing again:
+The most notable signals that are not in the lists. None is confirmed, all are only worth observing again. "Doubt" is the answer of the network: zero
+means undecided and negative values look like a planet.
 
-| Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Status |
-|---|---|---|---|---|---|---|
-| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | The strongest. Same depth from 2018 to 2026 |
-| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | Also seen at the predicted time in a sector the search did not use (523 ± 154 ppm) |
-| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | Faint star, too little new data so far |
-| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | Weak. The star has two known planets. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
+| Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Doubt | Status |
+|---|---|---|---|---|---|---|---|
+| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.4 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
+| TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -1.1 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
+| TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -0.5 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
+| TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.4 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
+| TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.3 | The star itself dims. It was observed in only two sectors |
+| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | 0.4 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
 
-A faint binary star at the same position could also cause such dips. Of the weak leads of the previous scan, TIC 286201103 (score 12.9) and
-TIC 198207255 (11.3) are still there.
+Where the light drops was measured by comparing the pixels that dim during transit with the neighbours in the Gaia catalogue. TIC 355815567 and
+TIC 417732194 in our list were also announced by [other](https://github.com/eumemic/exoplanets) [searches](https://github.com/AClaybrook/tess-planet-candidates).
 
 ![Folded transits](results/sekiller/transitler.png)
 
@@ -87,15 +90,52 @@ python -m skysearcher.figures                 draws the figures
 
 ## Exam
 
-The threshold of 10.6 lets through 1% of 10,000 shuffled, planet-free light curves of 1,000 `limit` stars. It was measured
-again for the wider range and did not change (10.63).
+The score threshold of 9.0 and the limit of the network were chosen together: 0.9% of 10,000 shuffled, planet-free light curves of 1,000 `limit` stars
+pass both. The network also recognises most of the noise, which is why the threshold could drop from the previous 10.6.
 
 ### This version against the previous one
 
-The range was tested once on 800 `final3` stars that had never been used. The same injected planets were searched twice: with the previous
-range (up to 2.5 times Earth's light) and with this version (up to 6 times).
+The network and the thresholds were frozen and then tested once on 800 `final4` stars that had never been used. The same 9,600 questions were
+searched twice: with the previous version (hand-written shape test, threshold 10.6) and with this one (deep learning network, threshold 9.0).
 
-| | Previous range | This version |
+| | Previous version | This version |
+|---|---|---|
+| Neighbouring binaries taken for planets | 339/800 | **126/800** |
+| Eclipses with the shape of a real binary taken for planets | 358/800 | **246/800** |
+| Grazing binaries taken for planets | **35/800** | 62/800 |
+| Short-period binaries taken for planets | 10/800 | 8/800 |
+| False alarms on 1,600 planet-free curves | 19 | 12 |
+| Habitable zone, 800 random planets found | 26.0% | 26.4% |
+| Habitable zone, 1,600 hard planets (signal-to-noise ratio of 5 to 12) | 51.2% | **52.8%** |
+| Just inside it (1.5 to 6 times Earth's light), 800 random planets | 45.6% | 46.9% |
+| Just inside it, 1,600 hard planets | 66.1% | **70.4%** |
+
+- **Most neighbouring binaries are now rejected.** The difference is 23 to 30 points for neighbouring binaries and 11 to 17 points for real shapes
+  (95% confidence). All binaries were made as shallow as a planet, so the question is hard on purpose.
+- **Overall no planets were lost and a few were gained.** For hard planets the gain is 0.1 to 3.1 points in the habitable zone and 2.8 to 5.9
+  points just inside it. It comes from weak signals. Among very strong signals the network wrongly drops a few planets.
+- **Grazing binaries are the price.** The old test was better when the target star itself is the binary. After the light curve tests in `vet.py`, 59
+  of them are left (27 with the previous version). Over all four kinds, the number left falls from 611 to 402 out of 3,200.
+- **On real signals.** The network rejects 20 of 27 known false positives around cool stars (the old test rejected 1) and wrongly drops 10 of 248
+  known planets (the old test 7). None of them was used in training. Most of these false positives have periods shorter than the search range and
+  there are few of them, so the exam above is the real measure.
+
+![Binaries taken for planets](results/sekiller/cift_yildizlar.png)
+
+*Share of artificial binaries taken for planets by the previous version (grey) and this one (blue), lower is better. From left to right:
+neighbouring binaries, real eclipse shapes, grazing binaries, short-period binaries.*
+
+![Recall by signal strength](results/sekiller/bulma_orani.png)
+
+*Share of injected planets found by the previous version (grey) and by this one (blue), by signal-to-noise ratio. Left: habitable zone. Right:
+just inside it. The number under each pair is how many were injected.*
+
+### Fourth exam
+
+The wider range was tested once on 800 `final3` stars. The same injected planets were searched twice: with the narrow range (up to 2.5 times
+Earth's light) and with the wide one (up to 6 times).
+
+| | Narrow range | Wide range |
 |---|---|---|
 | Habitable zone, 800 random planets | 27.6% | 27.4% |
 | Habitable zone, 1,600 hard planets (signal-to-noise ratio of 5 to 12) | 49.4% | 49.4% |
@@ -107,13 +147,7 @@ range (up to 2.5 times Earth's light) and with this version (up to 6 times).
 
 - **Nothing is lost in the habitable zone.** For random planets the difference is between -1.6 and +1.0 points (95% confidence).
 - **Binaries are the price.** A binary whose two eclipses look alike resembles a single planet at half its true period, and the wider range
-  includes those half periods. After the light curve tests in `vet.py`, 22 grazing and 7 short-period binaries are left (9 and 5 with the previous
-  range). Before trusting a candidate in the new region, twice its period should be checked too.
-
-![Recall by signal strength](results/sekiller/bulma_orani.png)
-
-*Share of injected planets found with the previous range (grey) and by this version (blue), by signal-to-noise ratio. Left: habitable zone. Right:
-just inside it. The number under each pair is how many were injected.*
+  includes those half periods. The network therefore also looks at twice the period.
 
 ### Third exam
 
@@ -157,7 +191,7 @@ The first version, with a threshold of 11.0, ran once on 548 `test` stars.
 
 The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
 
-The `test`, `final`, `final2` and `final3` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
+The `test`, `final`, `final2`, `final3` and `final4` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 
 ## How the algorithm works
 
@@ -173,9 +207,28 @@ fitted and subtracted first, and the result is used only if it clearly lowers th
 2. **Add up.** For each period, these ready-made scores are summed. The classic method (BLS) folds the whole curve again
    for every period, which is where the speed difference comes from.
 3. **Refine.** Only the best periods are measured again in fine steps. Dips clearly longer than a central transit are not tried.
-4. **Check.** Are the transits equally deep, is the rest of the orbit quiet, is the radius plausible, does the
-   dip look like a grazing binary?
+4. **Check.** Are the transits equally deep, is the rest of the orbit quiet, is the radius plausible?
 5. **Remove and repeat.** The signal is erased and the search looks for planets underneath it.
+6. **Ask the network.** A small deep learning network looks at every candidate that was found.
+
+## The deep learning network
+
+Two stars that eclipse each other can cause dips as shallow as those of a small planet. The pair can be the target star itself or a faint
+neighbour that falls on the same pixels. The previous version used a hand-written shape test: is the dip V-shaped and too short for this orbit?
+It worked well when the target itself was the binary, but let most neighbouring binaries through. The network in `network.py` replaces it.
+
+- **What it sees.** The shapes an expert would look at (`views.py`): all transits stacked, the deeper and the shallower transits separately, the
+  clearest other dip in the orbit, the point half a period later, and the whole orbit, together with 17 numbers such as duration, depth and transit
+  count. The horizontal axis is not days but the duration of a central planet transit on that orbit. The idea comes from
+  [AstroNet-Triage-v2](https://arxiv.org/abs/2301.01371) and [ExoMiner++](https://arxiv.org/abs/2502.09790).
+- **What it learned from.** Planets and binaries were added to the raw light curves of real stars (`binaries.py`), and each curve was cleaned and
+  searched. The network was shown what the search found: 30,548 planets, 17,700 binaries and 9,607 noise signals from shuffled curves. A network
+  trained only on its own synthetic binaries was [shown](https://arxiv.org/abs/2610.42009) to do no better than a coin toss on real false positives.
+  For that reason part of the eclipse shapes come from 696 real binaries in the [TESS eclipsing binary catalogue](https://arxiv.org/abs/2110.13382) (`shapes.py`).
+- **How big it is.** The average of four small networks with 23,800 weights each, in a 0.4 MB file. Training needs PyTorch (`train.py`), using it does
+  not: numpy evaluates a candidate in a few milliseconds.
+- **What the answer means.** The `doubt` column is ln(not a planet / planet). Zero means undecided and negative values look like a planet. The odds refer
+  to the training set and are not a real probability on the sky.
 
 ## Limitations
 
@@ -183,7 +236,9 @@ fitted and subtracted first, and the result is used only if it clearly lowers th
   expected about 6 times.
 - A transit gives only a radius and a period.
 - Star radii and temperatures come from the TESS Input Catalog, and their errors carry over to the planet radius.
-- A real planet crossing very close to the edge of its star can be mistaken for a grazing binary and dropped.
+- A real planet crossing very close to the edge of its star can be mistaken for a binary and dropped.
+- A flat-bottomed neighbouring binary with no visible second eclipse cannot be told from a planet by the light curve alone, and the network cannot do it
+  either. That takes the pixels, Gaia data or new observations.
 - At least three transits are needed. A planet with only two measured transits is not listed, however strong its signal is.
 - On sparsely observed stars, multiples of the period can be impossible to tell apart.
 - Only stars with 2-minute data in at least one sector were scanned.
@@ -193,7 +248,9 @@ fitted and subtracted first, and the result is used only if it clearly lowers th
 
 Light curves: TESS, NASA, through MAST and its public Amazon copy, full-frame light curves from TESS-SPOC
 ([arXiv:2011.05495](https://arxiv.org/abs/2011.05495)), and MIT's QLP. Known planets and candidates: NASA Exoplanet Archive.
-Spacecraft jitter in sector 1: [arXiv:1812.05881](https://arxiv.org/abs/1812.05881). Vetting follows ideas from LEO-Vetter,
+Spacecraft jitter in sector 1: [arXiv:1812.05881](https://arxiv.org/abs/1812.05881). Deep learning network: AstroNet-Triage-v2
+([arXiv:2301.01371](https://arxiv.org/abs/2301.01371)), ExoMiner++ ([arXiv:2502.09790](https://arxiv.org/abs/2502.09790)) and RAVEN ([arXiv:2509.17645](https://arxiv.org/abs/2509.17645)). Eclipsing binary
+catalogue: [arXiv:2110.13382](https://arxiv.org/abs/2110.13382). Vetting follows ideas from LEO-Vetter,
 [arXiv:2509.10619](https://arxiv.org/abs/2509.10619). Not trusting transits that coincide with many other signals follows the Skye test of the Kepler DR25
 catalogue, [arXiv:1710.06758](https://arxiv.org/abs/1710.06758). Removing the waves of fast rotators follows ideas from
 [arXiv:2402.06835](https://arxiv.org/abs/2402.06835) and [arXiv:2609.15493](https://arxiv.org/abs/2609.15493). Uniform re-analysis of TESS cool dwarf candidates:

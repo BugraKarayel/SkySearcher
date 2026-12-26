@@ -1,0 +1,224 @@
+{
+ "split": "final4",
+ "stars": 800,
+ "esik": {
+  "önceki sürüm": 10.6,
+  "bu sürüm": 9.0
+ },
+ "ag_siniri": 1.0,
+ "sinir": "limit yıldızlarının 10.000 karıştırılmış eğrisinde %1 yanlış alarm",
+ "surumler": {
+  "önceki sürüm (sıyırma yoklaması)": {
+   "false_alarms": [
+    19,
+    1600
+   ],
+   "recall": [
+    208,
+    800
+   ],
+   "recall_snr_5_12": [
+    819,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0128,
+     467
+    ],
+    "5-7": [
+     0.2948,
+     994
+    ],
+    "7-9": [
+     0.6795,
+     493
+    ],
+    "9-12": [
+     0.8763,
+     372
+    ],
+    "12-1000": [
+     0.9054,
+     74
+    ]
+   },
+   "recall_near": [
+    365,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    1058,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0301,
+     332
+    ],
+    "5-7": [
+     0.3964,
+     777
+    ],
+    "7-9": [
+     0.7789,
+     588
+    ],
+    "9-12": [
+     0.9131,
+     564
+    ],
+    "12-1000": [
+     0.9496,
+     139
+    ]
+   },
+   "grazing_accepted": [
+    35,
+    800
+   ],
+   "grazing_after_vetting": [
+    27,
+    800
+   ],
+   "short_accepted": [
+    10,
+    800
+   ],
+   "short_after_vetting": [
+    8,
+    800
+   ],
+   "blend_accepted": [
+    339,
+    800
+   ],
+   "blend_after_vetting": [
+    256,
+    800
+   ],
+   "shape_accepted": [
+    358,
+    800
+   ],
+   "shape_after_vetting": [
+    320,
+    800
+   ],
+   "injected_found_after_vetting": [
+    996,
+    2400
+   ],
+   "near_found_after_vetting": [
+    1411,
+    2400
+   ]
+  },
+  "bu sürüm (derin öğrenme ağı)": {
+   "false_alarms": [
+    12,
+    1600
+   ],
+   "recall": [
+    211,
+    800
+   ],
+   "recall_snr_5_12": [
+    844,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0107,
+     467
+    ],
+    "5-7": [
+     0.3169,
+     994
+    ],
+    "7-9": [
+     0.7018,
+     493
+    ],
+    "9-12": [
+     0.871,
+     372
+    ],
+    "12-1000": [
+     0.8784,
+     74
+    ]
+   },
+   "recall_near": [
+    375,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    1126,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0301,
+     332
+    ],
+    "5-7": [
+     0.4389,
+     777
+    ],
+    "7-9": [
+     0.8316,
+     588
+    ],
+    "9-12": [
+     0.9379,
+     564
+    ],
+    "12-1000": [
+     0.9496,
+     139
+    ]
+   },
+   "grazing_accepted": [
+    62,
+    800
+   ],
+   "grazing_after_vetting": [
+    59,
+    800
+   ],
+   "short_accepted": [
+    8,
+    800
+   ],
+   "short_after_vetting": [
+    5,
+    800
+   ],
+   "blend_accepted": [
+    126,
+    800
+   ],
+   "blend_after_vetting": [
+    110,
+    800
+   ],
+   "shape_accepted": [
+    246,
+    800
+   ],
+   "shape_after_vetting": [
+    228,
+    800
+   ],
+   "injected_found_after_vetting": [
+    1023,
+    2400
+   ],
+   "near_found_after_vetting": [
+    1482,
+    2400
+   ]
+  }
+ }
+}

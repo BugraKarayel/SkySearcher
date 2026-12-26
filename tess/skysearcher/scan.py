@@ -4,7 +4,8 @@
     python -m skysearcher.scan --group planet        # sınavdaki bütün gezegenli yıldızlar
     python -m skysearcher.scan --all                 # listedeki bütün yıldızlar
 
-Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Sonuç results/candidates.csv dosyasına da yazılır.
+Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Sonuç results/candidates.csv dosyasına da yazılır. `doubt` sütunu derin
+öğrenme ağının şüphesidir (`network.py`): network.LIMIT'i geçen aday, çift yıldıza veya gürültüye gezegenden daha çok benzer.
 C++ çekirdeği derlenmişse (python -m skysearcher.build) o kullanılır ve yıldızlar işlemcinin bütün
 çekirdeklerine paylaştırılır. Derlenmemişse aynı işi Python sürümü yapar.
 """
@@ -16,13 +17,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import native
+from . import native, network
 from .cases import load_raw, load_tables, raw_path
 from .catalog import HABITABLE, insolation_at
 from .light import light
 from .lightcurve import clean
 
-SCORE_LIMIT = 10.6  # `limit` yıldızlarında gezegensiz eğrilerin %1'inin geçebildiği puan
+SCORE_LIMIT = 9.0  # ağla birlikte: `limit` yıldızlarının gezegensiz eğrilerinin %0,9'u hem bunu hem ağı geçiyor
 
 
 def describe(candidate, star):
@@ -37,13 +38,16 @@ def describe(candidate, star):
         "habitable": HABITABLE[0] <= received <= HABITABLE[1],
         "snr": round(candidate.snr, 2),
         "score": round(candidate.score, 2),
+        "doubt": round(candidate.doubt, 2),
     }
 
 
 def search_one(star):
     """Bir yıldızın bütün adayları, ham eğriden başlayarak."""
     raw = load_raw(star["tic"])
-    return native.scan(raw, star) if native.LIBRARY.exists() else light(clean(raw), star)
+    tidy, find = (native.clean, native.light) if native.LIBRARY.exists() else (clean, light)
+    lc = tidy(raw)
+    return network.judged(lc, star, find(lc, star))
 
 
 def search_many(stars, workers=None):

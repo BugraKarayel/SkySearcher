@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from .cases import DATA, load_tables, raw_path
-from .catalog import add_final, add_final2, add_final3, file_url, full_frame, get, select
+from .catalog import add_final, add_final2, add_final3, add_final4, file_url, full_frame, get, select
 from .lightcurve import join_sectors, read_sector
 
 
@@ -58,7 +58,7 @@ def main():
     DATA.mkdir(exist_ok=True)
     if args.reselect:
         stars, signals, files = select()
-        for add in (add_final, add_final2, add_final3):
+        for add in (add_final, add_final2, add_final3, add_final4):
             stars = add(stars, signals)
         stars.to_csv(DATA / "stars.csv", index=False, float_format="%.6g")
         signals.to_csv(DATA / "signals.csv", index=False)

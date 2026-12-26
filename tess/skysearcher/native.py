@@ -39,7 +39,6 @@ def library():
         answer = [ctypes.POINTER(_Star), ctypes.POINTER(_Candidate), ctypes.c_int]
         lib.sky_clean.argtypes = [ctypes.c_int, _doubles, _doubles, _ints, _doubles, _doubles, _doubles, _ints]
         lib.sky_search.argtypes = [ctypes.c_int, _doubles, _doubles, _doubles, *answer]
-        lib.sky_scan.argtypes = [ctypes.c_int, _doubles, _doubles, _ints, *answer]
         _loaded = lib
     return _loaded
 
@@ -68,8 +67,3 @@ def clean(raw):
 def light(lc, star):
     """light.light ile aynı iş: temizlenmiş eğride gezegen adayları."""
     return _find(library().sky_search, star, _column(lc.time), _column(lc.flux), _column(lc.error))
-
-
-def scan(raw, star):
-    """Ham eğriden adaylara: temizleme ve arama birlikte."""
-    return _find(library().sky_scan, star, _column(raw.time), _column(raw.flux), _column(raw.segment, np.int32))
