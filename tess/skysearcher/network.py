@@ -5,7 +5,7 @@ ağırlıklar `data/network.npz` dosyasına yazılır. Kullanırken PyTorch gere
 farklı başlangıçlarla eğitilmiş birkaç ağın ortalaması alınır.
 
 Cevap ln(gezegen değil / gezegen): 0 kararsız, 2 yaklaşık sekizde bir olasılıkla gezegen demektir. Bu oran eğitim setinin
-karışımına göredir (iki gezegene karşı iki çift yıldız ve bir gürültü), gökyüzündeki gerçek oran değildir.
+karışımına göredir (gezegen, çift yıldız ve gürültü eşit ağırlıkta), gökyüzündeki gerçek oran değildir.
 """
 from functools import lru_cache
 from pathlib import Path
@@ -62,6 +62,9 @@ def _networks(path):
 
 def doubt(lc, candidate, star, path=WEIGHTS):
     """ln(gezegen değil / gezegen). Artı değer çift yıldıza veya gürültüye, eksi değer gezegene işaret eder."""
+    away = (lc.time - candidate.t0 + candidate.period / 2) % candidate.period - candidate.period / 2
+    if not (np.abs(away) <= candidate.duration / 2).any():
+        return np.nan  # bütün transitleri başka bir gezegeninkilerle birlikte atılmış
     seen = views(lc, candidate, star)
     return float(np.mean([_forward(w, *seen) for w in _networks(path)]))
 

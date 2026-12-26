@@ -1,9 +1,9 @@
 """Ağı eğitir. Yalnızca ağı yenilemek isteyen çalıştırır, taramada kullanmak için gerekmez.
 
     pip install torch
-    python -m skysearcher.train --make 58000 --out egitim.npz              # örnekleri üretir (4 çekirdekte yaklaşık 70 dakika)
-    python -m skysearcher.train --make 6000 --splits dev tune --part b --seed 201 --out ayar.npz
-    python -m skysearcher.train --fit egitim.npz --check ayar.npz          # ağları eğitir, data/network.npz yazar
+    python -m skysearcher.train --make 86000 --out egitim.npz              # örnekleri üretir (4 çekirdekte yaklaşık 2 saat)
+    python -m skysearcher.train --make 7000 --splits dev tune --part b --seed 201 --out ayar.npz
+    python -m skysearcher.train --fit egitim.npz --check ayar.npz          # ağları eğitir (4 dakika), data/network.npz yazar
 
 Her örnek gerçek bir yıldızın ham eğrisine eklenir, temizlenir ve aranır. Ağa ancak aramanın bulduğu aday, aramanın verdiği
 periyot ve süreyle gösterilir. Böylece ağ, kullanıldığı yerde göreceği şeyi görür. Eğitim yıldızları eski sınavların yıldızlarıdır.

@@ -114,7 +114,7 @@ def verdicts():
     ax.barh(count.index, count, height=0.6, color=np.where(kept, BLUE, DOT))
     for i, n in enumerate(count):
         ax.text(n + 0.3, i, str(n), va="center")
-    ax.set(xticks=(), title=f"Eşiği geçen {count.sum()} sinyalin inceleme sonucu")
+    ax.set(xticks=(), title=f"İncelenen {count.sum()} sinyalin sonucu")
     ax.spines[["bottom", "left"]].set_visible(False)
     ax.tick_params(length=0, labelcolor=INK)
     fig.savefig(OUT / "inceleme.png")

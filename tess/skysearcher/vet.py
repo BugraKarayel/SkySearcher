@@ -3,6 +3,8 @@
     python -m skysearcher.scan --all --limit 0   # önce tarama. Zayıf sinyaller teleskop kaynaklı anları bulmak için gerekir
     python -m skysearcher.vet                    # sonra inceleme, sonuç results/vetted.csv
 
+Eşiği geçen ve ağın gezegene benzettiği sinyaller incelenir. Bilinen gezegen ve adaylar, ağ elemiş olsa da listede kalır.
+
 Her aday için şunlara bakılır:
   known      : NASA'nın aday (TOI) ve gezegen listelerinde aynı sinyal var mı? `pipeline`: NASA'nın boru
                hattı (SPOC) bu sinyali daha önce işaretlemiş mi?
@@ -262,10 +264,13 @@ def _examine(job):
     row["known"], row["known_kind"] = ("", "") if match is None else (match["name"], match.kind)
     row["neighbour"] = next((s["name"] for _, s in nearby.iterrows() if same_signal(c["period"], c["t0"], c["hours"], s.period, s.t0, *span)), "")
     row["pipeline"] = sum(same_signal(c["period"], c["t0"], c["hours"], e.tce_period, e.tce_time0bt, *span) for e in events.itertuples())
-    row |= centroid(star["tic"], row, files) | {k: star[k] for k in ("teff", "tessmag", "sectors")} | {"star_radius": star["radius"]}
-    row["chance"], alone = np.nan, native.clean(without(raw, others)) if others else lc
+    row |= {k: star[k] for k in ("teff", "tessmag", "sectors")} | {"star_radius": star["radius"]}
+    alone = native.clean(without(raw, others)) if others else lc
     if others:
         row["doubt"] = network.doubt(alone, Candidate(c["score"], c["period"], c["t0"], c["hours"] / 24, c["snr"]), star)
+    row |= dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan, chance=np.nan)
+    if row["known"] or judge(row) == NEW:  # yavaş adım: yıldızın bütün dosyaları indirilir
+        row |= centroid(star["tic"], row, files)
     for count in (rounds, 10 * rounds):
         if count and judge(row) == NEW:
             row["chance"] = chance(alone, star, c["score"], count)
@@ -281,9 +286,11 @@ def main():
     args = parser.parse_args()
     found = pd.read_csv(args.input)
     busy = busy_moments(found)
-    found = found[found.score > args.limit].sort_values("score", ascending=False)
     stars, signals = load_tables()
     stars, signals = stars.set_index("tic", drop=False), known_everywhere(signals)
+    # Ağın elediği sinyaller incelenmez. Bilinen bir gezegeni elediyse o yine de listede görünsün diye bilinen sinyali olan yıldızlar kalır.
+    wanted = (found.score > args.limit) & ((found.doubt <= network.LIMIT) | found.tic.isin(signals.tic))
+    found = found[wanted].sort_values("score", ascending=False)
     files, events = pd.read_csv(DATA / "files.csv"), pipeline_signals(found.tic)
     jobs = [
         (c, stars.loc[c["tic"]].to_dict(), signals[signals.tic == c["tic"]],
@@ -298,6 +305,7 @@ def main():
             if i % 10 == 0 or i == len(jobs):
                 print(f"{i}/{len(jobs)} aday incelendi", flush=True)
     table = pd.DataFrame(rows)
+    table = table[(table.known != "") | (table.doubt <= network.LIMIT)]
     table.to_csv(args.out, index=False, float_format="%.7g")
     print(table.verdict.value_counts().to_string())
 
