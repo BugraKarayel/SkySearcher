@@ -2,6 +2,7 @@
 
     python -m skysearcher.real --prepare   # ışık eğrilerini data/real/raw içine indirir (6.874 dosya, 5 dakika)
     python -m skysearcher.real             # arar, ağa sorar. Sonuç results/real.csv
+    python -m skysearcher.real --centroid --out results/real_centroid.csv   # ışığın azaldığı yere de bakar (3 dakika indirme)
     python -m skysearcher.real --reselect  # listeyi NASA'nın güncel tablosundan yeniden kurar
 
 Eğitimdeki çift yıldızlar yapaydır, buradakiler gerçek. İki takım vardır. Soğuk yıldızlar (4500 K altı) taradığımız türdendir ve
@@ -18,7 +19,7 @@ from . import native, network
 from .cases import DATA, load_raw, load_tables, raw_path
 from .catalog import SEARCH, SUN_RADIUS_IN_EARTHS, full_frame, known_signals, observed, period_at, query, star_parameters
 from .lightcurve import without
-from .vet import RESULTS, same_signal
+from .vet import RESULTS, centroid, flux_tests, same_signal
 
 REAL = DATA / "real"
 COOL = 4500  # K
@@ -50,7 +51,7 @@ def choose():
 
 def _examine(job):
     """Yıldızın bilinen her sinyalini arar ve bulduğunu ağa sorar. Öteki sinyallerin transitleri önce atılır."""
-    star, signals = job
+    star, signals, files = job  # `files` boşsa ışığın azaldığı yere bakılmaz
     raw = load_raw(star["tic"], REAL)
     rows = []
     for signal in signals.itertuples():
@@ -67,7 +68,10 @@ def _examine(job):
             c = max(found, key=lambda c: c.score)
             c.binary, c.noise = network.ask(lc, c, star)
             row |= dict(found=c.period, score=c.score, snr=c.snr, radius=c.radius, binary=c.binary, noise=c.noise)
-            row["accepted"] = bool(network.accepted(c, row["siblings"]))
+            if len(files):
+                place = dict(tic=star["tic"], period=c.period, t0=c.t0, hours=c.hours)
+                row |= centroid(place | {"depth": flux_tests(lc, place)["depth"]}, files)
+            row["accepted"] = bool(network.accepted(c, row["siblings"], np.nan_to_num(row.get("elsewhere", 0.0))))
         rows.append(row)
     return rows
 
@@ -85,6 +89,8 @@ def main():
     parser = argparse.ArgumentParser(description="Ağı gerçek sinyallerde sınar.")
     parser.add_argument("--reselect", action="store_true", help="listeyi yeniden kur")
     parser.add_argument("--prepare", action="store_true", help="ışık eğrilerini indir")
+    parser.add_argument("--centroid", action="store_true", help="ışığın azaldığı yeri de ölç: zincirin sonu, vet.py ile aynı kural")
+    parser.add_argument("--out", default=RESULTS / "real.csv")
     args = parser.parse_args()
     if args.reselect:
         REAL.mkdir(parents=True, exist_ok=True)
@@ -95,16 +101,18 @@ def main():
         from .prepare import download
 
         return download(stars, REAL)
-    jobs = [(star, signals[signals.tic == star["tic"]]) for star in stars.to_dict("records") if raw_path(star["tic"], REAL).exists()]
+    files = pd.read_csv(REAL / "files.csv")[: None if args.centroid else 0]
+    stars = [star for star in stars.to_dict("records") if raw_path(star["tic"], REAL).exists()]
+    jobs = [(star, *(table[table.tic == star["tic"]] for table in (signals, files))) for star in stars]
     with get_context("spawn").Pool(os.cpu_count()) as pool:
         table = pd.DataFrame([row for rows in pool.imap(_examine, jobs, chunksize=4) for row in rows])
-    table.to_csv(RESULTS / "real.csv", index=False, float_format="%.6g")
+    table.to_csv(args.out, index=False, float_format="%.6g")
     seen = table[table.score > network.SCORE_LIMIT]
     for (cool, kind), rows in seen.groupby(["cool", "kind"]):
         dropped, total = int((rows.accepted == False).sum()), len(rows)  # noqa: E712
         low, high = interval(dropped, total)
         name = {"planet": "gezegen", "candidate": "aday", "false": "sahte"}[kind]
-        print(f"{'soğuk' if cool else 'sıcak'} yıldız, {name:8s}: aramanın bulduğu {total} sinyalin {dropped} tanesini ağ eledi "
+        print(f"{'soğuk' if cool else 'sıcak'} yıldız, {name:8s}: aramanın bulduğu {total} sinyalin {dropped} tanesi elendi "
               f"(%{100 * dropped / total:.0f}, güven aralığı %{100 * low:.0f}-{100 * high:.0f})")
 
 

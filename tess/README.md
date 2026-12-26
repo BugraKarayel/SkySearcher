@@ -68,6 +68,7 @@ python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
 python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
 python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
+python -m skysearcher.real --centroid --out results/real_centroid.csv     ağdan sonra ışığın azaldığı yere de bakar
 python -m skysearcher.figures                 şekilleri çizer
 ```
 
@@ -298,7 +299,8 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 1. NASA'nın gezegen ve aday listelerinde var mı?
 2. Aynı sinyal, en çok üç piksel ötedeki bir yıldızın bilinen sinyali mi? Transitler aynı yıldızın bilinen başka bir gezegenine mi ait?
 3. Aynı anda başka yıldızlarda da çukur var mı? Varsa kaynak yıldız değil teleskoptur.
-4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor?
+4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor? Ölçülen yer, Gaia'nın o çevrede bildiği ve bu çukuru yapabilecek kadar parlak
+   yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir.
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
 6. Yörüngenin başka yerinde benzer bir çukur var mı?
 7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır. Yıldızın bilinen bir gezegeni varsa
@@ -334,6 +336,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `network.py`, `views.py` | Adayları ayıklayan derin öğrenme ağı ve gördüğü şekiller. Ağırlıklar `data/network.npz` |
 | `binaries.py`, `shapes.py`, `train.py` | Eğitim örnekleri, gerçek çift yıldızların tutulma biçimleri (`data/shapes.npz`), eğitim |
 | `scan.py`, `vet.py`, `recheck.py` | Tarama, adayların incelenmesi, bağımsız ölçümle sınama |
+| `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
 | `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |
 | `build.py`, `native.py`, `speed.py` | C++ çekirdeğini derleme, çağırma, Python ile karşılaştırma |

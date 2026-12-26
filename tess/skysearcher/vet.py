@@ -24,6 +24,8 @@ Her aday için şunlara bakılır:
   verdict    : bu ölçülerden çıkan sonuç, nedeniyle birlikte (`judge` işlevi).
   offset     : ışığın azaldığı yer yıldızdan kaç açı saniyesi uzakta? `offset_sigma`: bu uzaklığın
                ölçüm hatasına oranı. TESS'in bir pikseli 21 açı saniyesidir, yani kararan yıldız komşu olabilir.
+  elsewhere  : o yer, çukuru yapabilecek parlaklıktaki bir komşuya mı yıldızın kendisine mi uyuyor (`neighbours.py`)? Ağın çift yıldız
+               cevabına eklenir ve toplam aynı sınırla karşılaştırılır.
 """
 import argparse
 import io
@@ -35,7 +37,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
-from . import native, network
+from . import native, neighbours, network
 from .cases import DATA, load_raw, load_tables, scramble
 from .catalog import MAST, file_url, get, query
 from .evaluate import Candidate
@@ -173,13 +175,17 @@ def chance(lc, star, evidence, rounds, siblings=0):
 
 
 def _sector_offset(content, c):
-    """Bir sektörde, transit sırasında ışık merkezinin kaymasından sinyalin geldiği yer (açı saniyesi)."""
+    """Bir sektörde, transit sırasında ışık merkezinin kaymasından sinyalin geldiği yer (açı saniyesi) ve hatası.
+
+    Yanında, yıldızın kendisi ve komşuları kararsaydı aynı ölçümün vereceği yerler ve ışıklarının yıldızınkine oranı: açıklığın kenarındaki
+    bir yıldızın ışığının yalnızca bir bölümü toplanır, merkezi de içeri kaymış görünür.
+    """
     from astropy.io import fits
     from astropy.wcs import WCS
     from scipy.ndimage import median_filter
 
     with fits.open(io.BytesIO(content)) as hdu:
-        head, data, mask = hdu[0].header, hdu[1].data, hdu[2].header
+        head, data, mask, aperture = hdu[0].header, hdu[1].data, hdu[2].header, (hdu[2].data & 2) > 0  # toplanan pikseller
         crowd = hdu[1].header.get("CROWDSAP") or 1.0
         time = np.asarray(data["TIME"], float)
         good = ((np.asarray(data["QUALITY"]) & BAD_QUALITY) == 0) & np.isfinite(time)
@@ -202,32 +208,43 @@ def _sector_offset(content, c):
     depth = c["depth"] * 1e-6 * crowd  # açıklığın toplam ışığındaki azalma
     wcs = WCS(mask)
     years = (np.median(time) + 2457000 - 2451545) / 365.25
-    dec = head["DEC_OBJ"] + (head.get("PMDEC") or 0) * years / 3.6e6
-    ra = head["RA_OBJ"] + (head.get("PMRA") or 0) * years / 3.6e6 / np.cos(np.radians(dec))
+    motion = np.array([head.get("PMRA") or 0, head.get("PMDEC") or 0]) / 1000  # açı saniyesi/yıl
+    dec = head["DEC_OBJ"] + motion[1] * years / 3600
+    ra = head["RA_OBJ"] + motion[0] * years / 3600 / np.cos(np.radians(dec))
     corner = mask["CRVAL1P"], mask["CRVAL2P"]
-    target = [float(v) + k for v, k in zip(wcs.all_world2pix(ra, dec, 0), corner)]
+    pixel = np.array([float(v) for v in wcs.all_world2pix(ra, dec, 0)])
+    target = pixel + corner
     source = [np.median(v) - s * (1 - depth) / depth for v, s in zip((x, y), shift)]
     scale = wcs.pixel_scale_matrix * 3600  # pikselden gökyüzüne (doğu, kuzey)
     offset = scale @ (np.array(source) - target)
     spread = np.sqrt((scale**2) @ (np.array(error) / depth) ** 2)
-    return offset, spread
+    near, light = neighbours.around(c["tic"], 2000 + years, motion)
+    share, center = neighbours.collected(pixel + np.concatenate([[[0, 0]], np.linalg.solve(scale, near.T).T]), aperture)
+    return offset, spread, (center - pixel) @ scale.T, np.concatenate([[1], light]) * share / max(share[0], 1e-12)
 
 
-def centroid(tic, c, files):
-    """Bütün sektörlerin ağırlıklı ortalaması: uzaklık (açı saniyesi) ve kaç sigma olduğu."""
+UNSEEN = dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan, elsewhere=np.nan)  # ölçülemeyen yer kimseyi elemez
+
+
+def centroid(c, files):
+    """Bütün sektörlerin ağırlıklı ortalaması: uzaklık (açı saniyesi), kaç sigma olduğu ve bir komşuya uyup uymadığı."""
+    tic = c["tic"]
     rows = files[files.tic == tic]
     with ThreadPoolExecutor(8) as pool:
         found = [r for r in pool.map(lambda r: _sector_offset(get(file_url(tic, r.sector, r.start, r.code)), c), rows.itertuples()) if r]
     if not found:
-        return dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan)
-    offset, spread = (np.array(v) for v in zip(*found))
+        return UNSEEN
+    offset, spread, centers, ratio = (np.array(v) for v in zip(*found))
     spread = np.hypot(spread, 1.0)  # yıldızın konumundaki ve açıklıktaki küçük kaymalar için pay
     weight = 1 / spread**2
     mean, error = (offset * weight).sum(0) / weight.sum(0), np.sqrt(1 / weight.sum(0))
     if len(found) > 2:  # sektörler birbirinden hatalarından fazla ayrılıyorsa hata büyütülür
         error = error * np.sqrt(np.maximum(1, (((offset - mean) / spread) ** 2).sum(0) / (len(found) - 1)))
     distance = np.hypot(*mean)
-    return dict(offset=distance, offset_error=np.hypot(*error) / np.sqrt(2), offset_sigma=np.hypot(*(mean / error)))
+    return dict(
+        offset=distance, offset_error=np.hypot(*error) / np.sqrt(2), offset_sigma=np.hypot(*(mean / error)),
+        elsewhere=neighbours.elsewhere(offset, weight, error, centers, ratio, c["depth"] * 1e-6),
+    )
 
 
 NEW = "zayıf yeni sinyal"
@@ -237,14 +254,15 @@ def judge(c):
     """Adayın durumu. İlk takılan sınav yazılır."""
     if c["known"]:
         return {"planet": "bilinen gezegen", "candidate": "bilinen aday"}.get(c["known_kind"], "bilinen sahte")
+    limit = network.BINARY_LIMIT + network.SIBLING * (c["siblings"] > 0)
     checks = (
         (c["neighbour"], "komşu yıldızın bilinen sinyali"),
         (c["own"] < 3, "bilinen gezegenin transitleri"),
         (c["alone"] < 3, "aynı anda başka yıldızlarda da çukur var"),
-        (c["offset_sigma"] > 3 and c["offset"] > 6, "ışık komşu yıldızdan azalıyor"),
+        (c["binary"] <= limit < c["binary"] + c["elsewhere"], "ışık komşu yıldızdan azalıyor olabilir"),
         (c["odd_even"] > 3, "tek ve çift transitler farklı derinlikte"),
         (c["secondary"] > max(6, 0.6 * c["snr"]), "başka evrelerde de benzer çukur var"),
-        (c["binary"] > network.BINARY_LIMIT + network.SIBLING * (c["siblings"] > 0), "ağa göre çift yıldıza benziyor"),
+        (c["binary"] > limit, "ağa göre çift yıldıza benziyor"),
         (c["score"] - c["noise"] <= network.EVIDENCE_LIMIT, "ağa göre gürültüye benziyor"),
         (c["at_edges"] >= 0.5, "transitler veri boşluklarının kenarında"),
         (c["strongest"] < 5, "sinyali tek bir transit taşıyor"),
@@ -271,9 +289,9 @@ def _examine(job):
     if others:
         again = Candidate(c["score"], c["period"], c["t0"], c["hours"] / 24, c["snr"])
         row["binary"], row["noise"] = network.ask(alone, again, star)
-    row |= dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan, chance=np.nan)
+    row |= UNSEEN | {"chance": np.nan}
     if row["known"] or judge(row) == NEW:  # yavaş adım: yıldızın bütün dosyaları indirilir
-        row |= centroid(star["tic"], row, files)
+        row |= centroid(row, files)
     for count in (rounds, 10 * rounds):
         if count and judge(row) == NEW:
             row["chance"] = chance(alone, star, row["score"] - row["noise"], count, row["siblings"])

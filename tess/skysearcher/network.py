@@ -98,13 +98,14 @@ def judged(lc, star, candidates):
     return candidates
 
 
-def accepted(c, siblings=0):
+def accepted(c, siblings=0, elsewhere=0.0):
     """Aday gezegene benziyor mu? `c`: score, binary ve noise alanları olan aday veya tablo.
 
-    `siblings`: yıldızın bilinen öteki gezegenlerinin sayısı. Arama bunu bilmez, yalnızca `vet.py` verir.
+    `siblings`: yıldızın bilinen öteki gezegenlerinin sayısı. `elsewhere`: ışığın azaldığı yerin bir komşuya ne kadar uyduğu
+    (`neighbours.py`). Arama bunları bilmez, yalnızca adayı tek tek inceleyen `vet.py` ve `real.py` verir.
     """
     limit = BINARY_LIMIT + SIBLING * (siblings > 0)
-    return (c.score > SCORE_LIMIT) & (c.score - c.noise > EVIDENCE_LIMIT) & (c.binary <= limit)
+    return (c.score > SCORE_LIMIT) & (c.score - c.noise > EVIDENCE_LIMIT) & (c.binary + elsewhere <= limit)
 
 
 def search(lc, star):
