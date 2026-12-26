@@ -44,9 +44,3 @@ EXPORT int sky_search(int n, const double* time, const double* flux, const doubl
                       sky::Candidate* out, int capacity) {
     return write(sky::search(read(n, time, flux, error, nullptr), *star), out, capacity);
 }
-
-// Ham eğriden adaylara: temizleme ve arama birlikte.
-EXPORT int sky_scan(int n, const double* time, const double* flux, const int* segment, const sky::Star* star,
-                    sky::Candidate* out, int capacity) {
-    return write(sky::search(sky::clean(read(n, time, flux, nullptr, segment)), *star), out, capacity);
-}

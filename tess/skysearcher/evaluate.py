@@ -37,6 +37,11 @@ class Candidate:
     duration: float
     snr: float = np.nan
     radius: float = np.nan  # Dünya yarıçapı
+    doubt: float = np.nan  # ağın şüphesi, artı değer gezegene benzemiyor demektir (network.py)
+
+    @property
+    def hours(self):
+        return self.duration * 24
 
 
 def _observed_transits(lc, period, t0, duration):

@@ -59,27 +59,22 @@ def test_search_is_the_same():
     assert native.light(planets, RANGED)  # karşılaştırma boş listelerle geçmiş olmasın
 
 
-def test_scan_cleans_and_searches():
-    raw = fake_star(4)
-    assert_same(native.scan(raw, RANGED), native.light(native.clean(raw), RANGED))
-
-
 @pytest.mark.parametrize("points", (0, 1, 7, 300, 2000))
 def test_short_curves_have_no_candidates(points):
     raw = fake_star()
     short = type(raw)(raw.time[:points], raw.flux[:points], raw.segment[:points])
-    assert native.scan(short, RANGED) == []
+    assert native.light(native.clean(short), RANGED) == []
 
 
 def test_flat_and_very_noisy_curves_do_not_break_the_search():
     flat, noisy = fake_star(noise=0, spots=0), fake_star(noise=0.2, spots=0)
     noisy.flux[5000:5010] = 1e-6
     for raw in (flat, noisy):
-        assert all(np.isfinite(c.score) for c in native.scan(raw, RANGED))
+        assert all(np.isfinite(c.score) for c in native.light(native.clean(raw), RANGED))
 
 
 def test_known_planets_do_not_count_as_chance():
-    raw, star = fake_star(CALM), RANGED | {"tic": 1}
+    raw, star = fake_star(CALM), RANGED | {"tic": 1, "teff": 3500.0}
     flux = raw.flux * transit_model(raw.time, DWARF, 15.0, 3.0, 3.0, 0.2)[0]
     raw = LightCurve(raw.time, flux, raw.segment)
     known = pd.Series(dict(period=15.0, t0=3.0, hours=3.3))
@@ -87,5 +82,5 @@ def test_known_planets_do_not_count_as_chance():
     phase = np.abs((alone.time - 3.0 + 7.5) % 15.0 - 7.5)
     assert phase.min() > 3.3 / 48 and 0.97 < len(alone.time) / len(raw.time) < 1
     score = SCORE_LIMIT + 1
-    assert chance(clean(raw), star, score, 20) > 0.1  # karışan derin transitler yüksek puan üretir
-    assert chance(clean(alone), star, score, 20) < 0.05
+    assert chance(clean(raw), star, score, 20) > 0  # karışan derin transitler yüksek puan üretir
+    assert chance(clean(alone), star, score, 20) == 0

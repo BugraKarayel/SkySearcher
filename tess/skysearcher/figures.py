@@ -27,11 +27,11 @@ plt.rcParams |= {
 
 def recall_by_strength():
     """Son sınavda bulunan yapay gezegen oranı, sinyalin gücüne göre: önceki ve bu sürüm, iki ayrı bölgede."""
-    versions = json.loads((RESULTS / "light_final3.json").read_text(encoding="utf-8"))["surumler"].values()
+    versions = json.loads((RESULTS / "light_final4.json").read_text(encoding="utf-8"))["surumler"].values()
     regions = (("recall_by_snr", "Yaşanabilir bölge"), ("recall_near_by_snr", "Hemen içi: Dünya'nın 1,5-6 katı ışık"))
     fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), sharey=True)
     for ax, (key, title) in zip(axes, regions):
-        for k, (version, label, color) in enumerate(zip(versions, ("Önceki aralık", "Bu sürüm"), (DOT, BLUE))):
+        for k, (version, label, color) in enumerate(zip(versions, ("Önceki sürüm", "Bu sürüm"), (DOT, BLUE))):
             parts = version[key]
             share, count = np.array(list(parts.values())).T
             place = np.arange(len(parts)) + (k - 0.5) * 0.4
@@ -50,6 +50,26 @@ def recall_by_strength():
     axes[0].legend(loc="upper left", framealpha=1, edgecolor="none", handlelength=1, handleheight=1)
     fig.tight_layout(w_pad=2)
     fig.savefig(OUT / "bulma_orani.png")
+
+
+def accepted_binaries():
+    """Son sınavda gezegen sanılan yapay çift yıldızlar, türüne göre: önceki ve bu sürüm."""
+    versions = json.loads((RESULTS / "light_final4.json").read_text(encoding="utf-8"))["surumler"].values()
+    kinds = (("blend_accepted", "Komşu\nçift yıldız"), ("shape_accepted", "Gerçek tutulma\nbiçimi"),
+             ("grazing_accepted", "Sıyıran\nçift yıldız"), ("short_accepted", "Kısa periyotlu\nçift yıldız"))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    for k, (version, label, color) in enumerate(zip(versions, ("Önceki sürüm", "Bu sürüm"), (DOT, BLUE))):
+        share = [100 * version[key][0] / version[key][1] for key, _ in kinds]
+        place = np.arange(len(kinds)) + (k - 0.5) * 0.4
+        ax.bar(place, share, width=0.37, color=color, label=label)
+        for x, value in zip(place, share):
+            ax.text(x, value + 1, f"%{value:.0f}" if value >= 10 else f"%{value:.1f}".replace(".", ","), ha="center", fontsize=9.5)
+    ax.set(yticks=(), xticks=range(len(kinds)), xticklabels=[name for _, name in kinds])
+    ax.set_title("Gezegen sanılan çift yıldızlar (az olan iyi)", pad=12)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0, labelcolor=INK)
+    ax.legend(loc="upper right", framealpha=1, edgecolor="none", handlelength=1, handleheight=1)
+    fig.savefig(OUT / "cift_yildizlar.png")
 
 
 def folded_transits(chosen):
@@ -103,6 +123,7 @@ def verdicts():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     recall_by_strength()
+    accepted_binaries()
     verdicts()
     folded_transits((
         (150428135, 37.42, "TOI-700 d, bilinen gezegen: 37,42 gün", BLUE),

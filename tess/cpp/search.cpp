@@ -21,11 +21,9 @@ constexpr double USUAL_FLOOR = 5.0;     // periyot tablosunun olağan zemini (si
 constexpr double PROMINENCE = 0.2;      // zeminden yüksekliğin (sigma) puandaki payı
 constexpr double ODD_LENGTH = 2.0;      // puandan bu kadar çarpı |ln(süre / beklenen süre)| düşülür
 constexpr double USUAL_LENGTH = 0.8;    // rastgele yönlenmiş yörüngede ortalama süre / ortadan geçen transitin süresi
-constexpr double GRAZING = 0.5;         // bundan kısa ve V biçimli çukur, sıyıran çift yıldız sayılır
 constexpr double LARGEST_RADIUS = 4.0;  // Dünya yarıçapı
 constexpr double SMALLEST_SNR = 5.0;    // altındaki sinyal gürültüden ayırt edilemez
 constexpr double SHORTEST_BINARY = 0.2; // gün. Periyot katı yoklaması bu periyoda kadar iner.
-constexpr int FINE = 4;                 // biçim yoklamasında bir kadans bu kadar parçaya bölünür
 constexpr int BANDS = 4;                // periyot aralığı bu kadar banda bölünür
 constexpr double WIDTH = 0.75;          // aranan kutunun transit süresine oranı
 constexpr size_t GROUP = 32;            // birlikte işlenen komşu periyot sayısı
@@ -498,66 +496,6 @@ bool multiple_of_binary(const Sums& sums, const Signal& signal) {
     return false;
 }
 
-// Transit biçimi, dibi 1 olan bir yamuk. slope: 0 kutu, 1 üçgen. 10 dakikalık adıma ortalanır.
-std::vector<double> outline(int half, double duration, double slope) {
-    std::vector<double> shape(2 * half);
-    for (int i = 0; i < 2 * half; ++i) {
-        for (int s = 0; s < 8; ++s) {
-            const double x = std::fabs((i - half + 0.5) / FINE + (s - 3.5) / 8);
-            shape[i] += slope == 0 ? x < duration / 2
-                                   : std::clamp((duration * (1 + slope) / 2 - x) / (duration * slope), 0.0, 1.0);
-        }
-        shape[i] /= 8;
-    }
-    return shape;
-}
-
-// Üçgen, veriyi düz dipli bir çukurdan ne kadar iyi açıklıyor? Ki-kare farkı, artı ise üçgen önde.
-double v_shape(const Sums& sums, const Signal& signal) {
-    const double width = signal.width, middle = signal.start + (width - 1) / 2, period = signal.period;
-    const int half = int(std::ceil(FINE * std::max(1.75 * width, width / 2 + 4)));
-    const int reach = int(std::ceil(FINE * (0.3 * width + 0.5)));
-    std::vector<double> dip(2 * half), weight(2 * half);
-    double all_dip = 0, all_weight = 0;
-    for (int i = 0; i < sums.n; ++i) {
-        if ((i = sums.next[i]) == sums.n) break;
-        const double phase = positive_mod(i - middle + period / 2, period) - period / 2;
-        const int place = int(std::floor(phase * FINE)) + half;
-        if (place < 0 || place >= 2 * half) continue;
-        dip[place] += sums.box_dip(i, 1);
-        weight[place] += sums.box_weight(i, 1);
-        all_dip += sums.box_dip(i, 1);
-        all_weight += sums.box_weight(i, 1);
-    }
-    double flat = 0, triangle = 0;
-    for (double slope : {0.0, 0.15, 0.3, 1.0}) {
-        double& best = slope == 1 ? triangle : flat;
-        for (double stretch : {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.12, 1.25, 1.4, 1.6, 1.8}) {
-            const std::vector<double> wide = outline(half + reach, stretch * width, slope);
-            for (int shift = 0; shift <= 2 * reach; ++shift) {
-                double s1 = 0, s2 = 0, sy = 0;
-                for (int i = 0; i < 2 * half; ++i) {
-                    const double shape = wide[shift + i];
-                    s1 += weight[i] * shape;
-                    s2 += weight[i] * shape * shape;
-                    sy += dip[i] * shape;
-                }
-                const double spread = s2 - s1 * s1 / all_weight;  // zemin de serbest: ortalama çıkarılır
-                const double gain = sy - s1 * all_dip / all_weight;
-                if (gain > 0 && spread > 1e-6 * all_weight) best = std::max(best, gain * gain / spread);
-            }
-        }
-    }
-    return triangle - flat;
-}
-
-// Çukur, yıldızın kenarını sıyıran bir çift yıldız gibi mi? Böyle bir tutulma V biçimlidir ve ortadan geçen
-// bir gezegenin transitinden çok kısadır.
-bool grazing_binary(const Sums& sums, const Signal& signal, const Star& star) {
-    const double full = transit_duration(signal.period * EXPOSURE_DAYS, star);
-    return signal.width * EXPOSURE_DAYS / full < GRAZING + 0.015 * std::clamp(v_shape(sums, signal), -10.0, 20.0);
-}
-
 // İki periyot bütün gözlem boyunca birbirinden kaymıyor mu?
 bool same_orbit(const Signal& a, const Signal& b, int n, double ratio = 1) {
     return std::fabs(a.period * ratio / b.period - 1) * n < 2 * std::max(a.width, b.width);
@@ -700,7 +638,7 @@ std::vector<Candidate> search(const LightCurve& curve, const Star& star) {
         }
         for (const Signal& other : rejected)
             for (double ratio : {0.5, 1.0, 2.0}) planet = planet && !same_orbit(signal, other, sums.n, ratio);
-        planet = planet && !grazing_binary(sums, signal, star) && !multiple_of_binary(sums, signal);
+        planet = planet && !multiple_of_binary(sums, signal);
 
         // Belirgin bir sinyal silinir ve zemin yeniden ölçülür: birkaç sektörlük bir eğride güçlü bir sinyal
         // binlerce komşu periyotta da görünür, zemini kendisi yükseltir. Zayıf sinyalde bu pahalı adım atlanır.

@@ -8,8 +8,8 @@
    transitten belirgin uzun süren çukurlar denenmez: dolanan küçük bir gezegen öyle bir çukur yapamaz.
 4. Yokla. Transitler birbirine benzer derinlikte mi? Sinyal, içteki daha hızlı bir
    gezegenin periyodunun katı mı?
-5. Çift yıldızı ayıkla. Çukur V biçimli ve bu yörünge için fazla kısa mı? Aradaki anlarda, çok
-   kısa bir periyotla tekrar eden çukurlar var mı? Aynı periyotta ikinci bir çukur var mı?
+5. Çift yıldızın kolay izlerine bak. Aradaki anlarda, çok kısa bir periyotla tekrar eden çukurlar var
+   mı? Aynı periyotta ikinci bir çukur var mı? Çukurun biçimine sonra `network.py` içindeki ağ bakar.
 6. Çıkar, yeniden ara. En güçlü sinyal açıklanınca verisi silinir. Altında gizlenen
    daha zayıf gezegenler sonraki turda görünür.
 """
@@ -259,62 +259,6 @@ def multiple_of_binary(dip_sum, weight_sum, period, start, width):
     return False
 
 
-FINE = 4  # biçim yoklamasında bir kadans bu kadar parçaya bölünür
-STRETCH = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.12, 1.25, 1.4, 1.6, 1.8)  # denenen süreler / bulunan süre
-
-
-def _outline(half, duration, slope):
-    """Transit biçimi, dibi 1 olan bir yamuk. slope: 0 kutu, 1 üçgen. 10 dakikalık adıma ortalanır.
-
-    `duration`, yarı derinlikteki süredir (kadans). Değerler FINE'da bir kadans aralıklıdır.
-    """
-    x = np.abs((np.arange(-half, half) + 0.5)[:, None] / FINE + (np.arange(8) - 3.5) / 8)
-    if slope == 0:
-        return (x < duration / 2).mean(1)
-    return np.clip((duration * (1 + slope) / 2 - x) / (duration * slope), 0, 1).mean(1)
-
-
-def v_shape(dip_sum, weight_sum, period, start, width):
-    """Üçgen, veriyi düz dipli bir çukurdan ne kadar iyi açıklıyor? Ki-kare farkı, artı ise üçgen önde.
-
-    Transitler üst üste konur. Hem düz dipli (girişi kısa) hem üçgen biçimler farklı süre ve kaymalarla
-    denenir, iki ailenin en iyileri karşılaştırılır.
-    """
-    half = int(np.ceil(FINE * max(1.75 * width, width / 2 + 4)))
-    index = np.arange(len(dip_sum) - 1)
-    middle = start + (width - 1) / 2
-    phase = (index - middle + period / 2) % period - period / 2
-    place = np.floor(phase * FINE).astype(np.int64) + half
-    near = (place >= 0) & (place < 2 * half)
-    dip = np.bincount(place[near], np.diff(dip_sum)[near], 2 * half)
-    weight = np.bincount(place[near], np.diff(weight_sum)[near], 2 * half)
-    all_dip, all_weight = dip.sum(), weight.sum()
-    reach = int(np.ceil(FINE * (0.3 * width + 0.5)))
-    best = {False: 0.0, True: 0.0}
-    for slope in (0, 0.15, 0.3, 1):
-        for stretch in STRETCH:
-            wide = _outline(half + reach, stretch * width, slope)
-            for shift in range(2 * reach + 1):
-                shape = wide[shift : shift + 2 * half]
-                s1, s2, sy = weight @ shape, weight @ shape**2, dip @ shape
-                spread = s2 - s1 * s1 / all_weight  # zemin de serbest: ortalama çıkarılır
-                gain = sy - s1 * all_dip / all_weight
-                if gain > 0 and spread > 1e-6 * all_weight:
-                    best[slope == 1] = max(best[slope == 1], gain * gain / spread)
-    return best[True] - best[False]
-
-
-def grazing_binary(dip_sum, weight_sum, period, start, width, star):
-    """Çukur, yıldızın kenarını sıyıran bir çift yıldız gibi mi?
-
-    Sıyıran tutulma hem V biçimlidir hem de yıldızın ortasından geçen bir gezegenin transitinden çok
-    kısadır. İki ipucu birlikte değerlendirilir, çünkü gürültülü bir çukurda biçim tek başına yetmez.
-    Sayılar `dev` yıldızlarına eklenen yapay gezegen ve çift yıldızlarda seçildi.
-    """
-    short = width * EXPOSURE_DAYS / transit_duration(period * EXPOSURE_DAYS, star)
-    return bool(short < 0.5 + 0.015 * np.clip(v_shape(dip_sum, weight_sum, period, start, width), -10, 20))
-
-
 def _same_orbit(period, width, other, n, ratios=(1.0,)):
     """İki periyot bütün gözlem boyunca birbirinden kaymıyor mu? `other`: (periyot, süre)."""
     return any(abs(period * r / other[0] - 1) * n < 2 * max(width, other[1]) for r in ratios)
@@ -432,7 +376,6 @@ def light(lc, star, peaks=100, rounds=8, strong=9.0):
             and radius < LARGEST_RADIUS
             and not again
             and not any(_same_orbit(period, width, orbit, len(dips), (0.5, 1.0, 2.0)) for orbit in rejected)
-            and not grazing_binary(dip_sum, weight_sum, period, start, width, star)
             and not multiple_of_binary(dip_sum, weight_sum, period, start, width)
         )
         for i in reversed(again):

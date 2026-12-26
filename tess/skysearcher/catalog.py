@@ -310,3 +310,10 @@ def add_final3(stars, signals, seed=2031):
     free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(800, random_state=seed)
     stars.loc[free.index, ["group", "split"]] = "quiet", "final3"
     return stars
+
+
+def add_final4(stars, signals, seed=2032):
+    """Beşinci sınav (çift yıldız ağı). Kalan sakin yıldızlardan 800'ü `final4` bölümüne girer."""
+    free = stars[stars.scan & (stars.group == "") & ~stars.tic.isin(signals.tic)].sample(800, random_state=seed)
+    stars.loc[free.index, ["group", "split"]] = "quiet", "final4"
+    return stars

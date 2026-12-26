@@ -293,3 +293,12 @@ def clean(lc, windows=(3.0, 2.0, 1.25, 0.8), clip=4.0, min_length=1.0, trim=(0.3
             best, noise, red = calm
     best.error = best.error * red
     return best
+
+
+def without(lc, signals, margin=0.015):
+    """Eğri, verilen sinyallerin transitleri atılmış olarak. Süresi bilinmeyen transit 3 saat sayılır."""
+    keep = np.ones(len(lc.time), bool)
+    for s in signals:
+        half = 0.6 * (s.hours if s.hours > 0 else 3.0) / 24 + margin
+        keep &= np.abs((lc.time - s.t0 + s.period / 2) % s.period - s.period / 2) > half
+    return LightCurve(lc.time[keep], lc.flux[keep], lc.segment[keep], None if lc.error is None else lc.error[keep])

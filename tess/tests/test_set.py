@@ -11,6 +11,7 @@ from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize
 from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
+from skysearcher.network import LIMIT, judged
 from skysearcher.report import compare_methods
 from skysearcher.scan import SCORE_LIMIT
 from skysearcher.shared import dips, shared_moments
@@ -254,7 +255,7 @@ def test_file_address():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.tic.duplicated().any()
-    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3"}
+    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3", "final4"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.tic.isin(signals.tic).any()
     assert (stars[stars.scan].best_snr > 7).all()
@@ -374,11 +375,11 @@ def test_blocked_light_agrees_with_batman():
 
 
 def test_grazing_binaries_are_not_planets():
-    raw = fake_star(5)
-    planet = with_planets(raw, (60.0, 20.0, 2.0))
-    pair = clean(binary(raw, 60.0, 1.8e-3, 0.5, second=0, t0=20.0))
-    assert [round(c.period) for c in light(planet, RANGED) if c.score > SCORE_LIMIT] == [60]
-    assert not [c for c in light(pair, RANGED) if c.score > SCORE_LIMIT]
+    raw, star = fake_star(5), RANGED | {"teff": 3500.0}
+    planet = with_planets(raw, (30.0, 20.0, 2.0))
+    pair = clean(binary(raw, 30.0, 1.8e-3, 0.5, second=0, t0=20.0))
+    best = [max(judged(lc, star, light(lc, star)), key=lambda c: c.score) for lc in (planet, pair)]
+    assert [round(c.period) for c in best] == [30, 30] and best[0].doubt < LIMIT < best[1].doubt
 
 
 def test_multiples_of_a_short_binary_are_recognised():
