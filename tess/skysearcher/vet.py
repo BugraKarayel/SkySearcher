@@ -170,7 +170,7 @@ def chance(lc, star, evidence, rounds, siblings=0):
     for i in range(rounds):
         mixed = scramble(lc, np.random.default_rng([int(star["tic"]), i]))
         found = network.judged(mixed, star, native.light(mixed, star))
-        count += any(network.accepted(c, siblings) and c.score - c.noise >= evidence for c in found)
+        count += any(network.accepted(c, siblings, evidence=min(evidence, network.EVIDENCE_LIMIT)) and c.score - c.noise >= evidence for c in found)
     return count / rounds
 
 
@@ -250,8 +250,8 @@ def centroid(c, files):
 NEW = "zayıf yeni sinyal"
 
 
-def judge(c):
-    """Adayın durumu. İlk takılan sınav yazılır."""
+def judge(c, evidence=network.EVIDENCE_LIMIT):
+    """Adayın durumu. İlk takılan sınav yazılır. `evidence`: kanıt sınırı (`hosts.py` kendininkini verir)."""
     if c["known"]:
         return {"planet": "bilinen gezegen", "candidate": "bilinen aday"}.get(c["known_kind"], "bilinen sahte")
     limit = network.BINARY_LIMIT + network.SIBLING * (c["siblings"] > 0)
@@ -263,7 +263,7 @@ def judge(c):
         (c["odd_even"] > 3, "tek ve çift transitler farklı derinlikte"),
         (c["secondary"] > max(6, 0.6 * c["snr"]), "başka evrelerde de benzer çukur var"),
         (c["binary"] > limit, "ağa göre çift yıldıza benziyor"),
-        (c["score"] - c["noise"] <= network.EVIDENCE_LIMIT, "ağa göre gürültüye benziyor"),
+        (c["score"] - c["noise"] <= evidence, "ağa göre gürültüye benziyor"),
         (c["at_edges"] >= 0.5, "transitler veri boşluklarının kenarında"),
         (c["strongest"] < 5, "sinyali tek bir transit taşıyor"),
         (c["chance"] > 0.01, "gürültü de bu puanı verebiliyor"),

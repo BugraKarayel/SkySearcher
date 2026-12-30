@@ -47,6 +47,32 @@ TIC 417732194 in our list were also announced by [other](https://github.com/eume
 *Grey dots are single 10-minute measurements, coloured dots are half-hour averages, and the shaded band is the transit.
 Blue: a known planet. Orange: three signals that are not in the lists.*
 
+## Deep search of stars with a known planet
+
+`hosts.py` looks for a second planet around 180 cool dwarfs that have a planet or candidate in NASA's lists. 59 of them were not in the scan above. The positions of
+the 247 known signals are first corrected from the light curve, then their transits are cut before cleaning. A candidate needs evidence that at most 1% of its own star's scrambled curves reach.
+
+The method was tuned on 1,435 injected second planets (signal 5-12 times the noise) without looking at the real result. Under the same rule:
+
+| | Path of the scan | Deep search |
+|---|---|---|
+| Second planets found, habitable zone | 39.7% | **43.5%** |
+| Second planets found, just inside it (1.5-6 times Earth's light) | 54.2% | **58.3%** |
+
+On separate scrambles the false alarm rate is 0.8% per star, about 1.4 false signals for 180 stars. **No new planet is proven.** Six signals are left:
+
+| Star | Period | Radius | Light (Earth = 1) | Transits | Score | Chance | Status |
+|---|---|---|---|---|---|---|---|
+| Gliese 12 (TIC 52005579) | 9.648 d | 0.68 Earth | 2.8 | 8 | 10.8 | 1/1,000 | Also in the scan. No Gaia star around it could cause this dip |
+| TOI-6008 (TIC 286201103) | 7.220 d | 0.93 Earth | 2.5 | 30 | 12.1 | 0/1,000 | Also in the scan. Faint stars nearby could cause this dip |
+| TOI-406 (TIC 153065527) | 21.536 d | 1.08 Earth | 1.4 | 9 | 12.0 | 1/1,000 | Also in the scan |
+| TOI-6002 (TIC 102734241) | 6.010 d | 1.19 Earth | 4.1 | 30 | 12.1 | 0/1,000 | Also in the scan. The QLP curve shows a third of the expected depth, so it is doubtful |
+| TOI-1215 (TIC 453260209) | 23.052 d | 1.4 Earth | 2.6 | 8 | 9.2 | 5/1,000 | New, weak. A star of nearly equal brightness 3.2 arcsec away: which one dims, and the radius, are uncertain |
+| TOI-406 (TIC 153065527) | 7.809 d | 0.90 Earth | 5.3 | 20 | 10.3 | 4/1,000 | New, weak |
+
+QLP is a light curve made from the same images with another method. It is not an independent observation and only catches processing errors. Every sector of these
+stars was used in the search. The star list comes from NASA's tables of 2026-12-30.
+
 ## Quick start
 
 ```
@@ -68,6 +94,8 @@ python -m skysearcher.scan 150428135          TOI-700: finds planets d and e
 python -m skysearcher.scan --all --limit 0    every star in the list
 python -m skysearcher.vet                     vets the signals, writes results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 tests a signal on data the search did not use
+python -m skysearcher.hosts --prepare         download the curves of the 180 stars with a known planet
+python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
 python -m skysearcher.shared                  recomputes the shared-dip moments (the list is included)
 python -m skysearcher.real --prepare          downloads the curves of NASA's real signals (6,874 files)
 python -m skysearcher.real                    tests the network on those signals, writes results/real.csv
