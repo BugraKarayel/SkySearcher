@@ -1,0 +1,206 @@
+{
+ "split": "final5",
+ "stars": 800,
+ "sinirlar": {
+  "önceki sürüm": {
+   "score": 9.0,
+   "doubt": 1.0
+  },
+  "bu sürüm": {
+   "score": 8.5,
+   "score-noise": 9.2,
+   "binary": 0.7
+  }
+ },
+ "sinir": "limit yıldızlarının 10.000 karıştırılmış eğrisinde %0,9 yanlış alarm",
+ "surumler": {
+  "önceki sürüm (tek cevaplı ağ)": {
+   "false_alarms": [
+    19,
+    1600
+   ],
+   "recall": [
+    49,
+    800
+   ],
+   "recall_snr_5_12": [
+    543,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0102,
+     685
+    ],
+    "5-7": [
+     0.2645,
+     1361
+    ],
+    "7-9": [
+     0.6262,
+     321
+    ],
+    "9-12": [
+     0.7273,
+     33
+    ]
+   },
+   "recall_near": [
+    155,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    960,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0226,
+     575
+    ],
+    "5-7": [
+     0.4146,
+     1042
+    ],
+    "7-9": [
+     0.8232,
+     543
+    ],
+    "9-12": [
+     0.9277,
+     235
+    ],
+    "12-1000": [
+     1.0,
+     5
+    ]
+   },
+   "grazing_accepted": [
+    66,
+    800
+   ],
+   "grazing_after_vetting": [
+    65,
+    800
+   ],
+   "short_accepted": [
+    7,
+    800
+   ],
+   "short_after_vetting": [
+    5,
+    800
+   ],
+   "blend_accepted": [
+    153,
+    800
+   ],
+   "blend_after_vetting": [
+    133,
+    800
+   ],
+   "shape_accepted": [
+    247,
+    800
+   ],
+   "shape_after_vetting": [
+    238,
+    800
+   ]
+  },
+  "bu sürüm (üç cevaplı ağ)": {
+   "false_alarms": [
+    20,
+    1600
+   ],
+   "recall": [
+    52,
+    800
+   ],
+   "recall_snr_5_12": [
+    578,
+    1600
+   ],
+   "recall_by_snr": {
+    "0-5": [
+     0.0117,
+     685
+    ],
+    "5-7": [
+     0.2873,
+     1361
+    ],
+    "7-9": [
+     0.6417,
+     321
+    ],
+    "9-12": [
+     0.7576,
+     33
+    ]
+   },
+   "recall_near": [
+    163,
+    800
+   ],
+   "recall_near_snr_5_12": [
+    976,
+    1600
+   ],
+   "recall_near_by_snr": {
+    "0-5": [
+     0.0261,
+     575
+    ],
+    "5-7": [
+     0.4395,
+     1042
+    ],
+    "7-9": [
+     0.8232,
+     543
+    ],
+    "9-12": [
+     0.9106,
+     235
+    ],
+    "12-1000": [
+     1.0,
+     5
+    ]
+   },
+   "grazing_accepted": [
+    56,
+    800
+   ],
+   "grazing_after_vetting": [
+    53,
+    800
+   ],
+   "short_accepted": [
+    12,
+    800
+   ],
+   "short_after_vetting": [
+    9,
+    800
+   ],
+   "blend_accepted": [
+    132,
+    800
+   ],
+   "blend_after_vetting": [
+    117,
+    800
+   ],
+   "shape_accepted": [
+    223,
+    800
+   ],
+   "shape_after_vetting": [
+    214,
+    800
+   ]
+  }
+ }
+}

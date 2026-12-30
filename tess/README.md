@@ -11,29 +11,31 @@ yüzden bulunan şeye "aday" denir.
 
 ## Sonuç
 
-5.650 yıldız 4 çekirdekli bir bulut makinesinde yaklaşık 6 dakikada tarandı. Arama, Dünya'nın aldığı ışığın 0,15 ile 6 katını alan
+5.650 yıldız 4 çekirdekli bir bulut makinesinde tarandı. Arama, Dünya'nın aldığı ışığın 0,15 ile 6 katını alan
 yörüngelere bakıyor (karşılaştırma: Venüs 1,9, Merkür 6,7). Bulunan her sinyale küçük bir [derin öğrenme ağı](#derin-öğrenme-ağı) bakıyor ve
-gezegene mi, çift yıldıza veya gürültüye mi benzediğini söylüyor.
+gezegene mi, çift yıldıza mı, gürültüye mi benzediğini söylüyor.
 
-- Eşiği ve ağı 87 sinyal geçti. Bunların 37'si bilinen gezegen, 8'i bilinen aday. İçlerinde yaşanabilir bölgedeki
+- Sınırları 102 sinyal geçti. Bunların 40'ı bilinen gezegen, 8'i bilinen aday. İçlerinde yaşanabilir bölgedeki
   TOI-700 d ve e ile TOI-715 b de var. Arama bunların yerini önceden bilmiyordu.
-- Ağ, puan eşiğini geçen dört bilinen gezegeni yanlışlıkla eledi: TOI-1231 b, LHS 1140 c, TOI-789 c ve TOI-1266 c.
+- Ağ bilinen gezegenlerden yalnızca TOI-1231 b'yi yanlışlıkla eledi. Önceki sürümün elediği LHS 1140 c, TOI-789 c ve TOI-1266 c artık geçiyor.
 - **TOI-2433.01.** NASA'nın aday listesinde periyodu boş. Arama periyodu 65,459 gün, yarıçapı 1,57 Dünya olarak buldu.
   2026'da yayımlanan bağımsız bir çalışma da 65,459 gün veriyor ([arXiv:2607.23781](https://arxiv.org/abs/2607.23781)).
-- **Yeni bir gezegen kanıtlanmadı.** NASA listelerinde olmayan 41 sinyal var (ağdan önce 73'tü). Yalnızca gürültü olsaydı da yaklaşık 50 sinyal
+- **Yeni bir gezegen kanıtlanmadı.** NASA listelerinde olmayan 53 sinyal var. Yalnızca gürültü olsaydı da yaklaşık 55 sinyal
   beklenirdi. İncelemeyi 22 sinyal geçti, puanı 11'in altındakiler büyük olasılıkla gürültü.
+- **Son değişikliklerden sonra liste neredeyse aynı kaldı.** Bilinen gezegen ve adaylarda kazanç da kayıp da yok. İncelemeyi geçen zayıf sinyallere üçü eklendi,
+  altısı çıktı. Hepsinin puanı 10,5'in altında.
 
-Listelerde olmayan en dikkat çekici sinyaller. Hiçbiri doğrulanmış değil, yalnızca yeniden gözlenmeye değer. "Şüphe" ağın cevabı: sıfır
+Listelerde olmayan en dikkat çekici sinyaller. Hiçbiri doğrulanmış değil, yalnızca yeniden gözlenmeye değer. "Çift / gürültü" ağın iki cevabı: sıfır
 kararsız, eksi değer gezegene benziyor.
 
-| Yıldız | Periyot | Yarıçap | Aldığı ışık (Dünya = 1) | Transit | Puan | Şüphe | Durumu |
+| Yıldız | Periyot | Yarıçap | Aldığı ışık (Dünya = 1) | Transit | Puan | Çift / gürültü | Durumu |
 |---|---|---|---|---|---|---|---|
-| TIC 189017508 | 5,67 gün | 1,4 Dünya | 5,7, sıcak | 26 | 19,4 | -3,4 | En güçlüsü. Aynı sinyali Aralık 2026'da [Ronak Patel duyurdu](https://github.com/ronak14p/tic-189017508-super-earth-candidate). Işık yıldızın kendisinden azalıyor |
-| TIC 437259912 | 11,54 gün | 1,2 Dünya | 3,4, sıcak | 6 | 13,7 | -1,1 | [Claybrook'un listesinde](https://github.com/AClaybrook/tess-planet-candidates) de var. Işık yıldızın kendisinden azalıyor. Gaia'da konumu beklenenden biraz fazla oynuyor (RUWE 1,45), görünmeyen bir eşi olabilir |
-| TIC 20305594 | 2,63 gün | 1,0 Dünya | 4,4, sıcak | 33 | 13,4 | -0,5 | Baktığımız öteki listelerde yok. Işık yıldızın kendisinden azalıyor, ama çukur bu yörünge için biraz uzun |
-| TIC 286201103 (TOI-6008) | 7,22 gün | 0,9 Dünya | 2,5, sıcak | 31 | 12,9 | -2,4 | Bilinen bir gezegeni olan yıldızda. 13 ve 14 açı saniyesi ötedeki iki sönük yıldız dışlanamadı |
-| TIC 27305542 | 6,43 gün | 1,5 Dünya | 1,9, sıcak | 7 | 12,3 | -1,3 | Işık yıldızın kendisinden azalıyor. Yıldız yalnızca iki sektör izlenmiş |
-| TIC 153065527 (TOI-406) | 21,54 gün | 1,1 Dünya | 1,4, yaşanabilir bölgenin iç kenarı | 9 | 11,4 | 0,4 | Zayıf, ağ da kararsız. 5 açı saniyesi ötedeki sönük komşusu dışlanamadı. [2024'teki çalışma](https://arxiv.org/abs/2409.11083) üçüncü transit bulamamıştı |
+| TIC 189017508 | 5,67 gün | 1,4 Dünya | 5,7, sıcak | 26 | 19,4 | -3,5 / -15,9 | En güçlüsü. Aynı sinyali Aralık 2026'da [Ronak Patel duyurdu](https://github.com/ronak14p/tic-189017508-super-earth-candidate). Işık yıldızın kendisinden azalıyor |
+| TIC 437259912 | 11,54 gün | 1,2 Dünya | 3,4, sıcak | 6 | 13,7 | -0,7 / -8,9 | [Claybrook'un listesinde](https://github.com/AClaybrook/tess-planet-candidates) de var. Işık yıldızın kendisinden azalıyor. Gaia'da konumu beklenenden biraz fazla oynuyor (RUWE 1,45), görünmeyen bir eşi olabilir |
+| TIC 20305594 | 2,63 gün | 1,0 Dünya | 4,4, sıcak | 33 | 13,4 | -1,2 / -8,0 | Baktığımız öteki listelerde yok. Işık yıldızın kendisinden azalıyor, ama çukur bu yörünge için biraz uzun |
+| TIC 286201103 (TOI-6008) | 7,22 gün | 0,9 Dünya | 2,5, sıcak | 31 | 12,9 | -2,6 / -8,8 | Bilinen bir gezegeni olan yıldızda. 13 ve 14 açı saniyesi ötedeki iki sönük yıldız dışlanamadı |
+| TIC 27305542 | 6,43 gün | 1,5 Dünya | 1,9, sıcak | 7 | 12,3 | -1,5 / -5,8 | Işık yıldızın kendisinden azalıyor. Yıldız yalnızca iki sektör izlenmiş |
+| TIC 153065527 (TOI-406) | 21,54 gün | 1,1 Dünya | 1,4, yaşanabilir bölgenin iç kenarı | 9 | 11,4 | -0,3 / -0,8 | Zayıf, ağ da kararsız. 5 açı saniyesi ötedeki sönük komşusu dışlanamadı. [2024'teki çalışma](https://arxiv.org/abs/2409.11083) üçüncü transit bulamamıştı |
 
 Işığın nereden azaldığı, transit sırasında kararan pikseller Gaia kataloğundaki komşularla karşılaştırılarak ölçüldü. Listedeki TIC 355815567 ve
 TIC 417732194 de [başka](https://github.com/eumemic/exoplanets) [aramalarda](https://github.com/AClaybrook/tess-planet-candidates) duyuruldu.
@@ -51,7 +53,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m pytest                veri indirmeden çalışır
 python -m skysearcher.build     C++ çekirdeğini derler (Windows'ta önce: pip install ziglang)
-python -m skysearcher.prepare   ışık eğrilerini indirir: 70.467 dosya, diskte 1,8 GB
+python -m skysearcher.prepare   ışık eğrilerini indirir: 90.511 dosya, diskte 2,4 GB
 ```
 
 İndirme, dosyaları NASA arşivinin açık Amazon kopyasından okur. Bulutta yaklaşık 20 dakika sürüyor. Ham dosyalar
@@ -66,6 +68,9 @@ python -m skysearcher.scan --all --limit 0    listedeki bütün yıldızlar
 python -m skysearcher.vet                     bulunanları inceler, sonuç results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
+python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
+python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
+python -m skysearcher.real --centroid --out results/real_centroid.csv     ağdan sonra ışığın azaldığı yere de bakar
 python -m skysearcher.figures                 şekilleri çizer
 ```
 
@@ -98,45 +103,109 @@ birer ay izleniyor ve bir piksel gökyüzünde 21 açı saniyesi, yani komşu y�
 
 ## Sınav
 
-Puan eşiği 9,0 ve ağın sınırı birlikte seçildi: 1.000 `limit` yıldızının 10.000 karıştırılmış, yani gezegensiz eğrisinin %0,9'u ikisini birden
-geçiyor. Ağ gürültünün çoğunu da tanıdığı için eşik önceki 10,6'dan aşağı inebildi.
+Bir sinyalin gezegen sayılması için üç koşul var: puanı 8,5'in, kanıtı (puan - ağın gürültü cevabı) 9,1'in üstünde, ağın çift yıldız cevabı en çok
+0,7 olmalı. Sınırlar birlikte seçildi: 1.000 `limit` yıldızının 30.000 karıştırılmış, yani gezegensiz eğrisinin %1,0'ı hepsini birden geçiyor.
 
-| Grup | `dev` | `tune` | `test` | `final` | `limit` | `final2` | `final3` | `final4` | Ne işe yarar |
-|---|---|---|---|---|---|---|---|---|---|
-| `quiet` | 200 | 200 | 400 | 800 | 1.000 | 800 | 800 | 800 | Bilinen adayı olmayan yıldızlar. Yanlış alarm burada ölçülür, yapay gezegenler buraya eklenir. |
-| `planet` | 7 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | Yaşanabilir bölge yakınında bilinen gezegenler |
-| `decoy` | 68 | 0 | 135 | 0 | 0 | 0 | 0 | 0 | Gezegen gibi görünen sahte sinyaller |
+| Grup | `dev` | `tune` | `test` | `final` | `limit` | `final2` | `final3` | `final4` | `final5` | `final6` | Ne işe yarar |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `quiet` | 200 | 200 | 400 | 800 | 1.000 | 800 | 800 | 800 | 800 | 1.200 | Bilinen adayı olmayan yıldızlar. Yanlış alarm burada ölçülür, yapay gezegenler buraya eklenir. |
+| `planet` | 7 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Yaşanabilir bölge yakınında bilinen gezegenler |
+| `decoy` | 68 | 0 | 135 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Gezegen gibi görünen sahte sinyaller |
 
 ### Önceki sürümden bu sürüme
 
-Ağ ve eşikler donduruldu, sonra hiç kullanılmamış 800 `final4` yıldızında bir kez sınandı. Aynı 9.600 soru iki kez arandı: önceki sürümle
-(elle yazılmış biçim yoklaması, eşik 10,6) ve bu sürümle (derin öğrenme ağı, eşik 9,0).
+Önceki sürümde ağın tek cevabı vardı: gezegen değil. Ara sürüm bu cevabı ikiye ayırdı, biri çift yıldız için, biri gürültü için. Bu sürümde sayılar ağa
+kutulara bölünmüş olarak da veriliyor ve ışığın azaldığı yer komşu yıldızlarla karşılaştırılıyor. Kod, ağ ve sınırlar donduruldu, planı önceden yazıldı
+ve üç sürüm hiç taranmamış 1.200 `final6` yıldızında bir kez sınandı. Arama üçünde de aynı, bu yüzden 16.800 soruda aynı adaylara üç kural uygulandı.
 
-| | Önceki sürüm | Bu sürüm |
+| | Önceki sürüm | Ara sürüm | Bu sürüm | Öncekinden fark, puan (%95 güven aralığı) |
+|---|---|---|---|---|
+| Bulunan zor gezegen (sinyali gürültünün 5-12 katı), 4.800 | %41,8 | %43,5 | **%44,3** | +2,5 (+1,8 ile +3,2) |
+| - yaşanabilir bölgede, 2.400 | %28,0 | %29,5 | %30,9 | +2,8 (+2,0 ile +3,7) |
+| - hemen içinde (1,5-6 kat ışık), 2.400 | %55,6 | %57,5 | %57,8 | +2,2 (+1,2 ile +3,1) |
+| Bulunan rastgele gezegen, yaşanabilir bölgede, 1.200 | %4,4 | %4,7 | %4,7 | +0,3 (-0,1 ile +0,7) |
+| Bulunan rastgele gezegen, hemen içinde, 1.200 | %14,8 | %15,8 | %15,7 | +0,9 (+0,2 ile +1,7) |
+| Gezegen sanılan çift yıldız, hepsi | 749/4.800 | 692/4.800 | **680/4.800** | -1,4 (-2,1 ile -0,8) |
+| - komşu çift yıldız | 222/1.200 | 210/1.200 | 195/1.200 | -2,3 (-3,7 ile -0,8) |
+| - biçimi gerçek bir çiftten alınmış tutulma | 411/1.200 | 378/1.200 | 382/1.200 | -2,4 (-3,9 ile -0,9) |
+| - sıyıran çift yıldız | 104/1.200 | 87/1.200 | 85/1.200 | -1,6 (-2,7 ile -0,5) |
+| - kısa periyotlu çift yıldız | 12/1.200 | 17/1.200 | 18/1.200 | +0,5 (-0,1 ile +1,1) |
+| Gezegensiz 4.800 eğride yanlış alarm | 53 | 62 | 68 | +0,3 (0,0 ile +0,6) |
+
+- **Son değişikliğin kazancı küçük.** Bu sürüm ara sürümden 0,85 puan daha çok zor gezegen buluyor (güven aralığı 0,4 ile 1,3). Bütün çiftlerde ise ikisi
+  arasında fark görülmedi: -0,25 puan, aralık -0,7 ile +0,2.
+- **Yanlış alarm biraz arttı.** Önceki sürümde %1,1, bu sürümde %1,4. Sınavdan sonra baktık: yanlış alarm sayısı eşitlenseydi zor gezegenlerdeki kazanç
+  2,5 yerine 1,7 puan olurdu.
+- **Oranlar önceki sınavlardan düşük.** Bu yıldızlar tarama sınırının altında kalanlar, `final5` yıldızlarından da biraz daha gürültülü. Karşılaştırma aynı
+  yıldızlarda yapıldığı için geçerli, ama taranan yıldızlarda oranlar daha yüksektir.
+
+Ağdan sonra ışığın azaldığı yere de bakılıyor. Yapay çiftlerin pikselleri olmadığı için bu ölçüm benzetildi: çiftler gerçek Gaia komşularının yerine kondu,
+ölçüm hatası gerçek adaylarda görülen kadar alındı.
+
+| Ağdan ve ışığın yerinden sonra geçenler | Önceki sürüm | Ara sürüm | Bu sürüm |
+|---|---|---|---|
+| Gerçek bir komşuya konan çift yıldız, 1.354 | %7,5 | %7,6 | **%3,0** |
+| Yıldıza çok yakın, ayrı görünmeyen bir eşteki çift yıldız, 2.400 | %25,2 | %23,3 | %22,7 |
+| Zor gezegen, 4.800 | %40,1 | %41,7 | **%42,4** |
+
+Komşu çiftlerdeki azalma 3,9 ile 5,5 puan arasında (ara sürüme göre, %95 güven aralığı). Işığın yerine bakmak her üç sürümde de zor gezegenlerin
+yaklaşık 2 puanına mal oluyor. Yıldızla aynı yerde görünen bir çifti bu ölçüm de ayıramaz.
+
+![Gezegen sanılan çift yıldızlar](results/sekiller/cift_yildizlar.png)
+
+![Sinyalin gücüne göre bulunan yapay gezegenler](results/sekiller/bulma_orani.png)
+
+### Gerçek sahte sinyallerde
+
+Yukarıdaki çiftler yapay. `real.py` ağı NASA'nın listesindeki gerçek sinyallere de bakarak ölçer: doğrulanmış gezegenler ve sonradan sahte olduğu
+anlaşılmış adaylar. Hiçbiri eğitimde kullanılmadı, ama yöntem seçilirken bu sinyallere birkaç kez bakıldı. Yani bu tablo bağımsız bir sınav değil.
+Aramanın bulduğu sinyallerden elenenler:
+
+| | Önceki sürüm, ağ | Bu sürüm, ağ | Bu sürüm, ağ ve ışığın yeri | Son sütunun güven aralığı (%95) |
+|---|---|---|---|---|
+| Soğuk yıldız, sahte | 16/21 | 16/21 | **19/21** | %70-99 |
+| Soğuk yıldız, gezegen (yanlışlıkla) | 7/207 | 5/208 | 5/208 | %1-6 |
+| Sıcak yıldız (4.500-7.500 K), sahte | 78/125 | 89/125 | **121/125** | %92-99 |
+| Sıcak yıldız, gezegen (yanlışlıkla) | 18/283 | 9/283 | 10/283 | %2-6 |
+
+- **Işığın yeri gerçek ölçüm.** Bu tabloda benzetim yok, kararan yer NASA'nın piksellerinden ölçüldü. Önceki sürümlerde sabit bir uzaklık sınırı vardı.
+  Ara sürümün ağıyla birlikte o sınır sıcak yıldızlarda 119 sahte ve 18 gezegen eliyordu, yeni kural 121 sahte ve 10 gezegen eliyor.
+- **Bilinen gezegeni olan yıldızda sınır gevşiyor.** Böyle bir yıldızdaki yeni sinyal, yaklaşık 20 kat daha büyük olasılıkla gerçektir
+  ([arXiv:2103.12538](https://arxiv.org/abs/2103.12538)). `vet.py` orada ağın çift yıldız sınırını ln 20, yani 3 artırıyor. Listedeki 146 gerçek
+  sahtenin yalnızca biri böyle bir yıldızda, onu da ağ yine eliyor. Bu kural olmasa 20 gezegen daha elenirdi.
+- **Soğuk yıldızda sahte sayısı az.** NASA'nın listesindeki 102 sahtenin 80'ini arama zaten bulmuyor, çoğunun çukuru küçük bir gezegen için fazla
+  derin. Geriye 21 sinyal kalıyor, bu yüzden aralık geniş.
+- **Sıcak yıldızlar aramanın hedefi değil** ve ağ öyle yıldızlarla eğitilmedi. Yine de gerçek sahtelerin onda yedisini tek başına tanıyor.
+
+### Altıncı sınav
+
+Cevabın üçe ayrılması 800 `final5` yıldızında bir kez, 9.600 soruyla sınandı.
+
+| | Önceki sürüm (tek cevap) | Ara sürüm (üç cevap) |
+|---|---|---|
+| Gezegen sanılan çift yıldız, hepsi | 473/3.200 | **423/3.200** |
+| Gezegensiz 1.600 eğride yanlış alarm | 19 | 20 |
+| Yaşanabilir bölgede bulunan, zor 1.600 gezegen | %33,9 | **%36,1** |
+| Hemen içinde bulunan, zor 1.600 gezegen | %60,0 | **%61,0** |
+
+Zor gezegenlerde kazanç 1,0 ile 2,2 puan, bütün çiftlerde azalma 0,9 ile 2,2 puan arasındaydı. `final6` sınavı ikisini de doğruladı.
+
+### Beşinci sınav
+
+Derin öğrenme ağının ilk sürümü 800 `final4` yıldızında bir kez sınandı. Aynı 9.600 soru, elle yazılmış biçim yoklamasıyla (eşik 10,6) ve ağla
+(eşik 9,0) arandı.
+
+| | Elle yazılmış yoklama | Ağın ilk sürümü |
 |---|---|---|
 | Gezegen sanılan komşu çift yıldız | 339/800 | **126/800** |
 | Gezegen sanılan, biçimi gerçek bir çiftten alınmış tutulma | 358/800 | **246/800** |
 | Gezegen sanılan sıyıran çift yıldız | **35/800** | 62/800 |
 | Gezegen sanılan kısa periyotlu çift yıldız | 10/800 | 8/800 |
 | Gezegensiz 1.600 eğride yanlış alarm | 19 | 12 |
-| Yaşanabilir bölgede bulunan, rastgele 800 gezegen | %26,0 | %26,4 |
-| Yaşanabilir bölgede bulunan, zor 1.600 gezegen (sinyali gürültünün 5-12 katı) | %51,2 | **%52,8** |
-| Hemen içinde bulunan (1,5-6 kat ışık), rastgele 800 gezegen | %45,6 | %46,9 |
+| Yaşanabilir bölgede bulunan, zor 1.600 gezegen | %51,2 | **%52,8** |
 | Hemen içinde bulunan, zor 1.600 gezegen | %66,1 | **%70,4** |
 
-- **Komşu çift yıldızların çoğu artık eleniyor.** Fark komşu çiftlerde 23 ile 30 puan, gerçek biçimlerde 11 ile 17 puan arasında (%95 güven
-  aralığı). Bütün çiftler bir gezegen kadar sığ yapıldı, yani soru bilerek zor.
-- **Toplamda gezegen kaybedilmedi, biraz kazanıldı.** Zor gezegenlerde kazanç yaşanabilir bölgede 0,1 ile 3,1, hemen içinde 2,8 ile 5,9 puan
-  arasında. Kazanç zayıf sinyallerden geliyor. Çok güçlü sinyallerde ağ birkaç gezegeni yanlışlıkla eliyor.
-- **Bedeli sıyıran çiftler.** Yıldızın kendisi çiftse eski yoklama daha iyiydi. `vet.py` içindeki eğri sınavlarından sonra bunlardan 59'u kalıyor
-  (önceki sürümde 27). Dört tür birlikte sayılınca kalan çift sayısı 611'den 402'ye iniyor (3.200 içinde).
-- **Gerçek sinyallerde.** Soğuk yıldızların çevresinde bilinen 27 sahte sinyalin 20'sini ağ eliyor (eski yoklama 1'ini), 248 gezegenin 10'unu
-  yanlışlıkla atıyor (eski yoklama 7'sini). Bu sinyaller eğitimde kullanılmadı. Sahtelerin çoğunun periyodu aradığımız aralıktan kısa, sayı da az,
-  bu yüzden asıl ölçü yukarıdaki sınav.
-
-![Gezegen sanılan çift yıldızlar](results/sekiller/cift_yildizlar.png)
-
-![Sinyalin gücüne göre bulunan yapay gezegenler](results/sekiller/bulma_orani.png)
+Bedeli sıyıran çiftlerdi: yıldızın kendisi çiftse eski yoklama daha iyiydi.
 
 ### Dördüncü sınav
 
@@ -200,7 +269,7 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 Bulunan gerçek gezegenler: Gliese 12 b, TOI-700 d ve e, TOI-715 b, TOI-1231 b, TOI-1452 b, TOI-1468 c,
 TOI-2094 b, TOI-5713 b, TOI-6002 b, LP 791-18 c. Kaçanlar: LP 890-9 c, TOI-1806.01, TOI-2285.01.
 
-`test`, `final`, `final2`, `final3` ve `final4` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
+`test`, `final`, `final2`, `final3`, `final4`, `final5` ve `final6` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
 
 ```
 python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries 1 --near 1
@@ -242,16 +311,23 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
   kalanındaki en belirgin çukur, yarım periyot sonrası ve bütün yörünge. Yanında süre, derinlik, transit sayısı gibi 17 sayı var. Şekillerin
   yatay ekseni gün değil, o yörüngede yıldızın ortasından geçen bir gezegenin transit süresi. Fikir
   [AstroNet-Triage-v2](https://arxiv.org/abs/2301.01371) ve [ExoMiner++](https://arxiv.org/abs/2502.09790) ağlarından.
+- **Sayılar nasıl veriliyor?** İki biçimde: olduğu gibi ve 16 kutuya bölünmüş olarak ([arXiv:2203.05556](https://arxiv.org/abs/2203.05556)). Böylece ağ
+  bir sayının değişik aralıklarına ayrı ayrı bakabiliyor.
 - **Neyle eğitildi?** Gerçek yıldızların ham eğrilerine gezegenler ve çift yıldızlar eklendi (`binaries.py`), eğri temizlendi ve arandı. Ağa
   aramanın bulduğu adaylar gösterildi: 30.548 gezegen, 17.700 çift yıldız ve karıştırılmış eğrilerden
   çıkan 9.607 gürültü adayı. Yalnızca kendi yapay
   çiftleriyle eğitilen bir ağın gerçek sahte sinyallerde yazı tura kadar kaldığı [gösterildi](https://arxiv.org/abs/2610.42009). Bu yüzden
   tutulmaların bir bölümünün biçimi [TESS'in çift yıldız kataloğundaki](https://arxiv.org/abs/2110.13382) 696 gerçek çiftten alındı
   (`shapes.py`).
-- **Ne kadar büyük?** Dört küçük ağın ortalaması, her biri 23.800 ağırlık, dosyası 0,4 MB. Eğitim PyTorch ister (`train.py`), kullanmak istemez:
+- **Ne kadar büyük?** Dört küçük ağın ortalaması, her biri yaklaşık 29.400 ağırlık, dosyası 0,4 MB. Eğitim PyTorch ister (`train.py`), kullanmak istemez:
   hesap numpy ile aday başına birkaç milisaniye sürer.
-- **Cevabı ne demek?** `doubt` sütunu ağın şüphesidir: ln(gezegen değil / gezegen). Sıfır kararsızlık, eksi değer gezegene benzerlik demektir.
-  Oranlar eğitim setine göredir, gökyüzündeki gerçek olasılık değildir.
+- **Cevabı ne demek?** İki sayı verir. `binary` ln(çift yıldız / gezegen), `noise` ln(gürültü / gezegen). Sıfır kararsızlık, eksi değer gezegene
+  benzerlik demektir. Oranlar eğitim setine göredir, gökyüzündeki gerçek olasılık değildir.
+- **Neden iki sayı?** Güçlü bir sinyal gürültü olamaz ama çift yıldız olabilir. Bu yüzden `noise` aramanın puanıyla birleşir (kanıt = puan - `noise`),
+  `binary` ise kendi sınırını korur. İkisini de puanla tek sayıda toplamak denendi: gezegen sanılan çiftler %14'ten %34'e çıktı.
+- **Komşu yıldızlar nerede hesaba giriyor?** Ağ yalnızca eğriye bakar. `vet.py` transit sırasında ışığın azaldığı yeri ölçer ve Gaia'daki komşularla
+  karşılaştırır (`neighbours.py`). Bu yer, çukuru yapabilecek kadar parlak bir komşuya uyuyorsa çift yıldız cevabına eklenir ve toplam yine 0,7 ile
+  karşılaştırılır. Yakında komşu olması tek başına kimseyi elemez.
 
 ## Adaylar nasıl inceleniyor?
 
@@ -260,13 +336,15 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 1. NASA'nın gezegen ve aday listelerinde var mı?
 2. Aynı sinyal, en çok üç piksel ötedeki bir yıldızın bilinen sinyali mi? Transitler aynı yıldızın bilinen başka bir gezegenine mi ait?
 3. Aynı anda başka yıldızlarda da çukur var mı? Varsa kaynak yıldız değil teleskoptur.
-4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor?
+4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor? Ölçülen yer, Gaia'nın o çevrede bildiği ve bu çukuru yapabilecek kadar parlak
+   yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir.
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
 6. Yörüngenin başka yerinde benzer bir çukur var mı?
-7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır.
+7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır. Yıldızın bilinen bir gezegeni varsa
+   çift yıldız sınırı gevşetilir.
 8. Transitler veri boşluklarının kenarında mı? Kenarlarda temizleme hataya açıktır.
 9. En güçlü transit çıkarılınca sinyal kalıyor mu?
-10. Yıldızın kendi ölçümleri karıştırılınca aynı puan çıkıyor mu? Önce 100, bunu geçenler için 1.000 karıştırma yapılır.
+10. Yıldızın kendi ölçümleri karıştırılınca aynı kanıt çıkıyor mu? Önce 100, bunu geçenler için 1.000 karıştırma yapılır.
     Bilinen öteki gezegenlerin transitleri önce atılır, yoksa karışınca kendileri yüksek puan üretir.
 
 ## Bilinen sınırlar
@@ -278,6 +356,8 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 - Yıldızın kenarına çok yakın geçen gerçek bir gezegen çift yıldız sanılıp elenebilir.
 - İkinci tutulması görünmeyen, düz dipli bir komşu çift yıldız yalnızca eğriye bakarak gezegenden ayırt edilemez. Ağ da ayıramaz. Bunun için
   piksellere, Gaia ölçümlerine veya yeni gözlemlere bakmak gerekir.
+- Son değişikliğin (sayıların kutulara bölünmesi) kazancı küçük: zor gezegenlerde bir puandan az.
+- Sınavda ışığın azaldığı yer ölçülmedi, benzetildi. Gerçek piksellerle yalnızca NASA'nın listesindeki 146 sahte sinyalde sınandı.
 - En az üç transit gerekir. Yalnızca iki transiti ölçülmüş bir gezegen, sinyali ne kadar güçlü olursa olsun listelenmez.
 - Az gözlenen yıldızda periyodun katları birbirinden ayırt edilemeyebilir.
 - Yalnızca en az bir sektörde 2 dakikalık ölçümü olan yıldızlar tarandı. Tam kare görüntülerdeki milyonlarca yıldız kapsam dışı.
@@ -295,6 +375,8 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `network.py`, `views.py` | Adayları ayıklayan derin öğrenme ağı ve gördüğü şekiller. Ağırlıklar `data/network.npz` |
 | `binaries.py`, `shapes.py`, `train.py` | Eğitim örnekleri, gerçek çift yıldızların tutulma biçimleri (`data/shapes.npz`), eğitim |
 | `scan.py`, `vet.py`, `recheck.py` | Tarama, adayların incelenmesi, bağımsız ölçümle sınama |
+| `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
+| `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |
 | `build.py`, `native.py`, `speed.py` | C++ çekirdeğini derleme, çağırma, Python ile karşılaştırma |
 | `detectors.py`, `report.py`, `figures.py` | Referans yöntemler, karşılaştırma, şekiller |
@@ -308,7 +390,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
   [arXiv:1710.06758](https://arxiv.org/abs/1710.06758).
 - Bilinen gezegenler ve adaylar: NASA Exoplanet Archive.
 - Derin öğrenme ağı: AstroNet-Triage-v2, [arXiv:2301.01371](https://arxiv.org/abs/2301.01371), ExoMiner++, [arXiv:2502.09790](https://arxiv.org/abs/2502.09790),
-  RAVEN, [arXiv:2509.17645](https://arxiv.org/abs/2509.17645). Çift yıldız kataloğu: [arXiv:2110.13382](https://arxiv.org/abs/2110.13382).
+  RAVEN, [arXiv:2509.17645](https://arxiv.org/abs/2509.17645). Çok gezegenli yıldızların güvenilirliği: [arXiv:2103.12538](https://arxiv.org/abs/2103.12538). Çift yıldız kataloğu: [arXiv:2110.13382](https://arxiv.org/abs/2110.13382).
 - Birinci sektörde teleskobun titrediği günler: [arXiv:1812.05881](https://arxiv.org/abs/1812.05881).
 - İnceleme sınavlarının dayandığı yöntem: LEO-Vetter, [arXiv:2509.10619](https://arxiv.org/abs/2509.10619).
 - Hızlı dönen yıldızlarda dalga ayıklama: [arXiv:2402.06835](https://arxiv.org/abs/2402.06835) ve

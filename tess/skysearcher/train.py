@@ -17,13 +17,19 @@ import numpy as np
 
 from . import binaries, native, shapes
 from .cases import load_raw, load_tables, scramble
-from .network import WEIGHTS
+from .network import ANSWERS, WEIGHTS
 from .views import views
 
 LOWEST = 8.5  # tarama eşiğinin (9,0) altındaki adaylar da örnektir, sayıları çoktur ve daha zordur
 MIX = ("planet", "target", "noise", "planet", "blend", "planet", "shape", "planet", "short", "noise", "planet", "blend", "planet", "shape")
 SHARE = dict(planet=1.0, target=0.27, blend=0.33, short=0.10, shape=0.30, noise=1.0)  # türlerin eğitimdeki ağırlığı
 NETWORKS, EPOCHS, BATCH, RATE = 4, 16, 512, 2e-3
+BOXES = 16  # her sayının kaç kutuya bölündüğü
+
+
+def answers(kind):
+    """Örneklerin doğru cevabı, `network.ANSWERS` içindeki sırayla: gezegen 0, çift yıldız 1, gürültü 2."""
+    return np.select([kind == "planet", kind == "noise"], [0, 2], 1)
 
 
 def example(job):
@@ -59,11 +65,18 @@ def make(count, splits, part, seed, out):
     print(f"{count} denemeden {len(rows)} örnek: {out}")
 
 
-def network(mean, scale):
-    """PyTorch ağı. Katman adları `network.py` içindeki numpy hesabıyla aynıdır."""
+def network(numbers):
+    """PyTorch ağı. Katman adları `network.py` içindeki numpy hesabıyla aynıdır.
+
+    `numbers`: eğitim örneklerinin sayıları. Ortalamaları, yayılmaları ve kutuları buradan çıkar. Bir sayının kutuları
+    örnekleri eşit sayıda paylaşır; her kutu, sayı onu geçtikçe 0'dan 1'e dolar (arXiv:2203.05556). Böylece tek bir doğrusal
+    katman her aralıkta başka bir eğim öğrenebilir.
+    """
     import torch
     from torch import nn
     from torch.nn import functional as f
+
+    count, edges = numbers.shape[1], torch.quantile(numbers.double(), torch.linspace(0, 1, BOXES + 1).double(), dim=0).T.float()
 
     class Network(nn.Module):
         def __init__(self):
@@ -72,10 +85,14 @@ def network(mean, scale):
             self.close3, self.close4 = nn.Conv1d(16, 24, 3, padding=1), nn.Linear(24 * 11, 24)
             self.wide1, self.wide2 = nn.Conv1d(2, 8, 5, padding=2), nn.Conv1d(8, 16, 5, padding=2)
             self.wide3 = nn.Linear(16 * 8, 16)
-            self.join1, self.join2, self.join3 = nn.Linear(5 * 24 + 16 + len(mean), 64), nn.Linear(64, 32), nn.Linear(32, 1)
+            self.join1, self.join2, self.join3 = nn.Linear(5 * 24 + 16 + count + count * 4, 64), nn.Linear(64, 32), nn.Linear(32, len(ANSWERS))
             self.drop = nn.Dropout(0.3)
-            self.register_buffer("mean", mean)
-            self.register_buffer("scale", scale)
+            self.box1 = nn.Parameter(torch.randn(count, BOXES, 4) / BOXES**0.5)  # her sayının kendi küçük katmanı
+            self.box0 = nn.Parameter(torch.zeros(count, 4))
+            self.register_buffer("mean", numbers.mean(0))
+            self.register_buffer("scale", numbers.std(0) + 1e-6)
+            self.register_buffer("low", edges[:, :-1].clone())
+            self.register_buffer("step", edges.diff().clamp(min=1e-6))
 
         def forward(self, close, wide, numbers):
             x = close.flatten(0, 1)  # beş görünüş aynı katmanlardan geçer
@@ -83,8 +100,10 @@ def network(mean, scale):
             x = f.relu(self.close4(f.max_pool1d(f.relu(self.close3(x)), 2).flatten(1))).reshape(len(close), -1)
             y = f.max_pool1d(f.relu(self.wide1(wide)), 4)
             y = f.relu(self.wide3(f.max_pool1d(f.relu(self.wide2(y)), 4).flatten(1)))
-            z = self.drop(torch.cat([x, y, (numbers - self.mean) / self.scale], 1))
-            return self.join3(self.drop(f.relu(self.join2(self.drop(f.relu(self.join1(z))))))).squeeze(1)
+            full = ((numbers[:, :, None] - self.low) / self.step).clamp(0, 1)
+            boxes = f.relu(torch.einsum("nkb,kbd->nkd", full, self.box1) + self.box0).flatten(1)
+            z = self.drop(torch.cat([x, y, (numbers - self.mean) / self.scale, boxes], 1))
+            return self.join3(self.drop(f.relu(self.join2(self.drop(f.relu(self.join1(z)))))))
 
     return Network()
 
@@ -99,10 +118,10 @@ def _load(paths):
         here = data["kind"] == kind
         weight[here] = share / max(1, here.sum())
     inputs = [torch.tensor(data[name]) for name in ("close", "wide", "numbers")]
-    return inputs, torch.tensor(data["kind"] != "planet", dtype=torch.float32), torch.tensor(weight / weight.mean(), dtype=torch.float32)
+    return inputs, torch.tensor(answers(data["kind"])), torch.tensor(weight / weight.mean(), dtype=torch.float32)
 
 
-def _odds(net, inputs):
+def _logits(net, inputs):
     import torch
 
     net.eval()
@@ -119,7 +138,7 @@ def _fit_one(job):
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     inputs, answer, weight = _load(paths)
-    net = network(inputs[2].mean(0), inputs[2].std(0) + 1e-6)
+    net = network(inputs[2])
     rule = torch.optim.AdamW(net.parameters(), lr=RATE, weight_decay=1e-3)
     steps = len(answer) // BATCH
     pace = torch.optim.lr_scheduler.OneCycleLR(rule, RATE, total_steps=EPOCHS * steps + 1, pct_start=0.15)
@@ -131,7 +150,7 @@ def _fit_one(job):
             close, wide, numbers = (x[pick] for x in inputs)
             if torch.rand(1) < 0.5:
                 close = close.flip(-1)  # transit zamanda simetriktir
-            loss = (f.binary_cross_entropy_with_logits(net(close, wide, numbers), answer[pick], reduction="none") * weight[pick]).mean()
+            loss = (f.cross_entropy(net(close, wide, numbers), answer[pick], reduction="none") * weight[pick]).mean()
             rule.zero_grad()
             loss.backward()
             rule.step()
@@ -139,7 +158,7 @@ def _fit_one(job):
     loss = np.nan
     if check:
         inputs, answer, weight = _load(check)
-        loss = float((f.binary_cross_entropy_with_logits(_odds(net, inputs), answer, reduction="none") * weight).mean())
+        loss = float((f.cross_entropy(_logits(net, inputs), answer, reduction="none") * weight).mean())
     return {name: values.numpy().copy() for name, values in net.state_dict().items()}, loss
 
 

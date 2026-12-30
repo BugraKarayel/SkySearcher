@@ -11,7 +11,8 @@ from . import native
 from .cases import load_raw, load_tables
 from .light import light
 from .lightcurve import clean
-from .scan import SCORE_LIMIT, search_many
+from .network import SCORE_LIMIT
+from .scan import search_many
 
 
 def same(first, second):

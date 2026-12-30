@@ -7,7 +7,7 @@ from skysearcher.cases import transit_model
 from skysearcher.detectors import transit_duration
 from skysearcher.evaluate import Candidate
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve
-from skysearcher.network import WEIGHTS, _convolve, _pool, doubt
+from skysearcher.network import WEIGHTS, _convolve, _pool, accepted, ask
 from skysearcher.views import BINS, LOCAL, NUMBERS, WIDE, views
 
 STAR = dict(
@@ -83,10 +83,35 @@ def test_caused_tells_the_signal_from_noise():
 
 
 @pytest.mark.skipif(not WEIGHTS.exists(), reason="ağ henüz eğitilmemiş")
-def test_network_tells_planets_from_binaries():
+def test_network_tells_planets_from_binaries_and_noise():
     raw = quiet(noise=4e-4)
     model, duration = transit_model(raw.time, STAR, PERIOD, T0, 2.0, 0.3)
     planet = LightCurve(raw.time, raw.flux * model, raw.segment, raw.error)
-    assert doubt(planet, candidate(share=duration / transit_duration(PERIOD, STAR)), STAR) < 0
+    seen = candidate(share=duration / transit_duration(PERIOD, STAR))
+    assert max(ask(planet, seen, STAR)) < 0
+    assert ask(raw, seen, STAR)[1] > 1  # aynı yerde hiçbir çukur yok
     binary = eclipsing(raw, 2 * PERIOD, (6e-3, 4e-3))
-    assert doubt(binary, candidate(share=0.4), STAR) > 1
+    assert ask(binary, candidate(share=0.4), STAR)[0] > 1
+
+
+def test_noise_answer_joins_the_score():
+    weak, strong = (Candidate(score, PERIOD, T0, 0.1, binary=-3.0, noise=1.0) for score in (9.5, 12.0))
+    assert not accepted(weak) and accepted(strong)
+    strong.binary = 5.0  # yüksek puan çift yıldızı kurtarmaz
+    assert not accepted(strong)
+    strong.binary = 3.0  # yıldızın bilinen bir gezegeni varsa sınır gevşer
+    assert not accepted(strong) and accepted(strong, siblings=1)
+
+
+def test_numpy_agrees_with_torch():
+    torch = pytest.importorskip("torch")
+    from skysearcher.network import _forward
+    from skysearcher.train import _logits, network
+
+    rng = np.random.default_rng(0)
+    examples = [rng.normal(size=(50, *shape)).astype(np.float32) for shape in ((len(LOCAL), 2, BINS), (2, WIDE), (len(NUMBERS),))]
+    examples[2][:, 3] = 1.0  # hep aynı olan bir sayı da bölmeyi bozmamalı
+    net = network(torch.tensor(examples[2]))
+    weights = {name: values.numpy() for name, values in net.state_dict().items()}
+    both = _logits(net, [torch.tensor(x) for x in examples]).numpy()
+    assert np.allclose([_forward(weights, *seen) for seen in zip(*examples)], both, atol=1e-4)

@@ -11,9 +11,8 @@ from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize
 from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
-from skysearcher.network import LIMIT, judged
+from skysearcher.network import BINARY_LIMIT, SCORE_LIMIT, judged
 from skysearcher.report import compare_methods
-from skysearcher.scan import SCORE_LIMIT
 from skysearcher.shared import dips, shared_moments
 
 SUN = dict(radius=1.0, mass=1.0, teff=5772, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_2h=100.0)
@@ -255,7 +254,7 @@ def test_file_address():
 def test_star_list_is_consistent():
     stars, signals = load_tables()
     assert not stars.tic.duplicated().any()
-    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3", "final4"}
+    assert set(stars.split[stars.group != ""]) == {"dev", "test", "tune", "final", "limit", "final2", "final3", "final4", "final5", "final6"}
     quiet = stars[stars.group == "quiet"]
     assert not quiet.tic.isin(signals.tic).any()
     assert (stars[stars.scan].best_snr > 7).all()
@@ -263,6 +262,13 @@ def test_star_list_is_consistent():
     assert own.period.between(own.period_min * 0.999, own.period_max * 1.001).all()
     planets = stars[stars.group == "planet"].tic
     assert planets.isin(signals[signals.in_search & (signals.kind == "planet")].tic).all()
+
+
+def test_real_signals_were_not_used_in_training():
+    stars, signals = load_tables(DATA / "real")
+    quiet = load_tables()[0].query("group == 'quiet'")
+    assert not stars.tic.isin(quiet.tic).any()  # eğitim, ayar ve yapay sınav hep `quiet` yıldızlarında yapıldı
+    assert signals.tic.isin(stars.tic).all() and set(signals.kind) == {"planet", "candidate", "false"}
 
 
 def memory_hog(lc, star):
@@ -379,7 +385,7 @@ def test_grazing_binaries_are_not_planets():
     planet = with_planets(raw, (30.0, 20.0, 2.0))
     pair = clean(binary(raw, 30.0, 1.8e-3, 0.5, second=0, t0=20.0))
     best = [max(judged(lc, star, light(lc, star)), key=lambda c: c.score) for lc in (planet, pair)]
-    assert [round(c.period) for c in best] == [30, 30] and best[0].doubt < LIMIT < best[1].doubt
+    assert [round(c.period) for c in best] == [30, 30] and best[0].binary < BINARY_LIMIT < best[1].binary
 
 
 def test_multiples_of_a_short_binary_are_recognised():

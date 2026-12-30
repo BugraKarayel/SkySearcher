@@ -8,7 +8,7 @@ from skysearcher.build import build
 from skysearcher.cases import transit_model
 from skysearcher.light import light
 from skysearcher.lightcurve import LightCurve, clean
-from skysearcher.scan import SCORE_LIMIT
+from skysearcher.network import SCORE_LIMIT
 from skysearcher.vet import chance, without
 
 from .test_set import CALM, DWARF, FEW, RANGED, binary, fake_star, fast_rotator, with_planets

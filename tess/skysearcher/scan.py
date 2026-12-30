@@ -4,8 +4,8 @@
     python -m skysearcher.scan --group planet        # sınavdaki bütün gezegenli yıldızlar
     python -m skysearcher.scan --all                 # listedeki bütün yıldızlar
 
-Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Sonuç results/candidates.csv dosyasına da yazılır. `doubt` sütunu derin
-öğrenme ağının şüphesidir (`network.py`): network.LIMIT'i geçen aday, çift yıldıza veya gürültüye gezegenden daha çok benzer.
+Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Sonuç results/candidates.csv dosyasına da yazılır. `binary` ve
+`noise` derin öğrenme ağının cevaplarıdır (`network.py`), `accepted` ise ağa göre gezegene benzeyip benzemediği.
 C++ çekirdeği derlenmişse (python -m skysearcher.build) o kullanılır ve yıldızlar işlemcinin bütün
 çekirdeklerine paylaştırılır. Derlenmemişse aynı işi Python sürümü yapar.
 """
@@ -22,8 +22,7 @@ from .cases import load_raw, load_tables, raw_path
 from .catalog import HABITABLE, insolation_at
 from .light import light
 from .lightcurve import clean
-
-SCORE_LIMIT = 9.0  # ağla birlikte: `limit` yıldızlarının gezegensiz eğrilerinin %0,9'u hem bunu hem ağı geçiyor
+from .network import SCORE_LIMIT
 
 
 def describe(candidate, star):
@@ -38,7 +37,9 @@ def describe(candidate, star):
         "habitable": HABITABLE[0] <= received <= HABITABLE[1],
         "snr": round(candidate.snr, 2),
         "score": round(candidate.score, 2),
-        "doubt": round(candidate.doubt, 2),
+        "binary": round(candidate.binary, 2),
+        "noise": round(candidate.noise, 2),
+        "accepted": bool(network.accepted(candidate)),
     }
 
 

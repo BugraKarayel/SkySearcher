@@ -37,7 +37,8 @@ class Candidate:
     duration: float
     snr: float = np.nan
     radius: float = np.nan  # Dünya yarıçapı
-    doubt: float = np.nan  # ağın şüphesi, artı değer gezegene benzemiyor demektir (network.py)
+    binary: float = np.nan  # ağın iki cevabı (network.py): artı değer çift yıldıza,
+    noise: float = np.nan  # burada da gürültüye gezegenden çok benziyor demektir
 
     @property
     def hours(self):
