@@ -70,6 +70,43 @@ Ayrı karıştırmalarda yanlış alarm yıldız başına %0,8, yani 180 yıldı
 QLP, aynı görüntülerden başka bir yöntemle çıkarılan eğridir. Yani bağımsız bir gözlem değil, yalnızca işleme hatasını yakalar. Bu yıldızların bütün sektörleri aramada
 kullanıldı. Yıldız listesi 2026-12-30 tarihli NASA tablolarından.
 
+## Yaşanabilirlik değerlendirmesi
+
+Arama yalnızca ışığa ve yarıçapa bakar. `habitability.py`, bilinen gezegen ve adaylarla incelemeyi geçen sinyallere öteki şartları da sorar. Aramayı ve
+puanları değiştirmez, kimseyi listeden silmez: bir gezegenin koşulları uygun olsa da sinyal gürültü olabilir.
+
+| Şart | Nasıl bakılıyor | Türü |
+|---|---|---|
+| Sıvı suya uygun ışık | Sınırlar yıldızın sıcaklığına göre ([arXiv:1404.5292](https://arxiv.org/abs/1404.5292)). Yıldızın ölçüm hataları hesaba katılıp olasılık verilir | Ölçüm |
+| Kayalık yapı | Yarıçap 1,6 Dünya'nın altında mı ([arXiv:1407.4457](https://arxiv.org/abs/1407.4457))? Kütlesi ölçülmüşse yoğunluğuna bakılır | Yarıçaptan tahmin |
+| Atmosferi tutma | Gezegenin çekimi, yıldızın ömür boyu X ve morötesi ışınımına yetiyor mu ([arXiv:2504.01182](https://arxiv.org/abs/2504.01182))? | Kuramsal tahmin |
+| Sakin yıldız | 2 dakikalık eğrilerde 10³⁴ erg'den güçlü parlamalar sayılır. Günde 0,4'ü geçerse ozon tabakası yok olabilir ([arXiv:1901.00443](https://arxiv.org/abs/1901.00443)) | Ölçüm |
+| Yörüngenin biçimi | Transit, dairesel yörünge için fazla uzunsa gereken en küçük dış merkezlik. Sınır 0,6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Yalnızca alt sınır |
+| Gerçek atmosfer, su, çoğunda kütle | Transit verisi bunları göstermez, tabloda `unknown` sütununda yazar | Bilinmiyor |
+
+198 yıldızdaki 269 sinyalin 12'sinin ışığı ve boyu uygun: 5 bilinen gezegen, 2 bilinen aday ve kanıtlanmamış 5 yeni sinyal. 243'ü fazla sıcak, çünkü
+listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinyal gerçekse ışığının ve boyunun uygun olma olasılığıdır, sinyalin gerçek olma olasılığı değildir.
+
+| Sinyal | Periyot | Yarıçap | Işık (Dünya = 1) | Olasılık | Atmosfer tahmini |
+|---|---|---|---|---|---|
+| TIC 288953054, yeni ve zayıf | 10,07 gün | 0,94 Dünya | 0,82 | %100 | kaçmış olabilir |
+| TOI-700 d | 37,42 gün | 1,15 Dünya | 0,89 | %100 | belirsiz |
+| TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | tutabilir |
+| TIC 207492082, yeni ve zayıf | 44,14 gün | 0,52 Dünya | 0,58 | %100 | kaçmış olabilir |
+| LP 890-9 c | 8,46 gün | 1,37 Dünya | 0,91 | %100 | kaçmış olabilir |
+| TIC 233128986, yeni ve zayıf | 22,55 gün | 1,11 Dünya | 1,19 | %92 | belirsiz |
+| TOI-700 e | 27,81 gün | 0,92 Dünya | 1,32 | %79 | kaçmış olabilir |
+| TOI-715 b | 19,29 gün | 1,55 Dünya | 0,73 | %70 | belirsiz |
+| TOI-406, yeni | 21,54 gün | 1,08 Dünya | 1,38 | %68 | belirsiz |
+| LHS 1140 b | 24,74 gün | 1,73 Dünya | 0,47 | %67 | tutabilir |
+| TOI-6714.01, aday | 4,77 gün | 1,04 Dünya | 1,36 | %67 | kaçmış olabilir |
+| TIC 118391363, yeni | 25,94 gün | 1,56 Dünya | 1,04 | %63 | tutabilir |
+
+- **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 159 sinyalin yalnızca 4'ü bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
+  güçlü ışınım yayar. Kuram henüz sınanmadığı için bu tahmin kimseyi elemez.
+- **Yıldızlar sakin.** Hiçbiri parlama sınırına yaklaşmıyor, en yükseği günde 0,01. Bu yöntem 120 yıldıza eklenen yapay parlamalarla denendi: 10³⁴ erg'lik
+  kısa parlamaların %97'si görüldü. Bir saati bulan parlamaların enerjisi ise yaklaşık %20 düşük ölçülüyor.
+
 ## Kurulum
 
 ```
@@ -95,6 +132,8 @@ python -m skysearcher.vet                     bulunanları inceler, sonuç resul
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
 python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın eğrilerini indirir
 python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
+python -m skysearcher.habitability            sinyalleri yaşanabilirlik şartlarına göre değerlendirir, sonuç results/habitability.csv
+python -m skysearcher.habitability --prepare  önce kütleleri ve yıldız parlamalarını yeniden ölçer (1 dakika)
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
 python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
 python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
@@ -404,6 +443,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `binaries.py`, `shapes.py`, `train.py` | Eğitim örnekleri, gerçek çift yıldızların tutulma biçimleri (`data/shapes.npz`), eğitim |
 | `scan.py`, `vet.py`, `recheck.py` | Tarama, adayların incelenmesi, bağımsız ölçümle sınama |
 | `hosts.py` | Gezegeni bilinen yıldızlarda derin arama (`data/hosts`) |
+| `habitability.py` | Yaşanabilirlik şartlarının değerlendirilmesi (`data/habitability`) |
 | `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
 | `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |
@@ -425,6 +465,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 - Hızlı dönen yıldızlarda dalga ayıklama: [arXiv:2402.06835](https://arxiv.org/abs/2402.06835) ve
   [arXiv:2609.15493](https://arxiv.org/abs/2609.15493).
 - TESS'in soğuk cüce adaylarının topluca yeniden incelenmesi: [arXiv:2607.23781](https://arxiv.org/abs/2607.23781).
+- Yaşanabilirlik: şartların kaynakları kendi tablosunda. Küçük yıldızların gezegenlerinde kütle ve yarıçap ilişkisi: [Parviainen ve ark. 2024](https://www.aanda.org/10.1051/0004-6361/202449911).
 
 ## Lisans
 
