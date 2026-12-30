@@ -44,6 +44,32 @@ TIC 417732194 de [başka](https://github.com/eumemic/exoplanets) [aramalarda](ht
 
 ![Sinyallerin inceleme sonucu](results/sekiller/inceleme.png)
 
+## Gezegeni bilinen yıldızlarda derin arama
+
+`hosts.py`, NASA'nın listelerinde gezegeni veya adayı olan 180 soğuk cücede ikinci bir gezegen arar. 59'u yukarıdaki taramada yoktu. Bilinen 247 sinyalin
+yeri önce eğriden düzeltilir, sonra transitleri temizlikten önce atılır. Bir aday, kendi yıldızının karıştırılmış eğrilerinin en çok %1'inin ulaştığı bir kanıt ister.
+
+Yöntem, gerçek sonuca bakılmadan 1.435 yapay ikinci gezegenle ayarlandı (sinyali gürültünün 5-12 katı). Aynı kuralla:
+
+| | Taramanın yolu | Derin arama |
+|---|---|---|
+| Bulunan ikinci gezegen, yaşanabilir bölgede | %39,7 | **%43,5** |
+| Bulunan ikinci gezegen, hemen içinde (1,5-6 kat ışık) | %54,2 | **%58,3** |
+
+Ayrı karıştırmalarda yanlış alarm yıldız başına %0,8, yani 180 yıldızda yaklaşık 1,4 sahte sinyal. **Yeni bir gezegen kanıtlanmadı.** Kalan altı sinyal:
+
+| Yıldız | Periyot | Yarıçap | Işık (Dünya = 1) | Transit | Puan | Şans | Durumu |
+|---|---|---|---|---|---|---|---|
+| Gliese 12 (TIC 52005579) | 9,648 gün | 0,68 Dünya | 2,8 | 8 | 10,8 | 1/1.000 | Taramada da vardı. Çevresinde bu çukuru yapabilecek Gaia yıldızı yok |
+| TOI-6008 (TIC 286201103) | 7,220 gün | 0,93 Dünya | 2,5 | 30 | 12,1 | 0/1.000 | Taramada da vardı. Yakınında bu çukuru yapabilecek sönük yıldızlar var |
+| TOI-406 (TIC 153065527) | 21,536 gün | 1,08 Dünya | 1,4 | 9 | 12,0 | 1/1.000 | Taramada da vardı |
+| TOI-6002 (TIC 102734241) | 6,010 gün | 1,19 Dünya | 4,1 | 30 | 12,1 | 0/1.000 | Taramada da vardı. QLP eğrisi çukuru beklenenin üçte biri kadar gösteriyor, bu yüzden şüpheli |
+| TOI-1215 (TIC 453260209) | 23,052 gün | 1,4 Dünya | 2,6 | 8 | 9,2 | 5/1.000 | Yeni, zayıf. 3,2 açı saniyesi ötede neredeyse eşit parlaklıkta bir yıldız var: hangisinin karardığı ve yarıçap belirsiz |
+| TOI-406 (TIC 153065527) | 7,809 gün | 0,90 Dünya | 5,3 | 20 | 10,3 | 4/1.000 | Yeni, zayıf |
+
+QLP, aynı görüntülerden başka bir yöntemle çıkarılan eğridir. Yani bağımsız bir gözlem değil, yalnızca işleme hatasını yakalar. Bu yıldızların bütün sektörleri aramada
+kullanıldı. Yıldız listesi 2026-12-30 tarihli NASA tablolarından.
+
 ## Kurulum
 
 ```
@@ -67,6 +93,8 @@ python -m skysearcher.scan 150428135          TOI-700: d ve e gezegenlerini bulu
 python -m skysearcher.scan --all --limit 0    listedeki bütün yıldızlar
 python -m skysearcher.vet                     bulunanları inceler, sonuç results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
+python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın eğrilerini indirir
+python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
 python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
 python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
@@ -375,6 +403,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `network.py`, `views.py` | Adayları ayıklayan derin öğrenme ağı ve gördüğü şekiller. Ağırlıklar `data/network.npz` |
 | `binaries.py`, `shapes.py`, `train.py` | Eğitim örnekleri, gerçek çift yıldızların tutulma biçimleri (`data/shapes.npz`), eğitim |
 | `scan.py`, `vet.py`, `recheck.py` | Tarama, adayların incelenmesi, bağımsız ölçümle sınama |
+| `hosts.py` | Gezegeni bilinen yıldızlarda derin arama (`data/hosts`) |
 | `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
 | `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |
