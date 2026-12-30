@@ -73,6 +73,43 @@ On separate scrambles the false alarm rate is 0.8% per star, about 1.4 false sig
 QLP is a light curve made from the same images with another method. It is not an independent observation and only catches processing errors. Every sector of these
 stars was used in the search. The star list comes from NASA's tables of 2026-12-30.
 
+## Habitability assessment
+
+The search itself only looks at light and radius. `habitability.py` asks the other conditions of known planets, known candidates and signals that passed vetting. It does not
+change the search or the scores and removes nothing: a signal with suitable conditions can still be noise.
+
+| Condition | How it is checked | Kind |
+|---|---|---|
+| Light suitable for liquid water | Limits depend on the star's temperature ([arXiv:1404.5292](https://arxiv.org/abs/1404.5292)). Errors of the star are included and give a probability | Measured |
+| Rocky | Is the radius below 1.6 Earth radii ([arXiv:1407.4457](https://arxiv.org/abs/1407.4457))? With a measured mass, the density decides | Estimated from the radius |
+| Keeping an atmosphere | Is the planet's gravity enough for the star's lifetime X-ray and ultraviolet output ([arXiv:2504.01182](https://arxiv.org/abs/2504.01182))? | Theoretical estimate |
+| Quiet star | Counts flares above 10³⁴ erg in the 2-minute data. More than 0.4 per day could destroy an ozone layer ([arXiv:1901.00443](https://arxiv.org/abs/1901.00443)) | Measured |
+| Shape of the orbit | Smallest eccentricity needed if the transit is too long for a circular orbit. The limit is 0.6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Lower limit only |
+| Real atmosphere, water, mostly also mass | Transit data do not show them, the table says so in the `unknown` column | Unknown |
+
+Of 269 signals on 198 stars, 12 have suitable light and size: 5 known planets, 2 known candidates and 5 unproven new signals. 243 are too hot, because most of the list is
+known planets very close to their stars. "Probability" is the chance that light and size are suitable if the signal is real, not the chance that it is real.
+
+| Signal | Period | Radius | Light (Earth = 1) | Probability | Atmosphere estimate |
+|---|---|---|---|---|---|
+| TIC 288953054, new and weak | 10.07 d | 0.94 Earth | 0.82 | 100% | may be lost |
+| TOI-700 d | 37.42 d | 1.15 Earth | 0.89 | 100% | unclear |
+| TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | could be kept |
+| TIC 207492082, new and weak | 44.14 d | 0.52 Earth | 0.58 | 100% | may be lost |
+| LP 890-9 c | 8.46 d | 1.37 Earth | 0.91 | 100% | may be lost |
+| TIC 233128986, new and weak | 22.55 d | 1.11 Earth | 1.19 | 92% | unclear |
+| TOI-700 e | 27.81 d | 0.92 Earth | 1.32 | 79% | may be lost |
+| TOI-715 b | 19.29 d | 1.55 Earth | 0.73 | 70% | unclear |
+| TOI-406, new | 21.54 d | 1.08 Earth | 1.38 | 68% | unclear |
+| LHS 1140 b | 24.74 d | 1.73 Earth | 0.47 | 67% | could be kept |
+| TOI-6714.01, candidate | 4.77 d | 1.04 Earth | 1.36 | 67% | may be lost |
+| TIC 118391363, new | 25.94 d | 1.56 Earth | 1.04 | 63% | could be kept |
+
+- **The atmosphere is the hardest condition.** Only 4 of the 159 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
+  long time when young. The theory is not tested yet, so this estimate rejects nothing.
+- **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
+  flares of 10³⁴ erg were seen. The energy of flares lasting about an hour is measured about 20% too low.
+
 ## Quick start
 
 ```
@@ -96,6 +133,8 @@ python -m skysearcher.vet                     vets the signals, writes results/v
 python -m skysearcher.recheck --tic 259902632 tests a signal on data the search did not use
 python -m skysearcher.hosts --prepare         download the curves of the 180 stars with a known planet
 python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
+python -m skysearcher.habitability            assesses the signals for habitability, writes results/habitability.csv
+python -m skysearcher.habitability --prepare  first measures masses and stellar flares again (1 minute)
 python -m skysearcher.shared                  recomputes the shared-dip moments (the list is included)
 python -m skysearcher.real --prepare          downloads the curves of NASA's real signals (6,874 files)
 python -m skysearcher.real                    tests the network on those signals, writes results/real.csv
@@ -364,5 +403,6 @@ catalogue: [arXiv:2110.13382](https://arxiv.org/abs/2110.13382). Vetting follows
 catalogue, [arXiv:1710.06758](https://arxiv.org/abs/1710.06758). Removing the waves of fast rotators follows ideas from
 [arXiv:2402.06835](https://arxiv.org/abs/2402.06835) and [arXiv:2609.15493](https://arxiv.org/abs/2609.15493). Uniform re-analysis of TESS cool dwarf candidates:
 [arXiv:2607.23781](https://arxiv.org/abs/2607.23781).
+Habitability: sources are in its own table, mass-radius relation for planets of small stars from [Parviainen et al. 2024](https://www.aanda.org/10.1051/0004-6361/202449911).
 
 The code is released under the [MIT license](../LICENSE).
