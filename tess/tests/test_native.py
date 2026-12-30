@@ -4,7 +4,6 @@ import pandas as pd
 import pytest
 
 from skysearcher import native
-from skysearcher.build import build
 from skysearcher.cases import transit_model
 from skysearcher.light import light
 from skysearcher.lightcurve import LightCurve, clean
@@ -14,17 +13,7 @@ from skysearcher.vet import chance, without
 from .test_set import CALM, DWARF, FEW, RANGED, binary, fake_star, fast_rotator, with_planets
 
 
-@pytest.fixture(scope="module", autouse=True)
-def compiled(tmp_path_factory):
-    """Kaynak kodu geçici bir yere derler, kurulu çekirdeğe dokunmaz."""
-    installed, target = native.LIBRARY, tmp_path_factory.mktemp("native") / native.LIBRARY.name
-    try:
-        build(target)
-    except SystemExit as reason:
-        pytest.skip(str(reason))
-    native.LIBRARY, native._loaded = target, None
-    yield
-    native.LIBRARY, native._loaded = installed, None
+pytestmark = pytest.mark.usefixtures("compiled")
 
 
 def assert_same(found, expected):

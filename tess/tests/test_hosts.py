@@ -9,6 +9,8 @@ from skysearcher.lightcurve import LightCurve
 
 from .test_set import DWARF, fake_star
 
+pytestmark = pytest.mark.usefixtures("compiled")  # derin arama C++ çekirdeğini kullanır
+
 
 def known(period, t0, hours):
     return pd.DataFrame([dict(tic=1, name="b", kind="planet", period=period, t0=t0, hours=hours)])
