@@ -11,7 +11,7 @@ yüzden bulunan şeye "aday" denir.
 
 ## Sonuç
 
-5.650 yıldız 4 çekirdekli bir bulut makinesinde tarandı. Arama, Dünya'nın aldığı ışığın 0,15 ile 6 katını alan
+İki taramada toplam 16.842 yıldıza bakıldı. Bu bölüm ilk 5.650 yıldızı anlatır, [ikinci tarama](#ikinci-tarama-11192-yeni-yıldız) aşağıda. Taramalar 4 çekirdekli bir bulut makinesinde yapıldı. Arama, Dünya'nın aldığı ışığın 0,15 ile 6 katını alan
 yörüngelere bakıyor (karşılaştırma: Venüs 1,9, Merkür 6,7). Bulunan her sinyale küçük bir [derin öğrenme ağı](#derin-öğrenme-ağı) bakıyor ve
 gezegene mi, çift yıldıza mı, gürültüye mi benzediğini söylüyor.
 
@@ -30,12 +30,12 @@ kararsız, eksi değer gezegene benziyor.
 
 | Yıldız | Periyot | Yarıçap | Aldığı ışık (Dünya = 1) | Transit | Puan | Çift / gürültü | Durumu |
 |---|---|---|---|---|---|---|---|
-| TIC 189017508 | 5,67 gün | 1,4 Dünya | 5,7, sıcak | 26 | 19,4 | -3,5 / -15,9 | En güçlüsü. Aynı sinyali Aralık 2026'da [Ronak Patel duyurdu](https://github.com/ronak14p/tic-189017508-super-earth-candidate). Işık yıldızın kendisinden azalıyor |
+| TIC 189017508 | 5,67 gün | 1,4 Dünya | 5,7, sıcak | 26 | 19,4 | -3,5 / -15,9 | En güçlüsü. Aynı sinyali Aralık 2026'da [Ronak Patel duyurdu](https://github.com/ronak14p/tic-189017508-super-earth-candidate). Işık yıldızın kendisinden azalıyor. Aramaya girmemiş 110. sektörde de beklenen anda görüldü |
 | TIC 437259912 | 11,54 gün | 1,2 Dünya | 3,4, sıcak | 6 | 13,7 | -0,7 / -8,9 | [Claybrook'un listesinde](https://github.com/AClaybrook/tess-planet-candidates) de var. Işık yıldızın kendisinden azalıyor. Gaia'da konumu beklenenden biraz fazla oynuyor (RUWE 1,45), görünmeyen bir eşi olabilir |
 | TIC 20305594 | 2,63 gün | 1,0 Dünya | 4,4, sıcak | 33 | 13,4 | -1,2 / -8,0 | Baktığımız öteki listelerde yok. Işık yıldızın kendisinden azalıyor, ama çukur bu yörünge için biraz uzun |
 | TIC 286201103 (TOI-6008) | 7,22 gün | 0,9 Dünya | 2,5, sıcak | 31 | 12,9 | -2,6 / -8,8 | Bilinen bir gezegeni olan yıldızda. 13 ve 14 açı saniyesi ötedeki iki sönük yıldız dışlanamadı |
 | TIC 27305542 | 6,43 gün | 1,5 Dünya | 1,9, sıcak | 7 | 12,3 | -1,5 / -5,8 | Işık yıldızın kendisinden azalıyor. Yıldız yalnızca iki sektör izlenmiş |
-| TIC 153065527 (TOI-406) | 21,54 gün | 1,1 Dünya | 1,4, yaşanabilir bölgenin iç kenarı | 9 | 11,4 | -0,3 / -0,8 | Zayıf, ağ da kararsız. 5 açı saniyesi ötedeki sönük komşusu dışlanamadı. [2024'teki çalışma](https://arxiv.org/abs/2409.11083) üçüncü transit bulamamıştı |
+| TIC 153065527 (TOI-406) | 21,54 gün | 1,1 Dünya | 1,4, yaşanabilir bölgenin iç kenarı | 9 | 11,4 | -0,3 / -0,8 | Zayıf, ağ da kararsız. 5 açı saniyesi ötedeki sönük komşusu dışlanamadı. [2024'teki çalışma](https://arxiv.org/abs/2409.11083) üçüncü transit bulamamıştı. Sinyal başka aday listelerinde de var |
 
 Işığın nereden azaldığı, transit sırasında kararan pikseller Gaia kataloğundaki komşularla karşılaştırılarak ölçüldü. Listedeki TIC 355815567 ve
 TIC 417732194 de [başka](https://github.com/eumemic/exoplanets) [aramalarda](https://github.com/AClaybrook/tess-planet-candidates) duyuruldu.
@@ -44,9 +44,37 @@ TIC 417732194 de [başka](https://github.com/eumemic/exoplanets) [aramalarda](ht
 
 ![Sinyallerin inceleme sonucu](results/sekiller/inceleme.png)
 
+## İkinci tarama: 11.192 yeni yıldız
+
+Aynı algoritma, hiçbir ayarı değiştirilmeden, daha önce taranmamış 11.192 soğuk cücede çalıştırıldı (`data/new`). Bunların 1.597'sinin 2 dakikalık ölçümü yok,
+yalnızca tam kare görüntülerden çıkarılmış eğrisi var. Neyin aday sayılacağı sonuçlara bakılmadan yazıldı. **Yeni bir yaşanabilir gezegen bulunamadı.**
+
+- Sınırları 121 sinyal geçti. Karıştırılmış, yani gezegensiz 3.000 eğrinin 30'u da geçiyor, bu yüzden yalnızca gürültüden yaklaşık 112 sinyal beklenir.
+- Hızlı sınamalardan 61, 1.000'e varan karıştırmadan sonra 33 sinyal kaldı. En güçlüleri başka araştırmacılar bizden önce duyurmuş: 33'ün 10'u
+  herkese açık aday listelerinde var. Arama bunları yerlerini bilmeden buldu, ama **keşif onlara ait**.
+- Kalan 23 sinyalin 10'u için aramaya girmemiş yeterli QLP ölçümü var. Hiçbirinde beklenen çukur, rastgele anlardakinden ayrılmıyor. Ötekiler sınanamadı. Bu
+  sinyallerin çoğu büyük olasılıkla gürültü.
+
+Yaşanabilir bölgedeki iki güçlü sinyal. İkisi de doğrulanmamış aday ve bu boyda büyük olasılıkla kayalık değiller:
+
+| Yıldız | Periyot | Yarıçap | Işık (Dünya = 1) | Transit | Puan | Bizden önce duyuran |
+|---|---|---|---|---|---|---|
+| TIC 38699429 | 11,72 gün | 2,8 Dünya | 0,66 | 36 | 36,6 | [Faschian, arXiv:2612.26493](https://arxiv.org/abs/2612.26493) ve başka listeler |
+| TIC 230091879 | 133,11 gün | 2,1 Dünya | 0,36 | 7 | 13,3 | [Skydex kaydı](https://github.com/macrogrants/skydex/pull/1126), Aralık 2026 |
+
+Daha sıcak olanların en güçlüsü TIC 32032816 (8,14 gün, 1,3 Dünya yarıçapı, 3,4 kat ışık). O da [Lastovka ve arkadaşlarının](https://arxiv.org/abs/2610.28518) aday
+tablosunda var. TIC 434455902 (15,28 gün, 0,78 kat ışık) duyurulmamış ve umut verici görünüyordu, ama çukuru ne yeni QLP ölçümlerinde ne de ham görüntülerden
+yaptığımız ölçümde çıktı.
+
+**Eski sinyaller de yeni ölçümlerle sınandı.** Aramaya hiç girmemiş 110. sektörde TIC 189017508'in transitleri beklenen anlarda ve derinlikte görüldü: milyonda
+1.605 ± 401, beklenen 1.626. İlk taramanın zayıf sinyallerinden TIC 43783348 ise görünmedi: 225 ± 332, beklenen 1.029.
+
+Bütün sinyaller `results/new_vetted.csv` dosyasında. `reached` ve `scrambles`, kaç karıştırmanın kaçında aynı kanıta ulaşıldığını, `qlp_` sütunları QLP ölçümlerini,
+`announced` sinyali daha önce duyuranı gösterir. Oranın %1'i aşacağı belirginleşince karıştırma durduruldu.
+
 ## Gezegeni bilinen yıldızlarda derin arama
 
-`hosts.py`, NASA'nın listelerinde gezegeni veya adayı olan 180 soğuk cücede ikinci bir gezegen arar. 59'u yukarıdaki taramada yoktu. Bilinen 247 sinyalin
+`hosts.py`, NASA'nın listelerinde gezegeni veya adayı olan 180 soğuk cücede ikinci bir gezegen arar. 59'u ilk taramada yoktu. Bilinen 247 sinyalin
 yeri önce eğriden düzeltilir, sonra transitleri temizlikten önce atılır. Bir aday, kendi yıldızının karıştırılmış eğrilerinin en çok %1'inin ulaştığı bir kanıt ister.
 
 Yöntem, gerçek sonuca bakılmadan 1.435 yapay ikinci gezegenle ayarlandı (sinyali gürültünün 5-12 katı). Aynı kuralla:
@@ -60,7 +88,7 @@ Ayrı karıştırmalarda yanlış alarm yıldız başına %0,8, yani 180 yıldı
 
 | Yıldız | Periyot | Yarıçap | Işık (Dünya = 1) | Transit | Puan | Şans | Durumu |
 |---|---|---|---|---|---|---|---|
-| Gliese 12 (TIC 52005579) | 9,648 gün | 0,68 Dünya | 2,8 | 8 | 10,8 | 1/1.000 | Taramada da vardı. Çevresinde bu çukuru yapabilecek Gaia yıldızı yok |
+| Gliese 12 (TIC 52005579) | 9,648 gün | 0,68 Dünya | 2,8 | 8 | 10,8 | 1/1.000 | Taramada da vardı. Çevresinde bu çukuru yapabilecek Gaia yıldızı yok. Başka aday listelerinde de var |
 | TOI-6008 (TIC 286201103) | 7,220 gün | 0,93 Dünya | 2,5 | 30 | 12,1 | 0/1.000 | Taramada da vardı. Yakınında bu çukuru yapabilecek sönük yıldızlar var |
 | TOI-406 (TIC 153065527) | 21,536 gün | 1,08 Dünya | 1,4 | 9 | 12,0 | 1/1.000 | Taramada da vardı |
 | TOI-6002 (TIC 102734241) | 6,010 gün | 1,19 Dünya | 4,1 | 30 | 12,1 | 0/1.000 | Taramada da vardı. QLP eğrisi çukuru beklenenin üçte biri kadar gösteriyor, bu yüzden şüpheli |
@@ -89,19 +117,21 @@ listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinya
 
 | Sinyal | Periyot | Yarıçap | Işık (Dünya = 1) | Olasılık | Atmosfer tahmini |
 |---|---|---|---|---|---|
-| TIC 288953054, yeni ve zayıf | 10,07 gün | 0,94 Dünya | 0,82 | %100 | kaçmış olabilir |
+| TIC 288953054, zayıf, büyük olasılıkla gürültü | 10,07 gün | 0,94 Dünya | 0,82 | %100 | kaçmış olabilir |
 | TOI-700 d | 37,42 gün | 1,15 Dünya | 0,89 | %100 | belirsiz |
 | TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | tutabilir |
-| TIC 207492082, yeni ve zayıf | 44,14 gün | 0,52 Dünya | 0,58 | %100 | kaçmış olabilir |
+| TIC 207492082, zayıf, büyük olasılıkla gürültü | 44,14 gün | 0,52 Dünya | 0,58 | %100 | kaçmış olabilir |
 | LP 890-9 c | 8,46 gün | 1,37 Dünya | 0,91 | %100 | kaçmış olabilir |
 | TIC 233128986, yeni ve zayıf | 22,55 gün | 1,11 Dünya | 1,19 | %92 | belirsiz |
 | TOI-700 e | 27,81 gün | 0,92 Dünya | 1,32 | %79 | kaçmış olabilir |
 | TOI-715 b | 19,29 gün | 1,55 Dünya | 0,73 | %70 | belirsiz |
-| TOI-406, yeni | 21,54 gün | 1,08 Dünya | 1,38 | %68 | belirsiz |
+| TOI-406, kanıtlanmadı | 21,54 gün | 1,08 Dünya | 1,38 | %68 | belirsiz |
 | LHS 1140 b | 24,74 gün | 1,73 Dünya | 0,47 | %67 | tutabilir |
 | TOI-6714.01, aday | 4,77 gün | 1,04 Dünya | 1,36 | %67 | kaçmış olabilir |
-| TIC 118391363, yeni | 25,94 gün | 1,56 Dünya | 1,04 | %63 | tutabilir |
+| TIC 118391363, kanıtlanmadı | 25,94 gün | 1,56 Dünya | 1,04 | %63 | tutabilir |
 
+- **Beş yeni sinyalin hiçbiri kanıtlanmadı.** TIC 288953054 ve TIC 207492082'nin çukuru QLP eğrisinde yarısından sığ çıkıyor, oysa bilinen gezegenlerde ortanca
+  0,86 katı. TOI-406 ve TIC 118391363 sinyallerini başkaları da duyurdu. Beşinden yalnızca TIC 233128986 için yeni ölçüm var, o da karar vermeye yetmiyor.
 - **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 159 sinyalin yalnızca 4'ü bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
   güçlü ışınım yayar. Kuram henüz sınanmadığı için bu tahmin kimseyi elemez.
 - **Yıldızlar sakin.** Hiçbiri parlama sınırına yaklaşmıyor, en yükseği günde 0,01. Bu yöntem 120 yıldıza eklenen yapay parlamalarla denendi: 10³⁴ erg'lik
@@ -130,6 +160,10 @@ python -m skysearcher.scan 150428135          TOI-700: d ve e gezegenlerini bulu
 python -m skysearcher.scan --all --limit 0    listedeki bütün yıldızlar
 python -m skysearcher.vet                     bulunanları inceler, sonuç results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
+python -m skysearcher.prepare --data data/new      ikinci taramanın yıldızlarını indirir: 74.464 dosya
+python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_candidates.csv
+python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
+python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
 python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın eğrilerini indirir
 python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
 python -m skysearcher.habitability            sinyalleri yaşanabilirlik şartlarına göre değerlendirir, sonuç results/habitability.csv
@@ -427,7 +461,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 - Sınavda ışığın azaldığı yer ölçülmedi, benzetildi. Gerçek piksellerle yalnızca NASA'nın listesindeki 146 sahte sinyalde sınandı.
 - En az üç transit gerekir. Yalnızca iki transiti ölçülmüş bir gezegen, sinyali ne kadar güçlü olursa olsun listelenmez.
 - Az gözlenen yıldızda periyodun katları birbirinden ayırt edilemeyebilir.
-- Yalnızca en az bir sektörde 2 dakikalık ölçümü olan yıldızlar tarandı. Tam kare görüntülerdeki milyonlarca yıldız kapsam dışı.
+- Taranan yıldızların çoğunun en az bir sektörde 2 dakikalık ölçümü var. Tam kare görüntülerdeki milyonlarca yıldızın yalnızca 1.597'sine bakıldı.
 - Tam kare eğrileri 27-81. sektörlerden alınıyor. Daha eskileri 30 dakikada bir ölçüldü, daha yenileri henüz açık kopyada yok.
 
 ## Dosyalar
@@ -449,6 +483,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |
 | `build.py`, `native.py`, `speed.py` | C++ çekirdeğini derleme, çağırma, Python ile karşılaştırma |
 | `detectors.py`, `report.py`, `figures.py` | Referans yöntemler, karşılaştırma, şekiller |
+| `data/new/` | İkinci taramanın yıldızları, dosya listesi ve komşuları |
 | `results/` | Tarama, inceleme ve sınav sonuçları |
 
 ## Kaynaklar

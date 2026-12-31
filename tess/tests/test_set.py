@@ -12,7 +12,9 @@ from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
 from skysearcher.network import BINARY_LIMIT, SCORE_LIMIT, judged
+from skysearcher.recheck import random_starts, unseen
 from skysearcher.report import compare_methods
+from skysearcher.scan import search_many
 from skysearcher.shared import dips, shared_moments
 
 SUN = dict(radius=1.0, mass=1.0, teff=5772, ld1=0.5, ld2=0.6, ld3=-0.4, ld4=0.1, noise_2h=100.0)
@@ -396,3 +398,29 @@ def test_multiples_of_a_short_binary_are_recognised():
         width = 4
         start = (t0 - lc.time[0]) / EXPOSURE_DAYS - (width - 1) / 2
         assert multiple_of_binary(*sums, period / EXPOSURE_DAYS, start % (period / EXPOSURE_DAYS), width) == expected
+
+
+def save_star(folder, tic, lc):
+    path = raw_path(tic, folder)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(path, time=lc.time, flux=lc.flux, segment=lc.segment)
+
+
+def test_scan_reads_another_star_set(tmp_path):
+    raw = fake_star(sectors=YEARS[:6])
+    model, _ = transit_model(raw.time, DWARF, 9.3, 3.0, 2.5, 0.2)
+    save_star(tmp_path, 7, LightCurve(raw.time, raw.flux * model, raw.segment))
+    ((star, found),) = search_many([DWARF | {"tic": 7, "period_min": 3.0, "period_max": 40.0}], data=tmp_path)
+    assert found[0].period == pytest.approx(9.3, abs=0.01)
+
+
+def test_recheck_tells_a_real_signal_from_a_random_time():
+    raw = fake_star(sectors=YEARS[:6])
+    model, duration = transit_model(raw.time, DWARF, 9.3, 3.0, 2.5, 0.2)
+    lc = clean(LightCurve(raw.time, raw.flux * model, raw.segment))
+    used = lc.time[lc.time < 60]
+    points = unseen(used, [lc])
+    assert points[0].min() > used[-1] + 0.25  # aramada kullanılan ölçümler sınamaya girmez
+    real = pd.Series(dict(tic=7, period=9.3, t0=3.0, hours=duration * 24))
+    assert random_starts(points, real, 300)[1] < 0.05
+    assert random_starts(points, pd.concat([real.drop("t0"), pd.Series({"t0": 6.0})]), 300)[1] > 0.05

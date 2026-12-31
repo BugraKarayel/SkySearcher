@@ -2,6 +2,7 @@
 
     python -m skysearcher.scan --all --limit 0   # önce tarama. Zayıf sinyaller teleskop kaynaklı anları bulmak için gerekir
     python -m skysearcher.vet                    # sonra inceleme, sonuç results/vetted.csv
+    python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv   # ikinci tarama
 
 Eşiği geçen ve ağın gezegene benzettiği sinyaller incelenir. Bilinen gezegen ve adaylar, ağ elemiş olsa da listede kalır.
 
@@ -33,6 +34,7 @@ import os
 import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -78,15 +80,15 @@ def neighbour_signals(star, stars, signals, reach=63.0):
     return signals[signals.tic.isin(stars.tic[near]) & (signals.tic != star["tic"])]
 
 
-def pipeline_signals(tics):
-    """SPOC'un bu yıldızlarda işaretlediği bütün sinyaller (TCE). Bir kez indirilir, data/tce.csv'de saklanır."""
-    path = DATA / "tce.csv"
+def pipeline_signals(tics, data=DATA):
+    """SPOC'un bu yıldızlarda işaretlediği bütün sinyaller (TCE). Bir kez indirilir, setin tce.csv dosyasında saklanır."""
+    path = data / "tce.csv"
     if not path.exists():
         names = re.findall(r'href="(tess[^"]+tcestats\.csv)"', get(f"{MAST}/catalogs/tce/").decode())
         columns = ["ticid", "tce_period", "tce_time0bt", "tce_duration", "tce_depth", "tce_model_snr", "sectors"]
         with ThreadPoolExecutor(4) as pool:
             tables = pool.map(lambda n: pd.read_csv(io.BytesIO(get(f"{MAST}/catalogs/tce/{n}")), comment="#", usecols=columns), names)
-            stars = set(load_tables()[0].tic)
+            stars = set(load_tables(data)[0].tic)
             pd.concat(t[t.ticid.isin(stars)] for t in tables).to_csv(path, index=False)
     table = pd.read_csv(path)
     return table[table.ticid.isin(tics)]
@@ -143,7 +145,7 @@ STEP = 0.1  # gün
 SHAKY = ((1347.0, 1350.0),)  # 1. sektörde teleskobun yön tutuşunun bozulduğu günler, BTJD (arXiv:1812.05881)
 
 
-def busy_moments(found, sigma=4.0):
+def busy_moments(found, sigma=4.0, data=DATA):
     """Birçok yıldızda aynı anda çukur görülen anlar (saçılan ışık, titreşim). STEP günlük dilimlerin numaraları.
 
     Bütün yıldızların zayıf sinyalleri kullanılır. Bir dilimde beklenen çukur sayısı, o anda verisi olan
@@ -151,7 +153,7 @@ def busy_moments(found, sigma=4.0):
     """
     watched, dips = Counter(), Counter()
     for tic, rows in found.groupby("tic"):
-        lc = load_raw(tic)
+        lc = load_raw(tic, data)
         watched.update(np.unique((lc.time / STEP).astype(int)).tolist())
         for c in rows.itertuples():
             centers = c.t0 + np.unique(np.round((lc.time - c.t0) / c.period)) * c.period
@@ -174,7 +176,7 @@ def chance(lc, star, evidence, rounds, siblings=0):
     return count / rounds
 
 
-def _sector_offset(content, c):
+def _sector_offset(content, c, table):
     """Bir sektörde, transit sırasında ışık merkezinin kaymasından sinyalin geldiği yer (açı saniyesi) ve hatası.
 
     Yanında, yıldızın kendisi ve komşuları kararsaydı aynı ölçümün vereceği yerler ve ışıklarının yıldızınkine oranı: açıklığın kenarındaki
@@ -218,7 +220,7 @@ def _sector_offset(content, c):
     scale = wcs.pixel_scale_matrix * 3600  # pikselden gökyüzüne (doğu, kuzey)
     offset = scale @ (np.array(source) - target)
     spread = np.sqrt((scale**2) @ (np.array(error) / depth) ** 2)
-    near, light = neighbours.around(c["tic"], 2000 + years, motion)
+    near, light = neighbours.around(c["tic"], 2000 + years, motion, table)
     share, center = neighbours.collected(pixel + np.concatenate([[[0, 0]], np.linalg.solve(scale, near.T).T]), aperture)
     return offset, spread, (center - pixel) @ scale.T, np.concatenate([[1], light]) * share / max(share[0], 1e-12)
 
@@ -226,12 +228,12 @@ def _sector_offset(content, c):
 UNSEEN = dict(offset=np.nan, offset_error=np.nan, offset_sigma=np.nan, elsewhere=np.nan)  # ölçülemeyen yer kimseyi elemez
 
 
-def centroid(c, files):
+def centroid(c, files, table=neighbours.TABLE):
     """Bütün sektörlerin ağırlıklı ortalaması: uzaklık (açı saniyesi), kaç sigma olduğu ve bir komşuya uyup uymadığı."""
     tic = c["tic"]
     rows = files[files.tic == tic]
     with ThreadPoolExecutor(8) as pool:
-        found = [r for r in pool.map(lambda r: _sector_offset(get(file_url(tic, r.sector, r.start, r.code)), c), rows.itertuples()) if r]
+        found = [r for r in pool.map(lambda r: _sector_offset(get(file_url(tic, r.sector, r.start, r.code)), c, table), rows.itertuples()) if r]
     if not found:
         return UNSEEN
     offset, spread, centers, ratio = (np.array(v) for v in zip(*found))
@@ -272,8 +274,8 @@ def judge(c, evidence=network.EVIDENCE_LIMIT):
 
 
 def _examine(job):
-    c, star, signals, nearby, events, files, rounds, busy = job
-    raw = load_raw(star["tic"])
+    c, star, signals, nearby, events, files, rounds, busy, data = job
+    raw = load_raw(star["tic"], data)
     lc = native.clean(raw)
     span = lc.time[0], lc.time[-1]
     match = next((s for _, s in signals.iterrows() if same_signal(c["period"], c["t0"], c["hours"], s.period, s.t0, *span)), None)
@@ -291,7 +293,7 @@ def _examine(job):
         row["binary"], row["noise"] = network.ask(alone, again, star)
     row |= UNSEEN | {"chance": np.nan}
     if row["known"] or judge(row) == NEW:  # yavaş adım: yıldızın bütün dosyaları indirilir
-        row |= centroid(row, files)
+        row |= centroid(row, files, data / "neighbours.npz")
     for count in (rounds, 10 * rounds):
         if count and judge(row) == NEW:
             row["chance"] = chance(alone, star, row["score"] - row["noise"], count, row["siblings"])
@@ -302,21 +304,22 @@ def main():
     parser = argparse.ArgumentParser(description="Adayları inceler.")
     parser.add_argument("--rounds", type=int, default=100, help="şans olasılığı için karıştırma sayısı. Son kalanlarda 10 katı kullanılır")
     parser.add_argument("--limit", type=float, default=network.SCORE_LIMIT, help="incelenecek en düşük puan")
+    parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
     parser.add_argument("--input", default=RESULTS / "candidates.csv")
     parser.add_argument("--out", default=RESULTS / "vetted.csv")
     args = parser.parse_args()
     found = pd.read_csv(args.input)
-    busy = busy_moments(found)
-    stars, signals = load_tables()
+    busy = busy_moments(found, data=args.data)
+    stars, signals = load_tables(args.data)
     stars, signals = stars.set_index("tic", drop=False), known_everywhere(signals)
     # Ağın elediği sinyaller incelenmez. Bilinen bir gezegeni elediyse o yine de listede görünsün diye bilinen sinyali olan yıldızlar kalır.
     wanted = (found.score > args.limit) & (network.accepted(found) | found.tic.isin(signals.tic))
     found = found[wanted].sort_values("score", ascending=False)
-    files, events = pd.read_csv(DATA / "files.csv"), pipeline_signals(found.tic)
+    files, events = pd.read_csv(args.data / "files.csv"), pipeline_signals(found.tic, args.data)
     jobs = [
         (c, stars.loc[c["tic"]].to_dict(), signals[signals.tic == c["tic"]],
          neighbour_signals(stars.loc[c["tic"]], stars, signals), events[events.ticid == c["tic"]],
-         files[files.tic == c["tic"]], args.rounds, busy)
+         files[files.tic == c["tic"]], args.rounds, busy, args.data)
         for c in found.to_dict("records")
     ]
     rows = []

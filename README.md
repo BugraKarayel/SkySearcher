@@ -19,9 +19,16 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] Büyük tarama: 5.496 soğuk yıldızın tamamı ([rapor](survey/README.md))
 - [x] Hızlı dönen lekeli yıldızlar için dalga ayıklama, üçte bir oranında kısalan temizlik
 - [x] TESS sürümü: 5.650 yıldızın taraması ([tess klasörü](tess/README.md))
+- [x] TESS: çift yıldızları ve gürültüyü ayıklayan derin öğrenme ağı
+- [x] TESS: gezegeni bilinen 180 yıldızda ikinci gezegen araması
+- [x] TESS: yaşanabilirlik şartlarının değerlendirilmesi
+- [x] TESS: 11.192 yeni yıldızın taraması
 
 Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
 başka bir veriyle bakılmaya değer olarak listelendi.
+
+TESS'te iki taramada 16.842 yıldıza bakıldı. TOI-700 d ve e gibi bilinen gezegenler, yerleri verilmeden bulundu. Yeni bir gezegen
+kanıtlanmadı: en güçlü yeni sinyalleri başka araştırmacılar daha önce duyurmuş, geri kalanların çoğu gürültüden ayırt edilemiyor.
 
 Bu sayfa Kepler sürümünü anlatır. NASA'nın TESS teleskobuna uyarlanan sürüm `tess/` klasöründe kendi kodu, testleri,
 sonuçları ve [açıklamasıyla](tess/README.md) duruyor.
