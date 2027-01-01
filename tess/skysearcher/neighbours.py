@@ -12,10 +12,13 @@ Komşuların sayısı tek başına kimseyi elemez: ölçülen yer yıldızın ke
 
     pip install pyarrow cdshealpix
     python -m skysearcher.neighbours      # listeyi açık Gaia kopyasından yeniden kurar (5 dakika), kullanmak için gerekmez
+    python -m skysearcher.neighbours --data data/new    # ikinci taramanın yıldızları için
 """
+import argparse
 import io
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -151,11 +154,16 @@ def build(stars, workers=16):
 
 
 def main():
-    stars = pd.concat([load_tables()[0], load_tables(DATA / "real")[0]]).drop_duplicates("tic").reset_index(drop=True)
+    parser = argparse.ArgumentParser(description="Komşu yıldızların listesini kurar.")
+    parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
+    args = parser.parse_args()
+    sets = (DATA, DATA / "real") if args.data == DATA else (args.data,)
+    stars = pd.concat([load_tables(folder)[0] for folder in sets]).drop_duplicates("tic").reset_index(drop=True)
     table = build(stars)
     table = table[np.lexsort((-table[:, 5], table[:, 0]))]  # yıldız sırasıyla, her yıldızda parlaktan sönüğe
-    np.savez_compressed(TABLE, **{name: table[:, i].astype(np.int64 if i == 0 else np.float16) for i, name in enumerate(COLUMNS)})
-    print(f"{len(table)} komşu yazıldı: {TABLE}")
+    target = args.data / TABLE.name
+    np.savez_compressed(target, **{name: table[:, i].astype(np.int64 if i == 0 else np.float16) for i, name in enumerate(COLUMNS)})
+    print(f"{len(table)} komşu yazıldı: {target}")
 
 
 if __name__ == "__main__":

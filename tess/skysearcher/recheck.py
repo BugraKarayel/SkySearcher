@@ -1,15 +1,20 @@
 """Bir sinyali, aramada kullanılmayan ölçümlerde sınar.
 
     python -m skysearcher.recheck --tic 259902632
+    python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv   # ikinci taramadan
 
 Arama 81. sektöre kadar tam kare görüntüleri de kullanır, sonrasında yalnızca 2 dakikalık ölçümleri. Daha yeni
 görüntülerin eğrilerini MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal gerçekse geçiş, önceden hesaplanan
 anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana yazılır: QLP orada da geçişi göremiyorsa
 yeni sektördeki yokluğu zayıf kanıttır.
+
+Yeni ölçümlerin kendi gürültüsü de çukur yapabilir. Bu yüzden aynı ölçümler, aynı periyotla ama rastgele başlangıç anlarıyla da katlanır:
+sinyal gerçekse rastgele anların çok azı gerçek an kadar belirgin bir çukur verir.
 """
 import argparse
 import io
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -59,6 +64,34 @@ def depth_at(lc, center, hours):
     return 1e6 * np.average(1 - lc.flux[inside], weights=weight), 1e6 / np.sqrt(weight.sum())
 
 
+def folded_depth(time, flux, error, period, t0, hours):
+    """Bütün geçişlerin ortak derinliği, hatası (ppm) ve ölçülen geçiş sayısı. Bir geçişin yarısı kadar ölçüm yoksa None."""
+    inside = np.abs((time - t0 + period / 2) % period - period / 2) <= hours / 48 + EXPOSURE_DAYS / 2
+    if inside.sum() < 0.5 * hours / 24 / EXPOSURE_DAYS:
+        return None
+    weight = 1 / error[inside] ** 2
+    count = len(np.unique(np.round((time[inside] - t0) / period)))
+    return 1e6 * np.average(1 - flux[inside], weights=weight), 1e6 / np.sqrt(weight.sum()), count
+
+
+def unseen(used, curves):
+    """QLP eğrilerinin, aramada kullanılan ölçümlerden 6 saatten uzak bölümü: (an, ışık, hata)."""
+    time, flux, error = (np.concatenate([getattr(lc, n) for lc in curves]) for n in ("time", "flux", "error"))
+    after = np.clip(np.searchsorted(used, time), 1, len(used) - 1)
+    far = np.minimum(np.abs(time - used[after - 1]), np.abs(time - used[after])) > 0.25
+    return time[far], flux[far], error[far]
+
+
+def random_starts(points, c, rounds=1000):
+    """Rastgele başlangıç anlarının ne kadarı gerçek an kadar belirgin (derinlik / hata) çukur veriyor? Ölçüm yoksa None."""
+    real = folded_depth(*points, c.period, c.t0, c.hours)
+    if real is None:
+        return None
+    shifts = np.random.default_rng(int(c.tic)).uniform(0.1, c.period - 0.1, rounds)
+    found = [f for f in (folded_depth(*points, c.period, c.t0 + s, c.hours) for s in shifts) if f]
+    return real, float(np.mean([depth / error >= real[0] / real[1] for depth, error, _ in found]))
+
+
 def average(depths):
     if not depths:
         return "ölçüm yok"
@@ -70,12 +103,13 @@ def main():
     parser = argparse.ArgumentParser(description="Bir sinyali aramada kullanılmayan ölçümlerde sınar.")
     parser.add_argument("--tic", type=int, required=True)
     parser.add_argument("--period", type=float, help="yıldızın birden çok sinyali varsa hangisi (gün, varsayılan: en yüksek puanlı)")
+    parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
     parser.add_argument("--input", default=DATA.parent / "results" / "candidates.csv")
     args = parser.parse_args()
     found = pd.read_csv(args.input)
     found = found[found.tic == args.tic].sort_values("score", ascending=False)
     c = found.iloc[(found.period - args.period).abs().argmin() if args.period else 0]
-    used = clean(load_raw(args.tic, shared=False))
+    used = clean(load_raw(args.tic, args.data, shared=False))
     with ThreadPoolExecutor(4) as pool:
         curves = list(pool.map(lambda s: read_qlp(args.tic, s), range(1, LAST_SECTOR + 1)))
 
@@ -98,6 +132,10 @@ def main():
     print(f"Aramada kullanılan ölçümler  {average(searched)}")
     print(f"QLP, aynı geçişler           {average(shared)}")
     print(f"QLP, yeni geçişler           {average(new)}")
+    curves = [lc for lc in curves if lc is not None]
+    if curves and (test := random_starts(unseen(used.time, curves), c)):
+        (depth, error, count), share = test
+        print(f"QLP, yeni ölçümler birlikte  {depth:.0f} ± {error:.0f} ppm ({count} geçiş). Rastgele anların %{100 * share:.1f}'i en az bu kadar belirgin")
 
 
 if __name__ == "__main__":

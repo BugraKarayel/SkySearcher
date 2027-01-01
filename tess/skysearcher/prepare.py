@@ -3,6 +3,7 @@
     python -m skysearcher.prepare            # data/stars.csv içindeki yıldızları indir
     python -m skysearcher.prepare --exam     # yalnızca sınavda kullanılanları indir
     python -m skysearcher.prepare --reselect # yıldız listesini NASA arşivlerinden yeniden kur
+    python -m skysearcher.prepare --data data/new  # ikinci taramanın 11.192 yıldızı
 
 Yıldızın 2 dakikalık ölçümü olmayan sektörlerde tam kare görüntülerden çıkarılan eğri indirilir. Yıldız listesi
 yeniden kurulduysa ardından `python -m skysearcher.shared` çalıştırılmalıdır. FITS dosyaları diske yazılmaz, bellekte küçültülür. Yarıda kesilirse yeniden çalıştırmak kaldığı
@@ -11,6 +12,7 @@ yerden devam eder.
 import argparse
 import os
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -74,7 +76,10 @@ def main():
     parser = argparse.ArgumentParser(description="Yıldız setini indirir.")
     parser.add_argument("--reselect", action="store_true", help="yıldız listesini yeniden kur")
     parser.add_argument("--exam", action="store_true", help="yalnızca sınav yıldızları")
+    parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
     args = parser.parse_args()
+    if args.reselect and args.data != DATA:
+        parser.error("--reselect yalnızca ana seti kurar, --data ile kullanılamaz")
     DATA.mkdir(exist_ok=True)
     if args.reselect:
         stars, signals, files = select()
@@ -83,10 +88,10 @@ def main():
         stars.to_csv(DATA / "stars.csv", index=False, float_format="%.6g")
         signals.to_csv(DATA / "signals.csv", index=False)
         full_frame(files).to_csv(DATA / "files.csv", index=False)
-    stars, _ = load_tables()
+    stars, _ = load_tables(args.data)
     if args.exam:
         stars = stars[stars.group != ""]
-    download(stars)
+    download(stars, args.data)
 
 
 if __name__ == "__main__":

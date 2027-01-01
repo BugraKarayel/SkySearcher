@@ -12,8 +12,11 @@ All 5,496 cool stars that Kepler observed have now been searched. The search fou
 candidates, no certain new planet, and four weak signals worth checking with other data. See the
 [survey report](survey/README.en.md).
 
-This page covers the Kepler version. A version for NASA's TESS telescope, with its own code, tests, results from 5,650
-stars and [documentation](tess/README.en.md), is in the `tess/` folder.
+This page covers the Kepler version. A version for NASA's TESS telescope, with its own code, tests, results and
+[documentation](tess/README.en.md), is in the `tess/` folder. It adds a small deep learning network that sorts out binary stars and noise,
+a search for second planets around 180 known hosts, and a habitability assessment. Its two scans cover 16,842 stars. They found known planets
+such as TOI-700 d and e without being told where they are, but proved no new planet: other researchers had already announced the strongest
+new signals, and most of the rest cannot be told from noise.
 
 Code comments, command output and the names in the output tables are in Turkish. This page explains
 them where they matter.

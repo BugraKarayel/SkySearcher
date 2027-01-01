@@ -13,7 +13,7 @@ Code comments, command output and the names in the output tables are in Turkish.
 
 ## Results
 
-5,650 stars were scanned on a 4-core cloud machine. The search covers orbits receiving 0.15 to 6 times the light Earth gets (for
+Two scans have looked at 16,842 stars in total. This section is about the first 5,650, the [second scan](#second-scan-11192-new-stars) is below. The scans ran on a 4-core cloud machine. The search covers orbits receiving 0.15 to 6 times the light Earth gets (for
 comparison: Venus 1.9, Mercury 6.7). A small [deep learning network](#the-deep-learning-network) looks at every signal that was found and says whether
 it resembles a planet, a binary star or noise.
 
@@ -32,12 +32,12 @@ means undecided and negative values look like a planet.
 
 | Star | Period | Radius | Light received (Earth = 1) | Transits | Score | Binary / noise | Status |
 |---|---|---|---|---|---|---|---|
-| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.5 / -15.9 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims |
+| TIC 189017508 | 5.67 days | 1.4 Earth | 5.7, hot | 26 | 19.4 | -3.5 / -15.9 | The strongest. The same signal was [announced by Ronak Patel](https://github.com/ronak14p/tic-189017508-super-earth-candidate) in December 2026. The star itself dims. It was also seen at the expected time in sector 110, which the search did not use |
 | TIC 437259912 | 11.54 days | 1.2 Earth | 3.4, hot | 6 | 13.7 | -0.7 / -8.9 | Also in [Claybrook's list](https://github.com/AClaybrook/tess-planet-candidates). The star itself dims. Its position in Gaia wobbles slightly more than expected (RUWE 1.45), so it may have an unseen companion |
 | TIC 20305594 | 2.63 days | 1.0 Earth | 4.4, hot | 33 | 13.4 | -1.2 / -8.0 | Not in the other lists we checked. The star itself dims, but the dip is a little long for this orbit |
 | TIC 286201103 (TOI-6008) | 7.22 days | 0.9 Earth | 2.5, hot | 31 | 12.9 | -2.6 / -8.8 | The star has a known planet. Two faint stars 13 and 14 arcseconds away could not be ruled out |
 | TIC 27305542 | 6.43 days | 1.5 Earth | 1.9, hot | 7 | 12.3 | -1.5 / -5.8 | The star itself dims. It was observed in only two sectors |
-| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | -0.3 / -0.8 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit |
+| TIC 153065527 (TOI-406) | 21.54 days | 1.1 Earth | 1.4, inner edge of the habitable zone | 9 | 11.4 | -0.3 / -0.8 | Weak, and the network is undecided too. A faint neighbour 5 arcseconds away could not be ruled out. A [2024 study](https://arxiv.org/abs/2409.11083) found no third transit. The signal is in other candidate lists too |
 
 Where the light drops was measured by comparing the pixels that dim during transit with the neighbours in the Gaia catalogue. TIC 355815567 and
 TIC 417732194 in our list were also announced by [other](https://github.com/eumemic/exoplanets) [searches](https://github.com/AClaybrook/tess-planet-candidates).
@@ -47,9 +47,37 @@ TIC 417732194 in our list were also announced by [other](https://github.com/eume
 *Grey dots are single 10-minute measurements, coloured dots are half-hour averages, and the shaded band is the transit.
 Blue: a known planet. Orange: three signals that are not in the lists.*
 
+## Second scan: 11,192 new stars
+
+The same algorithm, with no setting changed, was run on 11,192 cool dwarfs that had never been scanned (`data/new`). 1,597 of them have no 2-minute data, only
+light curves from the full-frame images. What counts as a candidate was written down before looking at the results. **No new habitable planet was found.**
+
+- 121 signals passed the limits. 30 of 3,000 scrambled curves, which hold no planet, pass too, so noise alone would give about 112.
+- 61 were left after the quick checks and 33 after up to 1,000 scrambles. Other researchers had announced the strongest ones before us: 10 of the 33 are in
+  public candidate lists. The search found them without being told where they are, but **the discoveries are theirs**.
+- For 10 of the other 23 there is enough QLP data that the search did not use. In none of them does the expected dip stand out from random times. The rest could not
+  be tested. Most of these signals are probably noise.
+
+The two strong signals in the habitable zone. Both are unconfirmed candidates, and at this size they are probably not rocky:
+
+| Star | Period | Radius | Light (Earth = 1) | Transits | Score | Announced before us by |
+|---|---|---|---|---|---|---|
+| TIC 38699429 | 11.72 d | 2.8 Earth | 0.66 | 36 | 36.6 | [Faschian, arXiv:2612.26493](https://arxiv.org/abs/2612.26493) and other lists |
+| TIC 230091879 | 133.11 d | 2.1 Earth | 0.36 | 7 | 13.3 | [Skydex entry](https://github.com/macrogrants/skydex/pull/1126), December 2026 |
+
+The strongest of the hotter ones is TIC 32032816 (8.14 d, 1.3 Earth radii, 3.4 times Earth's light). It is also in the candidate table of
+[Lastovka et al.](https://arxiv.org/abs/2610.28518) TIC 434455902 (15.28 d, 0.78 times Earth's light) had not been announced and looked promising, but its dip showed
+up neither in new QLP data nor in our own measurement from the raw images.
+
+**Older signals were tested on new data too.** In sector 110, which the search never used, TIC 189017508 dimmed at the expected times and by the expected amount:
+1,605 ± 401 parts per million, expected 1,626. TIC 43783348, a weak signal of the first scan, did not: 225 ± 332, expected 1,029.
+
+All signals are in `results/new_vetted.csv`. `reached` and `scrambles` say in how many of how many scrambles the same evidence was reached, the `qlp_` columns hold the
+QLP measurements and `announced` names who published the signal before. Scrambling stopped once the rate was clearly heading above 1%.
+
 ## Deep search of stars with a known planet
 
-`hosts.py` looks for a second planet around 180 cool dwarfs that have a planet or candidate in NASA's lists. 59 of them were not in the scan above. The positions of
+`hosts.py` looks for a second planet around 180 cool dwarfs that have a planet or candidate in NASA's lists. 59 of them were not in the first scan. The positions of
 the 247 known signals are first corrected from the light curve, then their transits are cut before cleaning. A candidate needs evidence that at most 1% of its own star's scrambled curves reach.
 
 The method was tuned on 1,435 injected second planets (signal 5-12 times the noise) without looking at the real result. Under the same rule:
@@ -63,7 +91,7 @@ On separate scrambles the false alarm rate is 0.8% per star, about 1.4 false sig
 
 | Star | Period | Radius | Light (Earth = 1) | Transits | Score | Chance | Status |
 |---|---|---|---|---|---|---|---|
-| Gliese 12 (TIC 52005579) | 9.648 d | 0.68 Earth | 2.8 | 8 | 10.8 | 1/1,000 | Also in the scan. No Gaia star around it could cause this dip |
+| Gliese 12 (TIC 52005579) | 9.648 d | 0.68 Earth | 2.8 | 8 | 10.8 | 1/1,000 | Also in the scan. No Gaia star around it could cause this dip. It is in other candidate lists too |
 | TOI-6008 (TIC 286201103) | 7.220 d | 0.93 Earth | 2.5 | 30 | 12.1 | 0/1,000 | Also in the scan. Faint stars nearby could cause this dip |
 | TOI-406 (TIC 153065527) | 21.536 d | 1.08 Earth | 1.4 | 9 | 12.0 | 1/1,000 | Also in the scan |
 | TOI-6002 (TIC 102734241) | 6.010 d | 1.19 Earth | 4.1 | 30 | 12.1 | 0/1,000 | Also in the scan. The QLP curve shows a third of the expected depth, so it is doubtful |
@@ -92,19 +120,21 @@ known planets very close to their stars. "Probability" is the chance that light 
 
 | Signal | Period | Radius | Light (Earth = 1) | Probability | Atmosphere estimate |
 |---|---|---|---|---|---|
-| TIC 288953054, new and weak | 10.07 d | 0.94 Earth | 0.82 | 100% | may be lost |
+| TIC 288953054, weak, probably noise | 10.07 d | 0.94 Earth | 0.82 | 100% | may be lost |
 | TOI-700 d | 37.42 d | 1.15 Earth | 0.89 | 100% | unclear |
 | TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | could be kept |
-| TIC 207492082, new and weak | 44.14 d | 0.52 Earth | 0.58 | 100% | may be lost |
+| TIC 207492082, weak, probably noise | 44.14 d | 0.52 Earth | 0.58 | 100% | may be lost |
 | LP 890-9 c | 8.46 d | 1.37 Earth | 0.91 | 100% | may be lost |
 | TIC 233128986, new and weak | 22.55 d | 1.11 Earth | 1.19 | 92% | unclear |
 | TOI-700 e | 27.81 d | 0.92 Earth | 1.32 | 79% | may be lost |
 | TOI-715 b | 19.29 d | 1.55 Earth | 0.73 | 70% | unclear |
-| TOI-406, new | 21.54 d | 1.08 Earth | 1.38 | 68% | unclear |
+| TOI-406, unproven | 21.54 d | 1.08 Earth | 1.38 | 68% | unclear |
 | LHS 1140 b | 24.74 d | 1.73 Earth | 0.47 | 67% | could be kept |
 | TOI-6714.01, candidate | 4.77 d | 1.04 Earth | 1.36 | 67% | may be lost |
-| TIC 118391363, new | 25.94 d | 1.56 Earth | 1.04 | 63% | could be kept |
+| TIC 118391363, unproven | 25.94 d | 1.56 Earth | 1.04 | 63% | could be kept |
 
+- **None of the five new signals is proven.** In the QLP curve the dips of TIC 288953054 and TIC 207492082 are less than half as deep, while known planets show 0.86 times
+  the depth (median). Others have also announced the TOI-406 and TIC 118391363 signals. Only TIC 233128986 has new data, and not enough to decide.
 - **The atmosphere is the hardest condition.** Only 4 of the 159 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
   long time when young. The theory is not tested yet, so this estimate rejects nothing.
 - **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
@@ -131,6 +161,10 @@ python -m skysearcher.scan 150428135          TOI-700: finds planets d and e
 python -m skysearcher.scan --all --limit 0    every star in the list
 python -m skysearcher.vet                     vets the signals, writes results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 tests a signal on data the search did not use
+python -m skysearcher.prepare --data data/new      downloads the stars of the second scan: 74,464 files
+python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_candidates.csv
+python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
+python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
 python -m skysearcher.hosts --prepare         download the curves of the 180 stars with a known planet
 python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
 python -m skysearcher.habitability            assesses the signals for habitability, writes results/habitability.csv
@@ -388,7 +422,7 @@ It worked well when the target itself was the binary, but let most neighbouring 
 - In the exam the place where the light drops was simulated, not measured. With real pixels it was tested only on the 146 false positives in NASA's table.
 - At least three transits are needed. A planet with only two measured transits is not listed, however strong its signal is.
 - On sparsely observed stars, multiples of the period can be impossible to tell apart.
-- Only stars with 2-minute data in at least one sector were scanned.
+- Most scanned stars have 2-minute data in at least one sector. Of the millions of stars in the full-frame images, only 1,597 without such data were searched.
 - Full-frame light curves come from sectors 27 to 81. Older ones were taken every 30 minutes, newer ones are not in the public copy yet.
 
 ## Data, references and license
