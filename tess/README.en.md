@@ -408,6 +408,7 @@ It worked well when the target itself was the binary, but let most neighbouring 
 - **Where the neighbours come in.** The network sees only the light curve. `vet.py` measures where the light drops during transit and compares that place
   with the neighbours in Gaia (`neighbours.py`). If the place fits a neighbour bright enough to cause the dip, this is added to the binary answer, and
   the sum is held against the same limit of 0.7. Having a neighbour nearby does not reject anything by itself.
+- **A similar dip elsewhere in the orbit** points to a binary. `vet.py` leaves out the transits of the star's other known planets before it looks for one.
 
 ## Limitations
 

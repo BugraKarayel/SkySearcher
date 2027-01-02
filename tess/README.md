@@ -440,7 +440,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor? Ölçülen yer, Gaia'nın o çevrede bildiği ve bu çukuru yapabilecek kadar parlak
    yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir.
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
-6. Yörüngenin başka yerinde benzer bir çukur var mı?
+6. Yörüngenin başka yerinde benzer bir çukur var mı? Bilinen öteki gezegenlerin transitleri sayılmaz.
 7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır. Yıldızın bilinen bir gezegeni varsa
    çift yıldız sınırı gevşetilir.
 8. Transitler veri boşluklarının kenarında mı? Kenarlarda temizleme hataya açıktır.
