@@ -100,7 +100,7 @@ def main():
     if args.prepare or args.reselect:
         from .prepare import download
 
-        return download(stars, REAL)
+        raise SystemExit(bool(download(stars, REAL)))
     files = pd.read_csv(REAL / "files.csv")[: None if args.centroid else 0]
     stars = [star for star in stars.to_dict("records") if raw_path(star["tic"], REAL).exists()]
     jobs = [(star, *(table[table.tic == star["tic"]] for table in (signals, files))) for star in stars]
