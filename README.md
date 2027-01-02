@@ -23,6 +23,7 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] TESS: gezegeni bilinen 180 yıldızda ikinci gezegen araması
 - [x] TESS: yaşanabilirlik şartlarının değerlendirilmesi
 - [x] TESS: 11.192 yeni yıldızın taraması
+- [x] TESS: zayıf sinyallerin aramaya girmemiş sektörlerde sınanması (12'sinden 3'ü desteklendi, hiçbiri doğrulanmadı)
 
 Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
 başka bir veriyle bakılmaya değer olarak listelendi.
