@@ -25,7 +25,8 @@ TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 MAST = "https://archive.stsci.edu/missions/tess"
 S3 = "https://stpubdata.s3.amazonaws.com/tess/public/tid"  # aynı dosyaların herkese açık, hızlı kopyası
 FULL_FRAME = "https://stpubdata.s3.amazonaws.com/mast/hlsp/tess-spoc"  # tam kare görüntülerden çıkarılan eğriler
-FULL_FRAME_SECTORS = range(27, 82)  # öncekiler 30 dakikada bir ölçer, sonrakiler henüz yayımlanmadı
+FULL_FRAME_SECTORS = range(27, 82)  # aramanın kullandıkları. Öncekiler 30 dakikada bir ölçer, sonrakiler hızlı kopyada yok
+LATE_FULL_FRAME = "https://archive.stsci.edu/hlsps/tess-spoc"  # 82-86. sektörlerin eğrileri yalnızca arşivin kendisinde (heldout.py)
 
 # Yıldızın aldığı ışık, Dünya = 1. HABITABLE: Kopparapu ve ark. (2013) iyimser sınırlarına yakın.
 # SEARCH: aranan aralık. Dışta yıldız parametrelerindeki hata için pay var. İçte yaşanabilir bölgeden sıcak ama yakın
@@ -103,7 +104,8 @@ def file_url(tic, sector, start, code):
     digits = [name[i : i + 4] for i in range(0, 16, 4)]
     if not start:
         file = f"hlsp_tess-spoc_tess_phot_{name}-s{int(sector):04d}_tess_v1_lc.fits"
-        return "/".join([FULL_FRAME, f"s{int(sector):04d}", "target", *digits, file])
+        archive = LATE_FULL_FRAME if int(sector) >= FULL_FRAME_SECTORS.stop else FULL_FRAME
+        return "/".join([archive, f"s{int(sector):04d}", "target", *digits, file])
     folder = "/".join([f"s{int(sector):04d}", *digits])
     return f"{S3}/{folder}/tess{int(start):013d}-s{int(sector):04d}-{name}-{int(code):04d}-s_lc.fits"
 
