@@ -115,14 +115,15 @@ change the search or the scores and removes nothing: a signal with suitable cond
 | Shape of the orbit | Smallest eccentricity needed if the transit is too long for a circular orbit. The limit is 0.6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Lower limit only |
 | Real atmosphere, water, mostly also mass | Transit data do not show them, the table says so in the `unknown` column | Unknown |
 
-Of 269 signals on 198 stars, 12 have suitable light and size: 5 known planets, 2 known candidates and 5 unproven new signals. 243 are too hot, because most of the list is
+Of 265 signals on 198 stars, 12 have suitable light and size: 5 known planets, 2 known candidates and 5 unproven new signals. 241 are too hot, because most of the list is
 known planets very close to their stars. "Probability" is the chance that light and size are suitable if the signal is real, not the chance that it is real.
+NASA's candidate list gives four planets a second time with an outdated period, an exact multiple of the real one. These four rows are not counted.
 
 | Signal | Period | Radius | Light (Earth = 1) | Probability | Atmosphere estimate |
 |---|---|---|---|---|---|
 | TIC 288953054, weak, probably noise | 10.07 d | 0.94 Earth | 0.82 | 100% | may be lost |
 | TOI-700 d | 37.42 d | 1.15 Earth | 0.89 | 100% | unclear |
-| TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | could be kept |
+| TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | unclear |
 | TIC 207492082, weak, probably noise | 44.14 d | 0.52 Earth | 0.58 | 100% | may be lost |
 | LP 890-9 c | 8.46 d | 1.37 Earth | 0.91 | 100% | may be lost |
 | TIC 233128986, new and weak | 22.55 d | 1.11 Earth | 1.19 | 92% | unclear |
@@ -135,7 +136,7 @@ known planets very close to their stars. "Probability" is the chance that light 
 
 - **None of the five new signals is proven.** In the QLP curve the dips of TIC 288953054 and TIC 207492082 are less than half as deep, while known planets show 0.86 times
   the depth (median). Others have also announced the TOI-406 and TIC 118391363 signals. Only TIC 233128986 has new data, and not enough to decide.
-- **The atmosphere is the hardest condition.** Only 4 of the 159 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
+- **The atmosphere is the hardest condition.** Only 2 of the 157 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
   long time when young. The theory is not tested yet, so this estimate rejects nothing.
 - **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
   flares of 10³⁴ erg were seen. The energy of flares lasting about an hour is measured about 20% too low.
@@ -362,6 +363,7 @@ The first version, with a threshold of 11.0, ran once on 548 `test` stars.
 | Peak memory | 259 MB |
 
 The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
+The period of TOI-2285.01 in the exam (27.27 days) is outdated: the published planet has 13.64 days. The scan found it at that period.
 
 The `test`, `final`, `final2`, `final3`, `final4`, `final5` and `final6` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 

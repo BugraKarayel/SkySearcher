@@ -112,14 +112,15 @@ puanları değiştirmez, kimseyi listeden silmez: bir gezegenin koşulları uygu
 | Yörüngenin biçimi | Transit, dairesel yörünge için fazla uzunsa gereken en küçük dış merkezlik. Sınır 0,6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Yalnızca alt sınır |
 | Gerçek atmosfer, su, çoğunda kütle | Transit verisi bunları göstermez, tabloda `unknown` sütununda yazar | Bilinmiyor |
 
-198 yıldızdaki 269 sinyalin 12'sinin ışığı ve boyu uygun: 5 bilinen gezegen, 2 bilinen aday ve kanıtlanmamış 5 yeni sinyal. 243'ü fazla sıcak, çünkü
+198 yıldızdaki 265 sinyalin 12'sinin ışığı ve boyu uygun: 5 bilinen gezegen, 2 bilinen aday ve kanıtlanmamış 5 yeni sinyal. 241'i fazla sıcak, çünkü
 listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinyal gerçekse ışığının ve boyunun uygun olma olasılığıdır, sinyalin gerçek olma olasılığı değildir.
+NASA'nın aday listesi dört gezegeni eski bir periyotla, gerçeğinin tam katıyla bir kez daha yazıyor. Bu dört satır sayılmadı.
 
 | Sinyal | Periyot | Yarıçap | Işık (Dünya = 1) | Olasılık | Atmosfer tahmini |
 |---|---|---|---|---|---|
 | TIC 288953054, zayıf, büyük olasılıkla gürültü | 10,07 gün | 0,94 Dünya | 0,82 | %100 | kaçmış olabilir |
 | TOI-700 d | 37,42 gün | 1,15 Dünya | 0,89 | %100 | belirsiz |
-| TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | tutabilir |
+| TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | belirsiz |
 | TIC 207492082, zayıf, büyük olasılıkla gürültü | 44,14 gün | 0,52 Dünya | 0,58 | %100 | kaçmış olabilir |
 | LP 890-9 c | 8,46 gün | 1,37 Dünya | 0,91 | %100 | kaçmış olabilir |
 | TIC 233128986, yeni ve zayıf | 22,55 gün | 1,11 Dünya | 1,19 | %92 | belirsiz |
@@ -132,7 +133,7 @@ listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinya
 
 - **Beş yeni sinyalin hiçbiri kanıtlanmadı.** TIC 288953054 ve TIC 207492082'nin çukuru QLP eğrisinde yarısından sığ çıkıyor, oysa bilinen gezegenlerde ortanca
   0,86 katı. TOI-406 ve TIC 118391363 sinyallerini başkaları da duyurdu. Beşinden yalnızca TIC 233128986 için yeni ölçüm var, o da karar vermeye yetmiyor.
-- **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 159 sinyalin yalnızca 4'ü bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
+- **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 157 sinyalin yalnızca 2'si bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
   güçlü ışınım yayar. Kuram henüz sınanmadığı için bu tahmin kimseyi elemez.
 - **Yıldızlar sakin.** Hiçbiri parlama sınırına yaklaşmıyor, en yükseği günde 0,01. Bu yöntem 120 yıldıza eklenen yapay parlamalarla denendi: 10³⁴ erg'lik
   kısa parlamaların %97'si görüldü. Bir saati bulan parlamaların enerjisi ise yaklaşık %20 düşük ölçülüyor.
@@ -369,6 +370,7 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 
 Bulunan gerçek gezegenler: Gliese 12 b, TOI-700 d ve e, TOI-715 b, TOI-1231 b, TOI-1452 b, TOI-1468 c,
 TOI-2094 b, TOI-5713 b, TOI-6002 b, LP 791-18 c. Kaçanlar: LP 890-9 c, TOI-1806.01, TOI-2285.01.
+TOI-2285.01'in sınavdaki periyodu (27,27 gün) eskimiş: yayımlanan gezegen 13,64 günde dönüyor. Tarama onu bu periyotta buldu.
 
 `test`, `final`, `final2`, `final3`, `final4`, `final5` ve `final6` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
 

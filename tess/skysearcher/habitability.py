@@ -15,12 +15,14 @@ elenmez ve aramanın puanı değişmez: bir gezegenin yaşanabilir olması, siny
   retention   : gezegenin çekiminin, yıldızın ömür boyu X ve morötesi ışınımına karşı payı (ARM, Pass ve ark. 2025). Sıfır, Mars'ın yeridir. Eksi
                 değerde atmosfer büyük olasılıkla kaçmıştır. `atmosphere` bunun sözle karşılığıdır. İkisi de tahmindir, ölçüm değil.
   flares      : yıldızın 10^34 erg'den güçlü parlamaları, günde. 0,4'ü geçerse ozon tabakası yok olabilir. `flare_days`: bakılan süre.
-  eccentricity: katalogdaki dış merkezlik. `eccentricity_min`: transit, dairesel bir yörünge için fazla uzunsa gereken en küçük dış merkezlik.
+  eccentricity: katalogda ölçülmüş dış merkezlik, yalnızca üst sınırı biliniyorsa boş. `eccentricity_min`: transit, dairesel bir yörünge
+                için fazla uzunsa gereken en küçük dış merkezlik.
   unknown     : bu verilerle hiç bilinemeyenler.
   verdict     : ilk takılan şart (`judge`).
 """
 import argparse
 import os
+import re
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import numpy as np
@@ -42,6 +44,7 @@ MAXIMUM = (0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16)  # temkinli dış 
 EARLY_MARS = (0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16)  # iyimser dış sınır
 
 ROCKY_RADIUS = 1.6  # Rogers 2015 (arXiv:1407.4457)
+MASS_POWER = 3.57  # kayalık gezegenin kütlesi, yarıçapının bu kuvvetiyle büyür (Parviainen ve ark. 2024)
 SMALLEST_MASS = 0.027  # bundan hafif gezegen atmosferini sıvı su oluşamadan yitirir (Arnscheidt ve ark. 2019)
 TEFF_ERROR, RADIUS_ERROR, MASS_ERROR = 122.0, 0.04, 0.03  # yıldızın: TESS kataloğu (arXiv:1905.10694), Mann ve ark. (arXiv:1501.01635)
 ROCKY_MASS_ERROR = 0.25  # kayalık gezegenin yarıçaptan tahmin edilen kütlesindeki göreli hata (varsayım)
@@ -62,6 +65,7 @@ BAND = np.linspace(600e-9, 1000e-9, 81)  # TESS'in gördüğü dalga boyları, d
 
 ECCENTRICITY_LIMIT = 0.6  # Bolmont ve ark. 2016 (arXiv:1604.06091), Güneş benzeri yıldız için
 DRAWS = 4000
+WHOLE, TOGETHER = 0.001, 0.05  # aynı gezegenin iki satırında periyotların oranı tam sayıdan, transit anları (gün) birbirinden en çok bu kadar ayrılır
 
 
 def zone(limit, teff):
@@ -70,8 +74,8 @@ def zone(limit, teff):
 
 
 def rocky_mass(radius):
-    """Kayalık bir gezegenin kütlesi (Dünya = 1), küçük yıldızların gezegenlerinden (Parviainen ve ark. 2024)."""
-    return 0.98 * radius**3.57
+    """Kayalık bir gezegenin kütlesi (Dünya = 1), küçük yıldızların gezegenlerinden."""
+    return 0.98 * radius**MASS_POWER
 
 
 def retention(mass, radius, star, light):
@@ -116,7 +120,10 @@ def assess(star, period, hours, radius, radius_error, mass=np.nan, mass_error=np
     if measured or radius < ROCKY_RADIUS:  # kütlesi ölçülmemiş, büyük olasılıkla kayalık olmayan gezegende kütle tahmin edilemez
         value, spread = retention(row["mass"], radius, star, light)
         relative = mass_error if measured and np.isfinite(mass_error) else ROCKY_MASS_ERROR
-        error = np.hypot(np.hypot(RETENTION_ERROR, spread), 2 * np.log10(1 + relative))
+        # Pay, kütle / yarıçap oranının karesiyle büyür. Kütle yarıçaptan tahmin edildiyse yarıçapın hatası ona da geçer
+        power = 2 if measured else 2 * (MASS_POWER - 1)
+        size = power * np.hypot(radius_error, RADIUS_ERROR) / np.log(10)
+        error = np.linalg.norm([RETENTION_ERROR, spread, 2 * np.log10(1 + relative), size])
         row["retention"], row["atmosphere"] = value, "tutabilir" if value > error else "kaçmış olabilir" if value < -error else "belirsiz"
     else:
         row["mass"] = np.nan
@@ -188,12 +195,29 @@ def _star_flares(job):
     return dict(tic=int(star["tic"]), days=days, strong=int((energy >= FLARE_ENERGY).sum()), strongest=energy.max(initial=0.0))
 
 
+def outdated(row, known):
+    """NASA'nın aday listesindeki (TOI) bu satır, yayımlanmış bir gezegenin eski, tam katı çıkmış periyodu mu?
+
+    Transitler aynı ana düşmüyorsa satır kalır: periyotları birbirinin katına yakın gerçek gezegen çiftleri de var.
+    """
+    if not re.fullmatch(r"TOI-\d+\.\d+", row.name):  # "TOI-700.01 = TOI-700 c" iki listede de var demektir
+        return False
+    for s in known[(known.tic == row.tic) & (known.kind == "planet")].itertuples():
+        fast, slow = sorted((s.period, row.period))
+        whole = round(slow / fast) > 1 and abs(slow / fast - round(slow / fast)) < WHOLE
+        published = s.name.split(" = ")[-1]
+        if whole and not re.fullmatch(r"TOI-\d+\.\d+", published) and abs((row.t0 - s.t0 + fast / 2) % fast - fast / 2) < TOGETHER:
+            return True
+    return False
+
+
 def signals_to_assess():
     """Bilinen gezegen ve adaylar, ardından incelemeyi geçen yeni sinyaller. Aynı sinyal iki listede varsa bir kez alınır."""
     (stars, known), (host_stars, host_known) = load_tables(), load_tables(HOSTS)
     stars = pd.concat([stars, host_stars]).drop_duplicates("tic").set_index("tic", drop=False)
     known = pd.concat([known, host_known]).drop_duplicates(["tic", "name"])
     known = known[(known.kind != "false") & (known.period > 0)].rename(columns={"planet_radius": "radius"}).assign(snr=np.nan)
+    known = known[[not outdated(row, known) for row in known.itertuples()]]
     found = pd.concat([pd.read_csv(RESULTS / name) for name in ("hosts.csv", "vetted.csv")])
     found = found[found.verdict == NEW].assign(kind="new", name="")
     table = pd.concat([known, found])[["tic", "name", "kind", "period", "hours", "radius", "snr"]].reset_index(drop=True)
@@ -206,7 +230,7 @@ def signals_to_assess():
 def prepare(stars, table):
     """Gezegenlerin ölçülmüş kütlelerini ve yıldızların parlamalarını data/habitability içine yazar."""
     FOLDER.mkdir(exist_ok=True)
-    names = "tic_id,pl_name,pl_orbper,pl_rade,pl_radeerr1,pl_radeerr2,pl_bmasse,pl_bmasseerr1,pl_bmasseerr2,pl_bmassprov,pl_orbeccen"
+    names = "tic_id,pl_name,pl_orbper,pl_rade,pl_radeerr1,pl_radeerr2,pl_bmasse,pl_bmasseerr1,pl_bmasseerr2,pl_bmassprov,pl_orbeccen,pl_orbeccenlim"
     planets = query(f"select {names} from pscomppars where tran_flag=1")
     planets["tic"] = pd.to_numeric(planets.tic_id.str.replace("TIC ", ""), errors="coerce")
     planets = planets[planets.tic.isin(table.tic)].astype({"tic": np.int64})
@@ -214,7 +238,8 @@ def prepare(stars, table):
     measured = planets.pl_bmassprov.isin(["Mass", "Msini", "Msin(i)/sin(i)"]) & (error("pl_bmasse") > 0)  # yalnızca üst sınırı olan kütle ölçüm sayılmaz
     pd.DataFrame(dict(
         tic=planets.tic, name=planets.pl_name, period=planets.pl_orbper, radius=planets.pl_rade, radius_error=error("pl_rade"),
-        mass=planets.pl_bmasse.where(measured), mass_error=error("pl_bmasse").where(measured), eccentricity=planets.pl_orbeccen,
+        mass=planets.pl_bmasse.where(measured), mass_error=error("pl_bmasse").where(measured),
+        eccentricity=planets.pl_orbeccen.where(planets.pl_orbeccenlim != 1),  # üst sınır da ölçüm değil
     )).sort_values(["tic", "period"]).to_csv(FOLDER / "planets.csv", index=False, float_format="%.6g")
 
     files = pd.concat([pd.read_csv(folder / "files.csv") for folder in (DATA, HOSTS)]).drop_duplicates(["tic", "sector"])
