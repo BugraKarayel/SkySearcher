@@ -14,6 +14,7 @@ olsaydı en az üç transiti ve en az 7 sinyal/gürültüsü olacaksa taranır.
 import io
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -51,12 +52,25 @@ LIMB = (
     (0.079, 0.065, 0.049, 0.037, 0.026, 0.010, 0.009, 0.016, 0.007, -0.013, -0.025, -0.058),
 )
 
+LONGEST_WAIT = 30  # sunucu daha uzununu istese de iki deneme arasında en çok bu kadar saniye beklenir
+
 _local = threading.local()
 
 
+def waiting(error, turn):
+    """Yeniden denemeden önce beklenecek süre: 1, 2, 4, 8... saniye. Sunucu Retry-After ile bir süre isterse o."""
+    asked = "" if error.response is None else error.response.headers.get("Retry-After", "")
+    return min(int(asked) if asked.isdecimal() else 2**turn, LONGEST_WAIT)
+
+
+def not_found(error):
+    """Arşiv dosyanın olmadığını mı söyledi? Öteki hatalar geçicidir, yeniden denemeye değer."""
+    return isinstance(error, requests.HTTPError) and error.response is not None and error.response.status_code == 404
+
+
 def get(url, headers=None, tries=5):
-    """İndirir. Her iş parçacığı kendi bağlantısını açık tutar, kopan indirme yeniden denenir."""
-    for left in reversed(range(tries)):
+    """İndirir. Her iş parçacığı kendi bağlantısını açık tutar, kopan indirme giderek uzayan aralarla yeniden denenir."""
+    for turn in range(tries):
         try:
             if getattr(_local, "session", None) is None:
                 _local.session = requests.Session()
@@ -65,9 +79,9 @@ def get(url, headers=None, tries=5):
             return reply.content
         except requests.RequestException as error:
             _local.session = None
-            missing = error.response is not None and error.response.status_code == 404
-            if missing or not left:
+            if not_found(error) or turn == tries - 1:
                 raise
+            time.sleep(waiting(error, turn))
 
 
 def query(sql):

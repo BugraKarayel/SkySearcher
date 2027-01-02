@@ -144,6 +144,15 @@ cd tess                         deponun bu klasöründe çalış
 python -m venv .venv
 .venv\Scripts\activate          (Linux ve macOS: source .venv/bin/activate)
 pip install -r requirements.txt
+python -m skysearcher.scan 150428135    ilk deneme: TOI-700'ün eğrisini indirir ve tarar
+```
+
+Bu komut yalnızca bir yıldızın 37 sektörünü indirir (diskte 1 MB) ve bulduğu beş sinyali ekrana yazar. Dördü bilinen gezegenlerdir:
+16,05, 9,98, 37,42 ve 27,81 günlük periyotlarla TOI-700 c, b, d ve e. Beşinciyi ağ gezegene benzetmez (`accepted` sütunu `False`).
+
+Testler, C++ çekirdeği ve bütün yıldızlar:
+
+```
 python -m pytest                veri indirmeden çalışır
 python -m skysearcher.build     C++ çekirdeğini derler (Windows'ta önce: pip install ziglang)
 python -m skysearcher.prepare   ışık eğrilerini indirir: 90.511 dosya, diskte 2,4 GB
@@ -153,10 +162,13 @@ python -m skysearcher.prepare   ışık eğrilerini indirir: 90.511 dosya, diskt
 saklanmaz, her yıldızın yalnızca 10 dakikalık ortalamaları diske yazılır. Yalnızca sınavdaki yıldızları
 indirmek için `--exam` ekle. `data/raw` klasörün önceki sürümden kaldıysa sil ve yeniden indir, yoksa tam kare verisi eksik kalır.
 
+İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. Yine inmezse
+yıldız eksik haliyle saklanmaz, komut 1 koduyla biter ve sonraki çalıştırmada o yıldız yeniden indirilir. Arşivde olmayan sektör yazılır ve atlanır.
+
 ## Kullanım
 
 ```
-python -m skysearcher.scan 150428135          TOI-700: d ve e gezegenlerini bulur
+python -m skysearcher.scan 150428135          numarası verilen yıldızlar, eğrisi yoksa indirilir
 python -m skysearcher.scan --all --limit 0    listedeki bütün yıldızlar
 python -m skysearcher.vet                     bulunanları inceler, sonuç results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
@@ -174,6 +186,9 @@ python -m skysearcher.real                    ağı bu gerçek sinyallerde sına
 python -m skysearcher.real --centroid --out results/real_centroid.csv     ağdan sonra ışığın azaldığı yere de bakar
 python -m skysearcher.figures                 şekilleri çizer
 ```
+
+`scan` sonucu ekrana yazar. `results/candidates.csv` dosyasını yalnızca `--all` ile, listedeki bütün yıldızların eğrisi yerindeyse değiştirir,
+çünkü `vet`, `hosts` ve `figures` bu dosyayı okur. Başka bir dosyaya yazmak için `--out` ekle. Eğrisi olmayan yıldızlar taranmaz ve bildirilir.
 
 ## Kepler sürümünden farkı
 

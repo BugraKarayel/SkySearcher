@@ -147,6 +147,15 @@ cd tess                         work inside this folder of the repository
 python -m venv .venv
 source .venv/bin/activate       (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt
+python -m skysearcher.scan 150428135    first try: downloads the curve of TOI-700 and searches it
+```
+
+This command downloads the 37 sectors of a single star (1 MB on disk) and prints the five signals it finds. Four are known planets:
+TOI-700 c, b, d and e, with periods of 16.05, 9.98, 37.42 and 27.81 days. The network does not find the fifth planet-like (`accepted` is `False`).
+
+The tests, the C++ core and all the stars:
+
+```
 python -m pytest                needs no download
 python -m skysearcher.build     compiles the C++ core (on Windows first: pip install ziglang)
 python -m skysearcher.prepare   downloads the light curves: 90,511 files, 2.4 GB on disk
@@ -156,8 +165,12 @@ python -m skysearcher.prepare   downloads the light curves: 90,511 files, 2.4 GB
 to download only the exam stars. If `data/raw` is left over from the previous version, delete it and download again, otherwise the
 full-frame data will be missing.
 
+If the download is interrupted, the same command continues where it stopped. A file that does not arrive is requested five times, with growing
+pauses. If it still fails, the star is not stored incomplete: the command ends with exit code 1 and the next run downloads that star again. A sector
+that is not in the archive is reported and skipped.
+
 ```
-python -m skysearcher.scan 150428135          TOI-700: finds planets d and e
+python -m skysearcher.scan 150428135          the given stars, downloaded first if needed
 python -m skysearcher.scan --all --limit 0    every star in the list
 python -m skysearcher.vet                     vets the signals, writes results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 tests a signal on data the search did not use
@@ -175,6 +188,9 @@ python -m skysearcher.real                    tests the network on those signals
 python -m skysearcher.real --centroid --out results/real_centroid.csv     also checks where the light drops
 python -m skysearcher.figures                 draws the figures
 ```
+
+`scan` prints its result. It replaces `results/candidates.csv` only with `--all`, and only if the curves of all listed stars are there,
+because `vet`, `hosts` and `figures` read that file. Add `--out` to write to another file. Stars without a curve are not searched, and this is reported.
 
 ## What changed from Kepler
 

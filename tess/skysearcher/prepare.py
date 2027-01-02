@@ -7,7 +7,8 @@
 
 Yıldızın 2 dakikalık ölçümü olmayan sektörlerde tam kare görüntülerden çıkarılan eğri indirilir. Yıldız listesi
 yeniden kurulduysa ardından `python -m skysearcher.shared` çalıştırılmalıdır. FITS dosyaları diske yazılmaz, bellekte küçültülür. Yarıda kesilirse yeniden çalıştırmak kaldığı
-yerden devam eder.
+yerden devam eder. Bir sektörü inemeyen yıldız eksik haliyle saklanmaz, sonraki çalıştırmada yeniden indirilir ve program 1 koduyla
+biter. Arşivde hiç olmayan (404) sektör ise yıldızın kalanını engellemez.
 """
 import argparse
 import os
@@ -18,29 +19,43 @@ import numpy as np
 import pandas as pd
 
 from .cases import DATA, load_tables, raw_path
-from .catalog import add_final, add_final2, add_final3, add_final4, file_url, full_frame, get, select
+from .catalog import add_final, add_final2, add_final3, add_final4, file_url, full_frame, get, not_found, select
 from .lightcurve import join_sectors, read_sector
 
 
 def _store(job):
-    """Bir grup yıldızı indirir. İndirme iş parçacıklarında, hesap bu sürecin çekirdeğinde yapılır."""
+    """Bir grup yıldızı indirir: saklanan yıldız sayısı, arşivde olmayan sektörler ve hatalar.
+
+    İndirme iş parçacıklarında, hesap bu sürecin çekirdeğinde yapılır.
+    """
     group, data = job
-    failures = []
+    stored, absent, failures = 0, [], []
+    lost = set()  # bir sektörü inemeyen yıldızlar: saklanmayacakları için kalan sektörleri de istenmez
 
     def one(row):
+        if row["tic"] in lost:
+            return None, None
         try:
             return get(file_url(row["tic"], row["sector"], row["start"], row["code"])), None
-        except Exception as error:  # eksik bir sektör yıldızın kalanını engellemesin
-            return None, repr(error)[:120]
+        except Exception as error:  # bir yıldızın hatası ötekileri engellemesin
+            if not not_found(error):
+                lost.add(row["tic"])
+            return None, error
 
     with ThreadPoolExecutor(12) as pool:
         for tic, rows in group:
             sectors = {}
             for row, (content, error) in zip(rows, pool.map(one, rows)):
+                try:
+                    if content is not None:
+                        sectors[row["sector"]] = read_sector(content)
+                except Exception as broken:  # inen dosya bozuk
+                    lost.add(tic)
+                    error = broken
                 if error:
-                    failures.append((tic, row["sector"], error))
-                    continue
-                sectors[row["sector"]] = read_sector(content)
+                    (absent if not_found(error) else failures).append((tic, row["sector"], repr(error)[:120]))
+            if tic in lost:
+                continue
             try:
                 lc = join_sectors(sectors)
             except ValueError as error:
@@ -50,26 +65,39 @@ def _store(job):
             draft = path.with_suffix(".tmp.npz")
             np.savez_compressed(draft, time=lc.time, flux=lc.flux.astype(np.float32), segment=lc.segment.astype(np.int16))
             draft.replace(path)  # yarım dosya kalmasın
-    return len(group), failures
+            stored += 1
+    return stored, absent, failures
 
 
 def download(stars, data=DATA):
-    """`data` klasöründeki files.csv'ye göre yıldızların eğrilerini data/raw içine indirir. Hazır olanları atlar."""
+    """`data` klasöründeki files.csv'ye göre yıldızların eğrilerini data/raw içine indirir. Hazır olanları atlar.
+
+    Hataları (yıldız, sektör, açıklama) listesi olarak döndürür. Sektör 0, yıldızın bütününü gösterir.
+    """
     raw_path(0, data).parent.mkdir(parents=True, exist_ok=True)
     wanted = [tic for tic in stars.tic if not raw_path(tic, data).exists()]
     files = pd.read_csv(data / "files.csv")
     rows = {tic: part.to_dict("records") for tic, part in files[files.tic.isin(wanted)].groupby("tic")}
+    if len(rows) < len(wanted):
+        print(f"{len(wanted) - len(rows)} yıldızın dosya listesinde hiç dosyası yok, atlandı")
+        wanted = [tic for tic in wanted if tic in rows]
     jobs = [([(tic, rows[tic]) for tic in wanted[i : i + 10]], data) for i in range(0, len(wanted), 10)]
-    done, failures = 0, []
+    done, absent, failures = 0, [], []
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         for i, future in enumerate(as_completed([pool.submit(_store, job) for job in jobs]), 1):
-            count, failed = future.result()
+            count, gone, failed = future.result()
             done += count
+            absent += gone
             failures += failed
             if i % 10 == 0 or i == len(jobs):
                 print(f"{done}/{len(wanted)} yıldız hazır", flush=True)
+    for sector in absent:
+        print("Arşivde yok:", *sector)
     for failure in failures:
         print("İnmedi:", *failure)
+    if failures:
+        print("İnmeyen yıldızlar saklanmadı. Aynı komut yalnızca onları yeniden indirir.")
+    return failures
 
 
 def main():
@@ -91,7 +119,7 @@ def main():
     stars, _ = load_tables(args.data)
     if args.exam:
         stars = stars[stars.group != ""]
-    download(stars, args.data)
+    raise SystemExit(bool(download(stars, args.data)))
 
 
 if __name__ == "__main__":

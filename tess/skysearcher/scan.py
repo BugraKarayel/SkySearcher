@@ -5,7 +5,8 @@
     python -m skysearcher.scan --all                 # listedeki bütün yıldızlar
     python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_candidates.csv   # ikinci taramanın yıldızları
 
-Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Sonuç results/candidates.csv dosyasına da yazılır. `binary` ve
+Numara, TESS'in yıldız kataloğundaki TIC numarasıdır. Numarası verilen yıldızın eğrisi yoksa indirilir. Sonuç ekrana yazılır. Ana setin
+tamamı (--all) tarandığında results/candidates.csv dosyasına, --out verildiğinde o dosyaya da yazılır. `binary` ve
 `noise` derin öğrenme ağının cevaplarıdır (`network.py`), `accepted` ise ağa göre gezegene benzeyip benzemediği.
 C++ çekirdeği derlenmişse (python -m skysearcher.build) o kullanılır ve yıldızlar işlemcinin bütün
 çekirdeklerine paylaştırılır. Derlenmemişse aynı işi Python sürümü yapar.
@@ -25,6 +26,10 @@ from .catalog import HABITABLE, insolation_at
 from .light import light
 from .lightcurve import clean
 from .network import SCORE_LIMIT
+from .prepare import download
+
+
+RESULT = Path("results/candidates.csv")  # ana setin sonucu. vet, hosts ve figures bunu okur, o yüzden eksik bir tarama üzerine yazmaz
 
 
 def describe(candidate, star):
@@ -72,24 +77,43 @@ def main():
     parser.add_argument("--limit", type=float, default=SCORE_LIMIT, help="listeye girecek en düşük puan")
     parser.add_argument("--workers", type=int, help="kullanılacak çekirdek sayısı (varsayılan: hepsi)")
     parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
-    parser.add_argument("--out", default="results/candidates.csv")
+    parser.add_argument("--out", type=Path, help="sonuç dosyası (ana setin --all taramasında varsayılan: results/candidates.csv)")
     args = parser.parse_args()
 
     stars, _ = load_tables(args.data)
     wanted = stars.scan if args.all else stars.tic.isin(args.tics) | (stars.group == (args.group or "-"))
     for tic in set(args.tics) - set(stars.tic):
         print(f"{tic}: yıldız listesinde yok, atlandı")
-    stars = stars[wanted & stars.tic.map(lambda tic: raw_path(tic, args.data).exists())].to_dict("records")
+    stars = stars[wanted]
+    asked = stars[stars.tic.isin(args.tics)]
+    has_curve = lambda tic: raw_path(tic, args.data).exists()
+    if not all(map(has_curve, asked.tic)):
+        download(asked, args.data)
+    there = stars.tic.map(has_curve).astype(bool)
+    missing = stars.tic[~there]
+    if len(missing):
+        names = f" ({', '.join(map(str, missing))})" if len(missing) <= 10 else ""
+        print(f"{len(missing)} yıldızın eğrisi yok, taranmadı{names}. Eğrileri `python -m skysearcher.prepare` indirir.")
+    out = args.out
+    if args.all and not out and (len(missing) or args.data.resolve() != DATA):
+        print(f"Ana setin tamamı taranmadığı için {RESULT} dosyasına yazılmayacak. Başka bir dosyaya yazmak için --out ver.")
+    elif args.all and not out:
+        out = RESULT
+    stars = stars[there].to_dict("records")
     rows, start = [], time.time()
     for star, candidates in search_many(stars, args.workers, args.data):
         rows += [describe(c, star) for c in candidates if c.score > args.limit]
     seconds = time.time() - start
     table = pd.DataFrame(rows)
-    Path(args.out).parent.mkdir(exist_ok=True)
-    table.to_csv(args.out, index=False)
-    print(f"{len(stars)} yıldız {seconds:.0f} saniyede tarandı, {len(table)} aday var: {args.out}")
-    if 0 < len(table) <= 40:
+    print(f"{len(stars)} yıldız {seconds:.0f} saniyede tarandı, {len(table)} aday var" + (f": {out}" if out and rows else ""))
+    if out and rows:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        table.to_csv(out, index=False)
+    elif out:
+        print(f"Yazacak aday yok, {out} değiştirilmedi")
+    if rows and (not out or len(table) <= 40):
         print(table.to_string(index=False))
+    raise SystemExit(bool(missing.isin(args.tics).any() or not stars))
 
 
 if __name__ == "__main__":
