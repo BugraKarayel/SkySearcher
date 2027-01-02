@@ -130,8 +130,10 @@ POINTS_3H = round(3 / 24 / EXPOSURE_DAYS)  # üç saatte altı ölçüm
 
 
 def noise_3h(flux):
-    """Üç saatlik ortalamaların dağılımı: bir transit süresince kalan gürültü."""
+    """Üç saatlik ortalamaların dağılımı: bir transit süresince kalan gürültü. Üç saatlik ölçüm yoksa 0."""
     usable = len(flux) // POINTS_3H * POINTS_3H
+    if not usable:
+        return 0.0
     return robust_sigma(flux[:usable].reshape(-1, POINTS_3H).mean(1))
 
 
@@ -145,9 +147,13 @@ def _flatten(lc, window, clip, min_length, trim):
         step = max(1, int(window / EXPOSURE_DAYS / 12))
         flat = flux / _trend(time, flux, window / 2, step)
         sigma = robust_sigma(flat)
+        if sigma < 1e-9:  # değişmeyen parlaklık: kalan fark yuvarlama hatasıdır, gürültü ölçülemez
+            continue
         keep = (flat < 1 + clip * sigma) & (time >= time[0] + trim[0]) & (time <= time[-1] - trim[1])
         count = keep.sum()
         parts.append((time[keep], flat[keep], np.full(count, number), np.full(count, sigma)))
+    if not parts:
+        return LightCurve(lc.time[:0], lc.flux[:0], lc.segment[:0], lc.flux[:0])
     return LightCurve(*(np.concatenate(column) for column in zip(*parts)))
 
 
@@ -237,6 +243,9 @@ def _flatten_best(lc, windows, clip, min_length, trim):
     best, best_noise, red = None, np.inf, 1.0
     for window in windows:
         flat = _flatten(lc, window, clip, min_length, trim)
+        if not len(flat.time):
+            best = best or flat  # kullanılabilir parça yoksa sonuç boş eğridir
+            continue
         noise = noise_3h(flat.flux) / (1 - 0.47 / window)
         if noise < best_noise:
             best, best_noise = flat, noise
@@ -265,6 +274,8 @@ def clean(lc, windows=(3.0, 2.0, 1.25, 0.8), clip=4.0, min_length=1.0, trim=(0.3
     `error`, noktadan noktaya dağılımın yıldızın üç saatlik gürültüsüne göre büyütülmüş
     halidir. Yavaş (kırmızı) gürültü ortalama alınca azalmaz, bunu saymayan bir arama
     oynak yıldızlarda sahte gezegen bulur.
+
+    Bir günden uzun parçası olmayan veya parlaklığı hiç değişmeyen eğride sonuç boştur.
     """
     best, noise, red = _flatten_best(lc, windows, clip, min_length, trim)
     if red > RESTLESS:
