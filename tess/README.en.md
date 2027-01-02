@@ -75,6 +75,63 @@ up neither in new QLP data nor in our own measurement from the raw images.
 All signals are in `results/new_vetted.csv`. `reached` and `scrambles` say in how many of how many scrambles the same evidence was reached, the `qlp_` columns hold the
 QLP measurements and `announced` names who published the signal before. Scrambling stopped once the rate was clearly heading above 1%.
 
+## Test on sectors the search never used
+
+`heldout.py` tests the 55 weak signals that passed vetting in the two scans on full-frame sectors the search never saw. The light curves of sectors 82 to 86 are in NASA's
+[archive itself](https://archive.stsci.edu/hlsps/tess-spoc/). Sectors 80 and 81 are missing from the file list of the second scan. 15 of the 55 stars have such data, 33 light
+curves in all. The other 40 signals could not be tested.
+
+There are two questions. Is the dip also in the new sector, at the time predicted from the old data alone? Does the same search, with no setting changed, still find and accept the
+signal when the new sectors are added? "Random" is the share of random start times that give a dip at least as clear. Depths are in parts per million:
+
+| Star | Period | New sectors | New transits | Expected | Measured | Random | Score, old → new | Outcome |
+|---|---|---|---|---|---|---|---|---|
+| TIC 417732194 | 5.31 d | 86 | 2 | 2,262 | 2,489 ± 631 | 0.0% | 11.7 → 11.7 | **supported** |
+| TIC 198207255 | 8.99 d | 82, 83 | 6 | 2,920 | 4,556 ± 1,420 | 0.4% | 11.3 → 11.0 | **supported**, borderline |
+| TIC 350733750 | 30.11 d | 80, 81 | 2 | 915 | 1,525 ± 381 | 0.0% | 10.6 → 11.8 | **supported** |
+| TIC 229455248 | 7.54 d | 80, 81, 84, 85 | 11 | 10,494 | 3,330 ± 2,294 | 8.9% | 10.5 → not found | undecided |
+| TIC 233128986 | 22.55 d | 83 | 1 | 687 | -329 ± 579 | 73.2% | 10.5 → not found | undecided |
+| TIC 26432942 | 10.39 d | 86 | 1 | 575 | 570 ± 275 | 1.8% | 10.2 → 11.0 | undecided |
+| TIC 233053168 | 5.28 d | 82, 83 | 9 | 1,269 | -24 ± 760 | 51.8% | 10.2 → 10.0, rejected | undecided |
+| TIC 219773728 | 6.60 d | 80, 81, 82, 83, 84, 85, 86 | 24 | 4,854 | 905 ± 1,278 | 21.4% | 10.2 → not found | undecided |
+| TIC 441723800 | 10.30 d | 82 | 2 | 2,937 | 1,242 ± 2,961 | 35.8% | 10.0 → 8.9, rejected | undecided |
+| TIC 428888136 | 4.17 d | 86 | 2 | 1,244 | -154 ± 915 | 51.4% | 9.8 → not found | undecided |
+| TIC 462619597 | 56.37 d | 80, 81, 82, 83, 86 | 2 | 1,080 | -168 ± 428 | 65.0% | 9.7 → not found | expected dip missing |
+| TIC 103348849 | 21.10 d | 86 | 1 | 446 | 73 ± 128 | 31.7% | 9.2 → not found | undecided |
+| TIC 230091879 | 133.11 d | 80, 81, 83 | 0 | - | - | - | 13.3 → 13.8 | no new transit |
+| TIC 118391363 | 25.94 d | 85 | 0 | - | - | - | 12.1 → 10.6 | no new transit |
+| TIC 456908559 | 48.72 d | 84 | 0 | - | - | - | 11.3 → not found | no new transit |
+
+"Supported" needs a chance below 0.05 / 12, or 0.42%, both from the measurement error and from random times, because 12 signals were tested at once.
+A random share of 0.0% in the table means none of the 4,000 times tried. The rule was written before the
+result tables were made, but measurements of most of these signals had been seen while the method was being tried. So this is not a blind test. The same rule was applied to known planets and
+to synthetic planets added to the same stars. The synthetic planets were accepted on the old data with scores of 9.2 to 11.6. A "ghost" is the same synthetic planet added to the old
+data only, so a signal that does not repeat:
+
+| | Signals | Known planets | Synthetic planets | Ghosts |
+|---|---|---|---|---|
+| With a new transit measured | 12 | 12 | 74 | 74 |
+| Supported | 3, 25% (5-57%) | 12, 100% (74-100%) | 26, 35% (24-47%) | 0, 0% (0-5%) |
+| Expected dip missing | 1, 8% (0-38%) | 0, 0% (0-26%) | 2, 3% (0-9%) | 23, 31% (21-43%) |
+| Still accepted with the new sectors | 4, 33% (10-65%) | 12, 100% (74-100%) | 65, 88% (78-94%) | 37, 50% (38-62%) |
+| Depth / expected, all together | 0.50 ± 0.11 | 1.03 ± 0.03 | 0.98 ± 0.05 | -0.02 ± 0.05 |
+
+- **Not all of the list is real.** If all were real planets, about 11 of the 12 would still be accepted. 4 are. The evidence of the
+  synthetic planets in the old data is a little stronger, but among the 44 with evidence below 14 the rate is still 84%. The combined depth of the dips is also half of what is
+  expected (this ratio was not in the rule, it was computed afterwards).
+- **None is confirmed.** In the three supported signals the dip repeats, but so does a binary star. Where the light drops was not measured in these sectors. Others had announced
+  TIC 417732194 and TIC 350733750 before.
+- **TIC 198207255 is borderline.** Its share is 0.40% and the limit is 0.42%. With 40,000 random times the share is still 0.38%. With 14 signals tested it would not have passed.
+- **The dip of TIC 350733750 is less clear in the QLP curve.** The same two transits give 693 ± 365 there, with a random share of 7.4%.
+- **For weak signals this test often cannot decide.** Only 35% of the synthetic planets were supported as well, because 62% of them have only one or two new transits. So "undecided" is not a rejection.
+- **Being accepted again is not evidence by itself.** Half of the ghosts are still accepted too: the dips in the old data carry the score. The opposite
+  happens too: TIC 456908559 has no new transit, yet the search no longer finds it with the new sector. For the same reason this rate does not tell well
+  how many signals are real: 37% (14-69%) if every false one drops out, 0% (0-31%) if false ones behave like ghosts. The depth test is therefore the main measure.
+- The known planets are stronger than the signals in this list (old scores 13.6 to 45.6). They show that the method finds the right times, not how well it works on weak signals.
+
+The results are in `results/heldout.csv` and the controls in `results/heldout_controls.csv`. `expected` is the depth after removing the part likely to be missed because of the timing error,
+`timing_hours` is that error, and `table_share` is the random share with the period from the table, without refitting. The search, the file lists and the published tables did not change.
+
 ## Deep search of stars with a known planet
 
 `hosts.py` looks for a second planet around 180 cool dwarfs that have a planet or candidate in NASA's lists. 59 of them were not in the first scan. The positions of
@@ -135,6 +192,7 @@ known planets very close to their stars. "Probability" is the chance that light 
 
 - **None of the five new signals is proven.** In the QLP curve the dips of TIC 288953054 and TIC 207492082 are less than half as deep, while known planets show 0.86 times
   the depth (median). Others have also announced the TOI-406 and TIC 118391363 signals. Only TIC 233128986 has new data, and not enough to decide.
+  With the [new sector](#test-on-sectors-the-search-never-used) added, the search no longer finds it.
 - **The atmosphere is the hardest condition.** Only 4 of the 159 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
   long time when young. The theory is not tested yet, so this estimate rejects nothing.
 - **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
@@ -165,6 +223,8 @@ python -m skysearcher.prepare --data data/new      downloads the stars of the se
 python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_candidates.csv
 python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
 python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
+python -m skysearcher.heldout --prepare       download the curves needed to test the weak signals
+python -m skysearcher.heldout                 test them on sectors the search never used (16 minutes on 2 cores)
 python -m skysearcher.hosts --prepare         download the curves of the 180 stars with a known planet
 python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
 python -m skysearcher.habitability            assesses the signals for habitability, writes results/habitability.csv
@@ -423,7 +483,8 @@ It worked well when the target itself was the binary, but let most neighbouring 
 - At least three transits are needed. A planet with only two measured transits is not listed, however strong its signal is.
 - On sparsely observed stars, multiples of the period can be impossible to tell apart.
 - Most scanned stars have 2-minute data in at least one sector. Of the millions of stars in the full-frame images, only 1,597 without such data were searched.
-- Full-frame light curves come from sectors 27 to 81. Older ones were taken every 30 minutes, newer ones are not in the public copy yet.
+- The first scan takes full-frame light curves from sectors 27 to 81, the second from 27 to 79: its file list lacks 80 and 81. Older ones were taken every 30 minutes. Sectors 82 to 86
+  are not in the Amazon copy but are in the archive itself. They were not searched, only used in the [test](#test-on-sectors-the-search-never-used).
 
 ## Data, references and license
 
