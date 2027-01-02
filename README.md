@@ -55,6 +55,8 @@ python -m skysearcher.build     çekirdeği bu bilgisayarın işlemcisine göre 
 python -m skysearcher.speed     Python ve C++ sürümlerini bu bilgisayarda karşılaştırır
 ```
 
+`cpp/` klasöründeki kod çekirdek derlendikten sonra değiştiyse program bunu söyler. O zaman çekirdeği yeniden derle.
+
 ## Set
 
 Kepler'in gözlediği 5.496 soğuk cüceden (4.200 K altı) seçilen 377 yıldız. Liste `data/stars.csv`
@@ -265,7 +267,7 @@ eklendikten sonra 682 `dev` ve `tune` örneğinin 681'inde iki sürüm aynı ada
 İkinci sınav C++ sürümüyle yapıldı.
 
 Testler her değişiklikte GitHub'da hem Linux hem Windows makinesinde çalışır ve orada derlenen çekirdeği Python
-sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
+sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Çekirdek orada derlenemezse testler geçmiş sayılmaz. Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
 
 ### Bilinen zayıflıkları
 

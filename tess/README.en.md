@@ -169,6 +169,8 @@ If the download is interrupted, the same command continues where it stopped. A f
 pauses. If it still fails, the star is not stored incomplete: the command ends with exit code 1 and the next run downloads that star again. A sector
 that is not in the archive is reported and skipped.
 
+If the code in `cpp/` has changed since the core was built, the program says so. Build the core again then.
+
 ```
 python -m skysearcher.scan 150428135          the given stars, downloaded first if needed
 python -m skysearcher.scan --all --limit 0    every star in the list

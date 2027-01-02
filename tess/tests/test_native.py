@@ -1,4 +1,7 @@
 """C++ çekirdeği Python sürümüyle aynı sonucu veriyor mu? Derleyici yoksa atlanır."""
+import shutil
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -46,6 +49,20 @@ def test_search_is_the_same():
     for lc in (planets, sparse, *map(clean, (eclipsing, glitch, pulsating, *pairs))):
         assert_same(native.light(lc, RANGED), light(lc, RANGED))
     assert native.light(planets, RANGED)  # karşılaştırma boş listelerle geçmiş olmasın
+
+
+def test_outdated_core_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(native, "_loaded", None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        native.library()  # kaynak kod derlendiği gibi duruyor
+    shutil.copytree(native.SOURCE, tmp_path / "cpp")
+    with open(tmp_path / "cpp" / "clean.cpp", "a") as file:
+        file.write("// yeni satır")
+    monkeypatch.setattr(native, "SOURCE", tmp_path / "cpp")
+    monkeypatch.setattr(native, "_loaded", None)
+    with pytest.warns(UserWarning, match="Yeniden derle"):
+        native.library()
 
 
 @pytest.mark.parametrize("points", (0, 1, 7, 300, 2000))

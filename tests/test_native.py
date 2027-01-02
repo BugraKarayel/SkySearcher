@@ -1,4 +1,8 @@
 """C++ çekirdeği Python sürümüyle aynı sonucu veriyor mu? Derleyici yoksa atlanır."""
+import os
+import shutil
+import warnings
+
 import numpy as np
 import pytest
 
@@ -17,6 +21,8 @@ def compiled(tmp_path_factory):
     try:
         build(target)
     except SystemExit as reason:
+        if os.environ.get("SKYSEARCHER_NEEDS_CORE"):  # GitHub'da verilir: atlanan karşılaştırma başarı sayılmasın
+            pytest.fail(str(reason))
         pytest.skip(str(reason))
     native.LIBRARY, native._loaded = target, None
     yield
@@ -56,6 +62,20 @@ def test_search_is_the_same():
 def test_scan_cleans_and_searches():
     raw = fake_star(4)
     assert_same(native.scan(raw, RANGED), native.light(native.clean(raw), RANGED))
+
+
+def test_outdated_core_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(native, "_loaded", None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        native.library()  # kaynak kod derlendiği gibi duruyor
+    shutil.copytree(native.SOURCE, tmp_path / "cpp")
+    with open(tmp_path / "cpp" / "clean.cpp", "a") as file:
+        file.write("// yeni satır")
+    monkeypatch.setattr(native, "SOURCE", tmp_path / "cpp")
+    monkeypatch.setattr(native, "_loaded", None)
+    with pytest.warns(UserWarning, match="Yeniden derle"):
+        native.library()
 
 
 @pytest.mark.parametrize("points", (0, 1, 7, 300, 2000))

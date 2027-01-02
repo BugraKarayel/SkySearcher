@@ -165,6 +165,8 @@ indirmek için `--exam` ekle. `data/raw` klasörün önceki sürümden kaldıysa
 İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. Yine inmezse
 yıldız eksik haliyle saklanmaz, komut 1 koduyla biter ve sonraki çalıştırmada o yıldız yeniden indirilir. Arşivde olmayan sektör yazılır ve atlanır.
 
+`cpp/` klasöründeki kod çekirdek derlendikten sonra değiştiyse program bunu söyler. O zaman çekirdeği yeniden derle.
+
 ## Kullanım
 
 ```

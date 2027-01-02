@@ -66,7 +66,8 @@ python -m skysearcher.speed     # compares the Python and C++ versions on this c
 ```
 
 On Linux and macOS the build uses the system's `g++` or `clang++`, and falls back to `ziglang` if neither
-exists. The compiled file is tuned to the processor it was built on, so build it again on each computer.
+exists. The compiled file is tuned to the processor it was built on, so build it again on each computer. If the code in `cpp/` has changed
+since the core was built, the program says so. Build the core again then.
 
 `speed` reads real light curves and downloads the ones it needs. To download the whole star set in advance:
 
@@ -183,7 +184,7 @@ the binary-star checks were added, 681 of 682 `dev` and `tune` cases gave the sa
 of the remaining one was right at the threshold (9.2003).
 
 On every change, GitHub runs the tests on both Linux and Windows machines, compiles the core there and compares it with
-the Python version (`.github/workflows/tests.yml`). The Windows build was also tested on 21 stars under Wine.
+the Python version (`.github/workflows/tests.yml`). If the core cannot be compiled there, the tests do not count as passed. The Windows build was also tested on 21 stars under Wine.
 
 ## Star set
 
