@@ -70,7 +70,7 @@ def test_outdated_core_is_reported(monkeypatch, tmp_path):
         warnings.simplefilter("error")
         native.library()  # kaynak kod derlendiği gibi duruyor
     shutil.copytree(native.SOURCE, tmp_path / "cpp")
-    with open(tmp_path / "cpp" / "clean.cpp", "a") as file:
+    with open(tmp_path / "cpp" / "clean.cpp", "a", encoding="utf-8") as file:
         file.write("// yeni satır")
     monkeypatch.setattr(native, "SOURCE", tmp_path / "cpp")
     monkeypatch.setattr(native, "_loaded", None)

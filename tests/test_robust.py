@@ -71,6 +71,7 @@ def test_retries_wait_longer_each_time(monkeypatch):
     assert waits == [1, 7, catalog.LONGEST_WAIT, 8]
 
 
+@pytest.mark.filterwarnings("error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning")  # açık kalan dosya Windows'ta silinemez
 @pytest.mark.parametrize("left", (0, 30, 2000), ids=("boş", "30 bayt", "yarım"))
 def test_damaged_file_is_downloaded_again(archive, tmp_path, left):
     good, path = cases.load_raw(7, tmp_path), tmp_path / "raw" / "000000007.npz"

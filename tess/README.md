@@ -163,7 +163,7 @@ saklanmaz, her yıldızın yalnızca 10 dakikalık ortalamaları diske yazılır
 indirmek için `--exam` ekle. `data/raw` klasörün önceki sürümden kaldıysa sil ve yeniden indir, yoksa tam kare verisi eksik kalır.
 
 İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. Yine inmezse
-yıldız eksik haliyle saklanmaz, komut 1 koduyla biter ve sonraki çalıştırmada o yıldız yeniden indirilir. Arşivde olmayan sektör yazılır ve atlanır.
+yıldız eksik haliyle saklanmaz, komut 1 koduyla biter ve sonraki çalıştırmada o yıldız yeniden indirilir. Arşivde olmayan sektör bildirilir ve atlanır.
 
 `cpp/` klasöründeki kod çekirdek derlendikten sonra değiştiyse program bunu söyler. O zaman çekirdeği yeniden derle.
 

@@ -28,7 +28,6 @@ from .lightcurve import clean
 from .network import SCORE_LIMIT
 from .prepare import download
 
-
 RESULT = Path("results/candidates.csv")  # ana setin sonucu. vet, hosts ve figures bunu okur, o yüzden eksik bir tarama üzerine yazmaz
 
 
@@ -93,7 +92,8 @@ def main():
     missing = stars.tic[~there]
     if len(missing):
         names = f" ({', '.join(map(str, missing))})" if len(missing) <= 10 else ""
-        print(f"{len(missing)} yıldızın eğrisi yok, taranmadı{names}. Eğrileri `python -m skysearcher.prepare` indirir.")
+        folder = "" if args.data.resolve() == DATA else f" --data {args.data}"
+        print(f"{len(missing)} yıldızın eğrisi yok, taranmadı{names}. Eğrileri `python -m skysearcher.prepare{folder}` indirir.")
     out = args.out
     if args.all and not out and (len(missing) or args.data.resolve() != DATA):
         print(f"Ana setin tamamı taranmadığı için {RESULT} dosyasına yazılmayacak. Başka bir dosyaya yazmak için --out ver.")
@@ -110,7 +110,7 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         table.to_csv(out, index=False)
     elif out:
-        print(f"Yazacak aday yok, {out} değiştirilmedi")
+        print(f"Aday yok, {out} dosyasına yazılmadı")
     if rows and (not out or len(table) <= 40):
         print(table.to_string(index=False))
     raise SystemExit(bool(missing.isin(args.tics).any() or not stars))

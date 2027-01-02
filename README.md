@@ -45,7 +45,7 @@ python -m skysearcher.audit     seti NASA kataloğuyla karşılaştırır
 ```
 
 İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. İnmeyen yıldız
-ötekileri durdurmaz, sonda yazılır ve komut 1 koduyla biter. Yarım kalmış veya bozuk bir eğri dosyası silinip yeniden indirilir.
+ötekileri durdurmaz, sonda bildirilir ve komut 1 koduyla biter. Yarım kalmış veya bozuk bir eğri dosyası silinip yeniden indirilir.
 
 C++ çekirdeği isteğe bağlıdır ama taramayı 4-5 kat, çok çekirdekle daha da hızlandırır:
 
@@ -267,7 +267,8 @@ eklendikten sonra 682 `dev` ve `tune` örneğinin 681'inde iki sürüm aynı ada
 İkinci sınav C++ sürümüyle yapıldı.
 
 Testler her değişiklikte GitHub'da hem Linux hem Windows makinesinde çalışır ve orada derlenen çekirdeği Python
-sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Çekirdek orada derlenemezse testler geçmiş sayılmaz. Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
+sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Çekirdek orada derlenemezse testler başarısız olur.
+Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
 
 ### Bilinen zayıflıkları
 

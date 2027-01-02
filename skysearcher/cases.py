@@ -77,7 +77,7 @@ def _fetch(kepid, data, path):
 
 
 def _read(path):
-    with np.load(path) as saved:
+    with open(path, "rb") as file, np.load(file) as saved:  # np.load bozuk dosyayı açık bırakır, Windows açık dosyayı sildirmez
         return LightCurve(saved["time"], saved["flux"].astype(float), saved["segment"].astype(int))
 
 

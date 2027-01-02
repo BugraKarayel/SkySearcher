@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ from skysearcher.cases import raw_path
 from skysearcher.evaluate import Candidate
 from skysearcher.lightcurve import EXPOSURE_DAYS
 
+RESULT = Path("results/candidates.csv")
 FILES = [(tic, sector, 1, 1) for tic in (1, 2) for sector in (5, 6)]
 
 
@@ -129,8 +131,8 @@ def results(archive, monkeypatch):
     """Dolu bir results/candidates.csv ve her yıldızda bir aday bulan sahte arama."""
     data, broken = archive
     monkeypatch.chdir(data)
-    scan.RESULT.parent.mkdir()
-    scan.RESULT.write_text("eski\n")
+    RESULT.parent.mkdir()
+    RESULT.write_text("eski\n")
     monkeypatch.setattr(scan, "DATA", data.resolve())
     monkeypatch.setattr(scan, "search_one", lambda star, data: [Candidate(20.0, 10.0, 1.0, 0.1, 20.0, 1.0, -5.0, -5.0)])
     return data, broken
@@ -138,7 +140,7 @@ def results(archive, monkeypatch):
 
 def test_only_a_full_scan_replaces_the_result_file(results, monkeypatch, capsys):
     data, _ = results
-    old = lambda: scan.RESULT.read_text() == "eski\n"
+    old = lambda: RESULT.read_text() == "eski\n"
     assert run(monkeypatch, scan, "--group", "planet", "--data", data) == 1 and old()
     assert "1 yıldızın eğrisi yok, taranmadı (1)" in capsys.readouterr().out
     assert run(monkeypatch, scan, 1, "--data", data) == 0 and old()  # eğrisi kendiliğinden iner
@@ -151,7 +153,7 @@ def test_only_a_full_scan_replaces_the_result_file(results, monkeypatch, capsys)
         raw_path(tic, data).write_bytes(raw_path(1, data).read_bytes())
     assert run(monkeypatch, scan, "--all", "--data", data, "--limit", 99) == 0 and old()  # boş tablo yazılmaz
     assert run(monkeypatch, scan, "--all", "--data", data) == 0
-    assert pd.read_csv(scan.RESULT).tic.tolist() == [1, 2, 3]
+    assert pd.read_csv(RESULT).tic.tolist() == [1, 2, 3]
 
 
 def test_a_star_that_cannot_be_downloaded_is_reported(results, monkeypatch, capsys):
