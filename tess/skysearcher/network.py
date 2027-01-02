@@ -117,3 +117,6 @@ def accepted(c, siblings=0, elsewhere=0.0, evidence=EVIDENCE_LIMIT):
 def search(lc, star):
     """Aramanın adaylarından ağın gezegene benzettikleri. Sınavda bütün yöntem böyle ölçülür."""
     return [c for c in judged(lc, star, native.light(lc, star)) if accepted(c)]
+
+
+search.fixed_limits = True  # sınırlar yukarıda sabit, evaluate.py ikinci bir eşik koymaz

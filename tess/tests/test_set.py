@@ -7,13 +7,13 @@ from skysearcher.cases import (
     DATA, Case, Signal, _blocked, _eclipse, inject, load_raw, load_tables, raw_path, scramble, transit_model
 )
 from skysearcher.catalog import HABITABLE, SEARCH, file_url, insolation_at, period_at
-from skysearcher.evaluate import Candidate, benchmark, compare, grade, summarize, threshold
+from skysearcher.evaluate import SEEN, Candidate, benchmark, compare, grade, load_detector, seen_note, summarize, threshold
 from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
 from skysearcher.network import BINARY_LIMIT, SCORE_LIMIT, judged
 from skysearcher.recheck import random_starts, unseen
-from skysearcher.report import compare_methods
+from skysearcher.report import compare_methods, has_fixed_limits
 from skysearcher.scan import search_many
 from skysearcher.shared import dips, shared_moments
 
@@ -277,6 +277,47 @@ def memory_hog(lc, star):
     """Bellek ölçümünün denetimi için: 200 MB'lık diziyi kısa süre tutar."""
     np.ones(25 * 2**20).sum()
     return []
+
+
+def fixed_method(stars=100):
+    """Kendi sınırlarını uygulamış bir yöntemin satırları: gezegensiz 200 eğrinin 4'ü (%2), 100 gezegenin 60'ı geçiyor."""
+    empty = [dict(tic=k, kind="empty", index=i, score=20.0 if k < 4 and not i else -np.inf) for k in range(stars) for i in (0, 1)]
+    planets = [dict(tic=k, kind="injected", index=0, score=s, match_score=s, alias_score=-np.inf, radius=1.0, snr=8.0)
+               for k in range(stars) for s in (9.0 + k / 10 if k < 60 else -np.inf,)]  # puanlar 9,0 ile 14,9 arasında
+    return pd.DataFrame(empty + planets).assign(seconds=1.0)
+
+
+def test_fixed_limits_are_not_cut_a_second_time():
+    rows = fixed_method()
+    summary = summarize(rows, rounds=200, fixed=True)
+    assert summary["recall"] == 0.6 and summary["threshold"] is None
+    assert summary["false_alarms"] == [4, 200]
+    low, high = summary["false_alarms_95"]
+    assert low < 0.02 < high < 0.05
+    usual = summarize(rows, rounds=20)  # %1 kuralı olduğu gibi duruyor: dört alarm 20 puanda, gezegenlerin hepsi onun altında
+    assert usual["threshold"] == 20.0 and usual["recall"] == 0.0 and "false_alarms" not in usual
+
+
+def test_only_the_network_has_fixed_limits():
+    fixed = {name: getattr(load_detector(name), "fixed_limits", False)
+             for name in ("skysearcher.network:search", "skysearcher.native:light", "skysearcher.detectors:bls", "skysearcher.detectors:tls_events")}
+    assert [name for name, own in fixed.items() if own] == ["skysearcher.network:search"]
+
+
+def test_report_counts_fixed_limits_as_they_are(tmp_path):
+    rows = fixed_method()
+    table, _ = compare_methods([rows, rows], ["eşikli", "ağ"], rounds=20, fixed=["ağ"])
+    assert table.loc["%1 yanlış alarmda", "eşikli"].startswith("%0 ") and table.loc["%1 yanlış alarmda", "ağ"] == ""
+    assert table.loc["kendi sınırlarıyla", "ağ"].startswith("%60 ") and table.loc["yanlış alarm"].tolist() == ["", "4/200"]
+    (tmp_path / "ağ.json").write_text('{"fixed_limits": true}', encoding="utf-8")
+    assert has_fixed_limits(tmp_path / "ağ.csv") and not has_fixed_limits(tmp_path / "eşikli.csv")
+
+
+def test_stars_of_old_exams_come_with_a_warning():
+    stars, _ = load_tables()
+    assert {"dev", "tune", *SEEN} == set(stars.split) - {""}  # listedeki her bölüm seçilebilir
+    assert seen_note(["dev", "tune"]) == ""
+    assert "final6" in seen_note(["dev", "final6"]) and "dev" not in seen_note(["dev", "final6"])
 
 
 @pytest.mark.skipif(not (DATA / "raw").exists(), reason="önce python -m skysearcher.prepare")

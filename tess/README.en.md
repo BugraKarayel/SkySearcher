@@ -365,6 +365,16 @@ The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
 
 The `test`, `final`, `final2`, `final3`, `final4`, `final5` and `final6` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 
+```
+python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries 1 --near 1
+```
+
+- **The network is measured with its own fixed limits.** `evaluate.py` does not apply a second threshold to it and reports the planet-free curves that
+  pass as `false_alarms`. Before, it applied the 1% threshold to the network too: on the `final6` answers in the repository that gives 29.2% instead of 30.9%
+  of the hard planets in the habitable zone. The tables above always used the fixed limits and did not change. The search without the network, BLS and TLS keep the 1% threshold.
+- **This command cannot repeat the old exams.** The `limit` and `final2` to `final6` stars can be selected, but all have been seen. The code that prepared the
+  questions with hard planets, neighbouring binaries and real eclipse shapes, from the third exam on, is not in the repository. Their answers are in `results/`.
+
 ## How the algorithm works
 
 The readable version is `skysearcher/lightcurve.py` (cleaning) and `skysearcher/light.py` (searching). `cpp/` does the same work faster.

@@ -377,6 +377,12 @@ python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries
 python -m skysearcher.audit
 ```
 
+- **Ağ kendi sabit sınırlarıyla ölçülür.** `evaluate.py` ona ikinci bir eşik koymaz, geçen gezegensiz eğrileri `false_alarms` olarak yazar. Eskiden ağın
+  sonuçlarına da %1 eşiği konuyordu: depodaki `final6` cevaplarında yaşanabilir bölgenin zor gezegenleri o hesapla %30,9 yerine %29,2 çıkıyor. Yukarıdaki
+  tablolar hep sabit sınırlarla hesaplanmıştı, değişmediler. Ağsız arama, BLS ve TLS için %1 eşiği sürüyor.
+- **Eski sınavlar bu komutla tekrarlanamaz.** `limit` ve `final2`-`final6` yıldızları seçilebilir, ama hepsi görüldü. Üçüncü sınavdan sonrakilerin zor
+  gezegen, komşu çift ve gerçek tutulma biçimi sorularını hazırlayan kod depoda yok. Cevapları `results/` içinde.
+
 Denetimde sınavdaki 29 bilinen gezegenin 28'i temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
 görünüyor. Görünmeyen LP 791-18 d'nin katalogdaki periyodu bizim bulduğumuzdan biraz farklı. Ölçülen derinlik
 kataloğun ortanca %96'sı, gürültü NASA'nın değerinin ortanca %86'sı. Temizleme, eklenen transitlerin derinliğinin %93'ünü koruyor.
