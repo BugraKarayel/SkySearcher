@@ -75,7 +75,9 @@ python -m skysearcher.prepare   # about 11 GB of traffic, 720 MB on disk
 python -m skysearcher.audit     # checks the set against the NASA catalogue
 ```
 
-If `prepare` is interrupted, run it again and it continues where it stopped.
+If `prepare` is interrupted, run it again and it continues where it stopped. A file that does not arrive is requested five times, with
+growing pauses. A star that cannot be downloaded does not stop the others: it is listed at the end and the command ends with exit code 1.
+A half-written or damaged light curve file is deleted and downloaded again.
 
 ## Scanning stars
 
@@ -115,7 +117,8 @@ Options:
 - `--workers N` limits the number of processor cores. By default the C++ core uses all of them.
 
 A star outside the set also works if it is in Kepler's list of dwarfs cooler than 4,200 K. Missing light
-curves are downloaded automatically.
+curves are downloaded automatically. If a download fails, one line reports it, the other stars are still scanned, and the command
+ends with exit code 1.
 
 ## How the algorithm works
 

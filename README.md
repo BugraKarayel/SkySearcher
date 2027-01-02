@@ -44,6 +44,9 @@ python -m skysearcher.prepare   ışık eğrilerini indirir: yaklaşık 11 GB tr
 python -m skysearcher.audit     seti NASA kataloğuyla karşılaştırır
 ```
 
+İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. İnmeyen yıldız
+ötekileri durdurmaz, sonda yazılır ve komut 1 koduyla biter. Yarım kalmış veya bozuk bir eğri dosyası silinip yeniden indirilir.
+
 C++ çekirdeği isteğe bağlıdır ama taramayı 4-5 kat, çok çekirdekle daha da hızlandırır:
 
 ```
@@ -221,6 +224,8 @@ Yıldız taramak için:
 ```
 python -m skysearcher.scan 8120608       Kepler-186: e ve f gezegenlerini bulur
 ```
+
+Eğrisi olmayan yıldız indirilir. İnmezse bir satırla bildirilir, verilen öteki yıldızlar yine taranır ve komut 1 koduyla biter.
 
 Puanı 9,2'yi geçenler listelenir. Gezegensiz eğrilerin `dev` yıldızlarında %1'i, bütün soğuk yıldızlarda %1,5'i bu
 puanı geçiyor, yani listeye giren her şey gezegen değildir. Yarıçap, eklenen gezegenlerde ortanca %3 küçük ölçüldü.

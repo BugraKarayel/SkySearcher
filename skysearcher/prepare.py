@@ -4,32 +4,23 @@
     python -m skysearcher.prepare --reselect # yıldız listesini NASA kataloğundan yeniden kur
 
 Toplam yaklaşık 5,3 GB indirir, diskte yaklaşık 0,36 GB tutar. Yarıda kesilirse
-yeniden çalıştırmak kaldığı yerden devam eder.
+yeniden çalıştırmak kaldığı yerden devam eder. İnmeyen yıldız ötekileri durdurmaz, sonda yazılır
+ve program 1 koduyla biter.
 """
 import argparse
-import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
-import requests
 
 from .cases import DATA, load_raw, load_tables
 from .catalog import select, select_final, select_fresh
 
-_local = threading.local()
-
 
 def _attempt(kepid):
-    for last in (False, False, True):
-        try:
-            if getattr(_local, "session", None) is None:
-                _local.session = requests.Session()
-            load_raw(kepid, session=_local.session)
-            return None
-        except (requests.RequestException, OSError) as error:
-            _local.session = None
-            if last:
-                return kepid, repr(error)
+    try:
+        load_raw(kepid)
+    except Exception as error:  # ağ hatası, bozuk dosya veya ölçümsüz yıldız ötekileri durdurmasın
+        return kepid, repr(error)
 
 
 def main():
