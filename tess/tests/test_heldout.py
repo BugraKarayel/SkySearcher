@@ -9,7 +9,7 @@ from skysearcher import heldout
 from skysearcher.cases import DATA, transit_model
 from skysearcher.catalog import file_url
 from skysearcher.heldout import ABSENT, NO_SECTOR, NO_TRANSIT, OPEN, SUPPORTED
-from skysearcher.heldout import caught, decide, ephemeris, joined, measure, real_part, timing_error, unused
+from skysearcher.heldout import caught, decide, ephemeris, joined, measure, part, real_part, timing_error, unused
 from skysearcher.lightcurve import LightCurve, clean
 from skysearcher.vet import RESULTS
 
@@ -40,6 +40,7 @@ def test_repeating_dip_is_measured_at_the_predicted_times(old):
     assert found["covered"] in (7, 8, 9)
     assert found["depth"] == pytest.approx(found["expected"], abs=4 * np.hypot(found["error"], found["expected_error"]))
     assert found["random_share"] == 0 and found["timing_hours"] < hours / 2
+    assert abs(ephemeris(lc, signal(hours, PERIOD + 2e-4)).period - PERIOD) < 1e-4  # yanlış periyot eski ölçümlerden düzeltilir
     assert decide(found, 15) == SUPPORTED
 
 
@@ -71,12 +72,16 @@ def test_rule_gets_stricter_with_more_signals():
 
 def test_timing_error_grows_and_lowers_the_expected_depth(old):
     lc, hours = old
+    new, _ = observed((40,), 2)
     e = ephemeris(lc, signal(hours, PERIOD + 2e-4))
     transit = np.round((3000 - e.t0) / e.period)  # son ölçümden yıllar sonra
     now, later = timing_error(e, 0), timing_error(e, transit)
     assert later > 3 * now
     assert abs((e.t0 + transit * e.period - FIRST + PERIOD / 2) % PERIOD - PERIOD / 2) < 4 * later
     assert caught([0.0], hours) == pytest.approx(1)
+    vague = SimpleNamespace(**vars(e) | dict(t0_error=hours / 48, together=0))
+    sure, unsure = (measure(lc, new, signal(hours), rounds=5, e=x)["expected"] for x in (e, vague))
+    assert unsure < 0.9 * sure
     assert caught([0.5 * hours / 24], hours) < caught([0.1 * hours / 24], hours) < 1
 
 
@@ -88,12 +93,19 @@ def test_only_sectors_the_search_never_used_are_taken():
 
 
 def test_broken_connection_is_not_taken_for_a_missing_file(monkeypatch):
-    def broken(*_):
-        raise heldout.requests.ConnectionError
+    def answer(error):
+        def fail(*_):
+            raise error
 
-    monkeypatch.setattr(heldout, "get", broken)
-    with pytest.raises(heldout.requests.ConnectionError):
-        heldout.in_archive(1, 82)
+        monkeypatch.setattr(heldout, "get", fail)
+
+    errors = heldout.requests
+    for error in (errors.ConnectionError(), errors.HTTPError(response=SimpleNamespace(status_code=503))):
+        answer(error)
+        with pytest.raises(type(error)):
+            heldout.in_archive(1, 82)
+    answer(errors.HTTPError(response=SimpleNamespace(status_code=404)))
+    assert heldout.in_archive(1, 82) is False
 
 
 def test_late_sectors_come_from_the_archive():
@@ -106,6 +118,8 @@ def test_joined_curves_keep_their_segments_apart():
     both = joined(old, new)
     assert (np.diff(both.time) > 0).all() and len(both.time) == len(old.time) + len(new.time)
     assert len(np.unique(both.segment)) == len(np.unique(old.segment)) + len(np.unique(new.segment))
+    early = old.time < old.time[500]  # arada boşluk olmasa da iki eğrinin parçaları birleşmez
+    assert len(np.unique(joined(part(old, early), part(old, ~early)).segment)) == len(np.unique(old.segment)) + 1
 
 
 def test_share_of_real_signals_is_recovered():
