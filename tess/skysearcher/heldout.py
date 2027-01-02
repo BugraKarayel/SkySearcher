@@ -103,17 +103,23 @@ def reselect():
     print(f"{table.tic.nunique()} yıldızın aramada kullanılmamış {len(table)} tam kare eğrisi var")
 
 
-def prepare():
-    """Sınanacak yıldızların eski eğrilerini data/raw ve data/new/raw içine, yenilerini data/heldout/raw içine indirir."""
-    from .prepare import download
-
+def needed():
+    """Sınamanın istediği eğriler: (veri klasörü, yıldızlar) satırları. Aramanın eski eğrileri ve ayrılmış sektörler."""
     new, files = pd.read_csv(HELDOUT / "files.csv"), pd.concat([pd.read_csv(data / "files.csv") for _, data, _ in SCANS])
     signals, planets = published()
     late = set(new.tic) | set(files.tic[files.sector.between(80, 86)])
     for name, data, _ in SCANS:
-        wanted = [*signals.tic[(signals.scan == name) & signals.tic.isin(new.tic)], *planets.tic[(planets.scan == name) & planets.tic.isin(late)]]
-        download(pd.DataFrame({"tic": sorted(set(wanted))}), data)
-    download(pd.DataFrame({"tic": sorted(set(new.tic))}), HELDOUT)
+        weak, known = (table.tic[table.scan == name] for table in (signals, planets))
+        yield data, sorted({*weak[weak.isin(new.tic)], *known[known.isin(late)]})
+    yield HELDOUT, sorted(set(new.tic))
+
+
+def prepare():
+    """Eski eğrileri data/raw ve data/new/raw içine, yenilerini data/heldout/raw içine indirir. Hazır olanları atlar."""
+    from .prepare import download
+
+    for data, tics in needed():
+        download(pd.DataFrame({"tic": tics}), data)
 
 
 def part(raw, keep):
@@ -131,7 +137,7 @@ def joined(*raws):
 def ephemeris(lc, c):
     """Periyodu ve geçiş anını yalnızca bu eğriden, hatalarıyla birlikte ölçer.
 
-    Yayımlanan değerlerin çevresinde, geçişlerin ortasına yakın bir an ve periyot için ki-kare tablosu kurulur. Biçim kenarları 10 dakikalık
+    Yayımlanan değerlerin çevresinde, geçişlerin ortasına yakın bir an ve periyot için ki-kare tablosu kurulur. Biçim, kenarları 10 dakikalık
     ölçüme göre eğik bir kutudur, derinliği serbesttir. Sonuç, tablonun olasılık ağırlıklı ortalaması ve dağılımıdır. Tablonun adımı da hataya eklenir.
     """
     half, number = c.hours / 48, np.round((lc.time - c.t0) / c.period)
@@ -154,7 +160,8 @@ def ephemeris(lc, c):
     chance /= chance.sum()
     drift, shift = chance.sum(1) @ drifts, chance.sum(0) @ shifts
     return SimpleNamespace(
-        tic=c.tic, hours=c.hours, period=c.period + drift, t0=center + shift, period_error=np.sqrt(chance.sum(1) @ (drifts - drift) ** 2 + grain / orbits**2),
+        tic=c.tic, hours=c.hours, period=c.period + drift, t0=center + shift,
+        period_error=np.sqrt(chance.sum(1) @ (drifts - drift) ** 2 + grain / orbits**2),
         t0_error=np.sqrt(chance.sum(0) @ (shifts - shift) ** 2 + grain), together=(drifts - drift) @ chance @ (shifts - shift),
     )
 
@@ -276,24 +283,23 @@ def share(hits, total):
     return f"{hits}/{total} = %{100 * hits / total:.0f} (%{100 * low:.0f}-{100 * high:.0f})"
 
 
-def real_part(kept, total, controls, rounds=10_000):
-    """Seçilmiş sinyallerin en çok ne kadarı gerçek gezegen gibi davranıyor? Tahmin ve %95 aralığı.
+def real_part(kept, total, controls, false="ghost", rounds=10_000):
+    """Yeni sektörlerle birlikte hâlâ kabul edilenlerin payından gerçek gezegen payı: tahmin ve %95 aralığı.
 
-    Yeni sektörlerle birlikte hâlâ kabul edilenlerin payı, gerçek (injected) ve sahte (ghost) sinyallerin paylarının karışımı sayılır.
-    Aralık, sinyaller ve denetim yıldızları yeniden örneklenerek bulunur: aynı yıldızdaki yapay gezegenler bağımsız değildir.
+    Pay, gerçek (injected) ve sahte sinyallerin paylarının karışımı sayılır. Sahtelerinki `ghost` denetiminden alınır. `false=None` ise
+    sahtelerin hepsi düşüyor sayılır, yani sonuç bir üst sınırdır. Aralık, denetim yıldızları yeniden örneklenerek bulunur: aynı yıldızdaki
+    yapay gezegenler bağımsız değildir.
     """
-    table = controls.pivot_table(index="tic", columns="kind", values="new_accepted", aggfunc="mean").astype(float)
+    table = controls.assign(hit=controls.new_accepted.astype(float)).pivot_table(index="tic", columns="kind", values="hit")
+    pairs = np.column_stack([table.injected, table[false] if false else np.zeros(len(table))])
     rng = np.random.default_rng(SEED)
+    some = pairs[rng.integers(len(pairs), size=(rounds, len(pairs)))].mean(1)
+    rates = rng.beta(kept + 0.5, total - kept + 0.5, rounds)
 
-    def mixture(rate, real, false):
-        return np.clip((rate - false) / (real - false), 0, 1)
+    def mixture(rate, real, wrong):
+        return np.clip((rate - wrong) / (real - wrong), 0, 1)
 
-    draws = []
-    for _ in range(rounds):
-        some = table.iloc[rng.integers(len(table), size=len(table))].mean()
-        draws.append(mixture(rng.beta(kept + 0.5, total - kept + 0.5), some.injected, some.ghost))
-    rate = table.mean()
-    return mixture(kept / total, rate.injected, rate.ghost), *np.percentile(draws, (2.5, 97.5))
+    return float(mixture(kept / total, *pairs.mean(0))), *np.percentile(mixture(rates, *some.T), (2.5, 97.5))
 
 
 def summary(table, controls):
@@ -306,14 +312,19 @@ def summary(table, controls):
             print(f"  {verdict:20} {share((rows.verdict == verdict).sum(), len(rows))}")
         before = rows[rows.old_accepted]
         print(f"  {'hâlâ kabul ediliyor':20} {share(before.new_accepted.sum(), len(before))}")
-        ratio = rows.depth / rows.expected
-        print(f"  derinlik / beklenen: ortanca {ratio.median():.2f}")
+        ratio, weight = rows.depth / rows.expected, (rows.expected / rows.error) ** 2
+        print(f"  derinlik / beklenen: birlikte {np.average(ratio, weights=weight):.2f} ± {weight.sum() ** -0.5:.2f}, ortanca {ratio.median():.2f}")
     before = tested[tested.old_accepted]
-    best, low, high = real_part(before.new_accepted.sum(), len(before), controls[controls.kind != "planet"])
-    print(f"\nSınanan sinyallerin tekrar eden gerçek çukur payı: %{100 * best:.0f} (%95 aralık %{100 * low:.0f}-{100 * high:.0f})")
+    kept, fakes = before.new_accepted.sum(), controls[controls.kind != "planet"]
+    print("\nHâlâ kabul edilenlerin payına göre gerçek gezegen payı:")
+    for name, false in (("sahtelerin hepsi düşüyorsa", None), ("sahteler hayaletler gibiyse", "ghost")):
+        best, low, high = real_part(kept, len(before), fakes, false)
+        print(f"  {name}: %{100 * best:.0f} (%{100 * low:.0f}-{100 * high:.0f})")
 
 
 def run(workers=None):
+    if missing := sorted({tic for data, tics in needed() for tic in tics if not raw_path(tic, data).exists()}):
+        raise SystemExit(f"Eğrisi eksik yıldızlar: {missing}. Önce: python -m skysearcher.heldout --prepare")
     signals, planets = published()
     files = pd.read_csv(HELDOUT / "files.csv")
     sectors = files.groupby("tic").sector.agg(lambda s: " ".join(map(str, sorted(s))))
@@ -325,9 +336,7 @@ def run(workers=None):
         rows = [c for c in rows.itertuples() if raw_path(c.tic, folder(c.scan)).exists()]
         return [(SimpleNamespace(**c._asdict()), stars[c.scan].loc[c.tic].to_dict(), scores) for c in rows]
 
-    have = signals.tic.map(lambda tic: raw_path(tic, HELDOUT).exists())
-    if missing := sorted(set(signals.tic[(signals.new_sectors != "") & ~have])):
-        raise SystemExit(f"Eğrisi eksik yıldızlar: {missing}. Önce: python -m skysearcher.heldout --prepare")
+    have = signals.new_sectors != ""
     planets = planets[planets.tic.isin([c.tic for c, *_ in jobs(planets) if curves(c)[1] is not None])]
     with get_context("spawn").Pool(workers or os.cpu_count()) as pool:
         found = pool.map(_examine, jobs(signals[have]), chunksize=1)
@@ -361,7 +370,8 @@ def main():
     table, controls = run(args.workers)
     first = ["kind", "tic", "period", "hours", "radius", "covered"]
     table.to_csv(RESULTS / "heldout.csv", index=False, float_format="%.5g")
-    controls[first + [n for n in controls if n not in [*first, "scan", "score"]]].to_csv(RESULTS / "heldout_controls.csv", index=False, float_format="%.5g")
+    rest = [name for name in controls if name not in [*first, "scan", "score"]]
+    controls[first + rest].to_csv(RESULTS / "heldout_controls.csv", index=False, float_format="%.5g")
     summary(table, controls)
 
 
