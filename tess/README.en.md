@@ -162,8 +162,8 @@ will happen.
   and 40 within 2. The worst is TOI-1266 b with 3.0 sigma. The median difference is 0.060 hours, against 0.152 hours with the values written by the scan.
   Some of NASA's values come from the same TESS data, so this test is not fully independent.
 - **Tested on artificial planets too.** Known planets are strong, the listed signals are weak. So 220 artificial transit series were added to the raw curves of the
-  same 55 stars and the unchanged search was run ([ephemeris_injected.csv](results/ephemeris_injected.csv)). The search found 166, and the measurement started
-  from the values it gave. For 4 the period was wrong (two or three times too long), and all four got a note. Where the period was right, the difference divided by the error is
+  same 55 stars and the unchanged search was run ([ephemeris_injected.csv](results/ephemeris_injected.csv)). The search found 166 above its score
+  limit, and the measurement started from the values it gave. For 4 the period was wrong (two or three times too long), and all four got a note. Where the period was right, the difference divided by the error is
   1.10 for the 52 planets with a signal-to-noise below 10 and no note, and 1.41 for the 19 with a note. It is 0.90 for the 87 planets at 10 or above without a note and 0.44
   for the 4 with a note. The worst is 3.2 sigma. So a note does not show that the period is wrong, but for a weak signal it means a larger error.
 - **Observing site.** With `--lat` and `--lon`, only transits whose middle falls at night (Sun 12 degrees below the horizon) with the star above 30 degrees
