@@ -1,5 +1,7 @@
 """Ters giden durumlar: veri yok, ağ kopuk, dosya bozuk. Hepsi ağ ve veri gerektirmeden denenir."""
 import io
+import os
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,7 +10,7 @@ import pandas as pd
 import pytest
 import requests
 
-from skysearcher import catalog, prepare, scan
+from skysearcher import cases, catalog, prepare, scan
 from skysearcher.cases import raw_path
 from skysearcher.evaluate import Candidate
 from skysearcher.lightcurve import EXPOSURE_DAYS
@@ -65,6 +67,13 @@ def run(monkeypatch, module, *words):
     with pytest.raises(SystemExit) as end:
         module.main()
     return int(end.value.code or 0)
+
+
+@pytest.mark.parametrize("encoding, written", (("cp1252", "utf-8"), ("cp1254", "cp1254"), ("utf-8", "utf-8")))
+def test_output_survives_a_western_code_page(encoding, written):
+    command = [sys.executable, "-m", "skysearcher.scan", "--help"]
+    done = subprocess.run(command, cwd=cases.DATA.parent, env=os.environ | {"PYTHONIOENCODING": encoding}, capture_output=True)
+    assert done.returncode == 0 and "Yıldızlarda gezegen adayı arar." in done.stdout.decode(written)
 
 
 def test_retries_wait_longer_each_time(monkeypatch):

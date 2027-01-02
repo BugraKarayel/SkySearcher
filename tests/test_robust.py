@@ -1,5 +1,7 @@
 """Ters giden durumlar: ağ kopuk, dosya bozuk. Hepsi ağ ve veri gerektirmeden denenir."""
 import io
+import os
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -52,6 +54,13 @@ def archive(monkeypatch):
     monkeypatch.setattr(catalog, "time", SimpleNamespace(sleep=lambda seconds: None), raising=False)
     monkeypatch.setattr(requests.Session, "get", lambda self, url, **_: reply(200, get(url)))
     return broken, asked
+
+
+@pytest.mark.parametrize("encoding, written", (("cp1252", "utf-8"), ("cp1254", "cp1254"), ("utf-8", "utf-8")))
+def test_output_survives_a_western_code_page(encoding, written):
+    command = [sys.executable, "-m", "skysearcher.scan", "--help"]
+    done = subprocess.run(command, cwd=cases.DATA.parent, env=os.environ | {"PYTHONIOENCODING": encoding}, capture_output=True)
+    assert done.returncode == 0 and "Yıldızlarda gezegen adayı arar." in done.stdout.decode(written)
 
 
 def test_retries_wait_longer_each_time(monkeypatch):
