@@ -118,8 +118,8 @@ def prepare():
     """Eski eğrileri data/raw ve data/new/raw içine, yenilerini data/heldout/raw içine indirir. Hazır olanları atlar."""
     from .prepare import download
 
-    for data, tics in needed():
-        download(pd.DataFrame({"tic": tics}), data)
+    failures = [download(pd.DataFrame({"tic": tics}), data) for data, tics in needed()]
+    raise SystemExit(any(failures))
 
 
 def part(raw, keep):
@@ -187,10 +187,10 @@ def measure(old, new, c, rounds=ROUNDS, e=None):
     numbers = np.array([k for k in numbers if depth_at(new, e.t0 + k * e.period, e.hours)])
     if not len(numbers):
         return dict(covered=0)
-    points = new.time, new.flux, new.error
+    points = new.time, new.flux, new.error, np.ones(len(new.time))  # bütün eğriler 10 dakikalık
     (depth, error, _), share = random_starts(points, e, rounds)
     errors = timing_error(e, numbers)
-    before, before_error, _ = folded_depth(old.time, old.flux, old.error, e.period, e.t0, e.hours)
+    before, before_error, _ = folded_depth(old.time, old.flux, old.error, np.ones(len(old.time)), e.period, e.t0, e.hours)
     table = random_starts(points, SimpleNamespace(tic=c.tic, period=c.period, t0=c.t0, hours=c.hours), rounds)
     return dict(
         covered=len(numbers), timing_hours=24 * np.sqrt(np.mean(errors**2)), expected=before * caught(errors, e.hours),
