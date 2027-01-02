@@ -118,7 +118,7 @@ signal that does not repeat. Brackets give 95% intervals, which treat synthetic 
 | Still accepted with the new sectors | 4, 33% (10-65%) | 12, 100% (74-100%) | 65, 88% (78-94%) | 37, 50% (38-62%) |
 | Depth / expected, all together | 0.50 ± 0.11 | 1.03 ± 0.03 | 0.98 ± 0.05 | -0.02 ± 0.05 |
 
-- **Most likely not all of the list is real.** If all were real planets, 10 or 11 of the 12 would still be accepted. 4 are. The evidence of the
+- **Some of the tested signals are most likely false.** If all were real planets, 10 or 11 of the 12 would still be accepted. 4 are. The evidence of the
   synthetic planets in the old data is a little stronger, but among the 44 with evidence below 14 the rate is still 84%. The combined depth of the dips is also half of what is
   expected (this ratio was not in the rule, it was computed afterwards).
 - **None is confirmed.** In the three supported signals the dip repeats, but so does a binary star. Where the light drops was not measured in these sectors. Others had announced

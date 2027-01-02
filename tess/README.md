@@ -115,7 +115,7 @@ tekrar etmeyen bir sinyal. Parantez içi %95 aralıktır ve aynı yıldızdaki y
 | Yeni sektörlerle de kabul ediliyor | 4, %33 (%10-65) | 12, %100 (%74-100) | 65, %88 (%78-94) | 37, %50 (%38-62) |
 | Derinlik / beklenen, hepsi birlikte | 0,50 ± 0,11 | 1,03 ± 0,03 | 0,98 ± 0,05 | -0,02 ± 0,05 |
 
-- **Listenin tamamı büyük olasılıkla gerçek değil.** Hepsi gerçek gezegen olsaydı 12'sinden 10 veya 11'i kabul edilmeye devam ederdi, 4'ü etti. Yapay gezegenlerin
+- **Sınanan sinyallerin bir bölümü büyük olasılıkla sahte.** Hepsi gerçek gezegen olsaydı 12'sinden 10 veya 11'i kabul edilmeye devam ederdi, 4'ü etti. Yapay gezegenlerin
   eski kanıtı biraz daha güçlü, ama kanıtı 14'ün altında kalan 44'ünde de oran %84. Çukurların ortak derinliği de beklenenin yarısı (bu oran kuralda yoktu, sonradan hesaplandı).
 - **Hiçbiri doğrulanmadı.** Desteklenen üç sinyalde çukur tekrar ediyor, ama bir çift yıldız da tekrar eder. Işığın azaldığı yer bu sektörlerde ölçülmedi. TIC 417732194 ve TIC 350733750'yi
   başkaları daha önce duyurmuştu.
