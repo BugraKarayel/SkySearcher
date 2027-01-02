@@ -443,7 +443,8 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
    yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir. Yıldızın kendisi Gaia'da bulunamadıysa bu soru sorulamaz ve
    `elsewhere` boş kalır.
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
-6. Yörüngenin başka yerinde benzer bir çukur var mı? Bilinen öteki gezegenlerin transitleri sayılmaz.
+6. Yörüngenin başka yerinde benzer bir çukur var mı? Bilinen öteki gezegenlerin transitleri sayılmaz. Periyodu adayla aynı olan bilinen sinyal
+   sayılır, çünkü aday onun ikinci tutulması olabilir.
 7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır. Yıldızın bilinen bir gezegeni varsa
    çift yıldız sınırı gevşetilir.
 8. Transitler veri boşluklarının kenarında mı? Kenarlarda temizleme hataya açıktır.

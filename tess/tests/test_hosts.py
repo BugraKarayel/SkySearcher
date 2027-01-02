@@ -81,3 +81,15 @@ def test_a_strong_planet_does_not_make_its_sibling_look_like_a_binary(tmp_path, 
     same = pd.concat([signals, known(10.34, 2.0, 3.0).assign(name="eski")])  # katalogda aynı gezegen iki kez, biri iki katı periyotla
     assert examine(5.17, 2.0, same)["known"] == "b"
     assert examine(10.34, 2.0, signals.assign(period=2.585))["transits"] > 0
+
+
+def test_the_second_eclipse_of_a_known_signal_is_still_caught(tmp_path):
+    """Gezegen sanılan bir çift yıldızın ikinci tutulması aynı periyotta, başka evrede görünür. Birincisi atılırsa yakalanamaz."""
+    raw = fake_star()
+    (first, _), (second, long) = (transit_model(raw.time, DWARF, 9.3, *s, 0.2) for s in ((3.0, 6.0), (7.2, 2.0)))
+    save_star(tmp_path, 1, LightCurve(raw.time, raw.flux * first * second, raw.segment))
+    star, empty = DWARF | dict(tic=1, tessmag=12.0, sectors=26, period_min=3.0), pd.DataFrame(columns=["tic"])
+    signals = known(9.3, 3.0, 3.0).assign(name="b")
+    c = dict(tic=1, period=9.3, t0=7.2, hours=long * 24, score=20.0, snr=15.0, radius=2.0, binary=-5.0, noise=-9.0)
+    row = vet._examine((c, star, signals, signals[:0], empty, empty, 0, frozenset(), tmp_path))
+    assert row["known"] == "" and row["verdict"] == "başka evrelerde de benzer çukur var"

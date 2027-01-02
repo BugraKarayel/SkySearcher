@@ -19,7 +19,8 @@ Her aday için şunlara bakılır:
   strongest  : en güçlü transit çıkarılınca kalan sinyal/gürültü.
   odd_even   : tek ve çift numaralı transitlerin derinlik farkı (sigma). Çift yıldızda büyük olur.
   secondary  : yörüngenin geri kalanındaki en derin çukurun sinyal/gürültüsü. Bu ve önceki iki ölçü ile derinlik, yeni bir sinyalde bilinen öteki
-               gezegenlerin transitleri atılmış eğriden alınır, yoksa güçlü bir gezegen kardeşini çift yıldız gibi gösterir.
+               gezegenlerin transitleri atılmış eğriden alınır, yoksa güçlü bir gezegen kardeşini çift yıldız gibi gösterir. Periyotları
+               aynıysa atılmaz: aday, ötekinin ikinci tutulması olabilir.
   siblings   : yıldızın bilinen öteki gezegenlerinin sayısı. Varsa ağın çift yıldız sınırı gevşetilir.
   binary, noise : derin öğrenme ağının cevapları (`network.py`). Bilinen öteki gezegenlerin transitleri önce atılır.
   at_edges   : veri boşluğunun kenarına düşen transitlerin oranı.
@@ -292,7 +293,9 @@ def _examine(job):
     if others:
         again = Candidate(c["score"], c["period"], c["t0"], c["hours"] / 24, c["snr"])
         row["binary"], row["noise"] = network.ask(alone, again, star)
-    if others and match is None and row["own"] >= 3:  # daha azında geriye ölçülecek transit kalmayabilir, aday zaten elenir
+    # Periyodu bilinen bir sinyalinkiyle aynı olan aday, onun ikinci tutulması olabilir: o sinyal atılırsa bu görülmez
+    eclipse = any(abs(c["period"] / s.period - 1) < 0.003 for s in others)
+    if others and match is None and not eclipse and row["own"] >= 3:  # üçten azında geriye ölçülecek transit kalmayabilir, aday zaten elenir
         row |= {k: v for k, v in flux_tests(alone, c).items() if k in ("depth", "odd_even", "strongest", "secondary")}
     row |= UNSEEN | {"chance": np.nan}
     if row["known"] or judge(row) == NEW:  # yavaş adım: yıldızın bütün dosyaları indirilir

@@ -15,8 +15,8 @@ elenmez ve aramanın puanı değişmez: bir gezegenin yaşanabilir olması, siny
   retention   : gezegenin çekiminin, yıldızın ömür boyu X ve morötesi ışınımına karşı payı (ARM, Pass ve ark. 2025). Sıfır, Mars'ın yeridir. Eksi
                 değerde atmosfer büyük olasılıkla kaçmıştır. `atmosphere` bunun sözle karşılığıdır. İkisi de tahmindir, ölçüm değil.
   flares      : yıldızın 10^34 erg'den güçlü parlamaları, günde. 0,4'ü geçerse ozon tabakası yok olabilir. `flare_days`: bakılan süre.
-  eccentricity: katalogda ölçülmüş dış merkezlik, yalnızca üst sınırı biliniyorsa boş. `eccentricity_min`: transit, dairesel bir yörünge
-                için fazla uzunsa gereken en küçük dış merkezlik.
+  eccentricity: katalogdaki dış merkezlik, yalnızca üst sınırı biliniyorsa boş. Sıfır, ölçülmeden dairesel varsayılmış da olabilir.
+                `eccentricity_min`: transit, dairesel bir yörünge için fazla uzunsa gereken en küçük dış merkezlik.
   unknown     : bu verilerle hiç bilinemeyenler.
   verdict     : ilk takılan şart (`judge`).
 """
