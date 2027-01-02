@@ -92,7 +92,7 @@ Ayrı karıştırmalarda yanlış alarm yıldız başına %0,8, yani 180 yıldı
 | TOI-6008 (TIC 286201103) | 7,220 gün | 0,93 Dünya | 2,5 | 30 | 12,1 | 0/1.000 | Taramada da vardı. Yakınında bu çukuru yapabilecek sönük yıldızlar var |
 | TOI-406 (TIC 153065527) | 21,536 gün | 1,08 Dünya | 1,4 | 9 | 12,0 | 1/1.000 | Taramada da vardı |
 | TOI-6002 (TIC 102734241) | 6,010 gün | 1,19 Dünya | 4,1 | 30 | 12,1 | 0/1.000 | Taramada da vardı. QLP eğrisi çukuru beklenenin üçte biri kadar gösteriyor, bu yüzden şüpheli |
-| TOI-1215 (TIC 453260209) | 23,052 gün | 1,4 Dünya | 2,6 | 8 | 9,2 | 5/1.000 | Yeni, zayıf. 3,2 açı saniyesi ötede neredeyse eşit parlaklıkta bir yıldız var: hangisinin karardığı ve yarıçap belirsiz |
+| TOI-1215 (TIC 453260209) | 23,052 gün | 1,4 Dünya | 2,6 | 8 | 9,2 | 5/1.000 | Zayıf. NASA'nın boru hattı (SPOC) da aynı periyotta işaretlemiş, ama aynı ölçümlerden: bağımsız bir gözlem değil. 3,2 açı saniyesi ötede neredeyse eşit parlaklıkta bir yıldız var: hangisinin karardığı ve yarıçap belirsiz |
 | TOI-406 (TIC 153065527) | 7,809 gün | 0,90 Dünya | 5,3 | 20 | 10,3 | 4/1.000 | Yeni, zayıf |
 
 QLP, aynı görüntülerden başka bir yöntemle çıkarılan eğridir. Yani bağımsız bir gözlem değil, yalnızca işleme hatasını yakalar. Bu yıldızların bütün sektörleri aramada

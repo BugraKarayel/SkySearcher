@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skysearcher.cases import transit_model
+from skysearcher import hosts, vet
+from skysearcher.cases import DATA, transit_model
 from skysearcher.hosts import masked, refine
 from skysearcher.lightcurve import LightCurve
 
@@ -44,3 +45,18 @@ def test_mask_grows_when_transit_times_wander(host):
     raw, hours = host
     _, used = masked(raw, known(9.3, 3.0 + hours / 24, hours))
     assert used.hours[0] > hours
+
+
+def test_earlier_detections_are_looked_up_for_every_host(monkeypatch):
+    """Ana setin tce.csv dosyasında ana sette olmayan yıldızlar yok. Derin arama kendi setinin dosyasını okumalı."""
+    def ask(tics, data=DATA):
+        raise LookupError(data)
+
+    monkeypatch.setattr("sys.argv", ["hosts"])
+    monkeypatch.setattr(hosts, "known_everywhere", lambda signals: signals)
+    monkeypatch.setattr(hosts, "pipeline_signals", ask)
+    with pytest.raises(LookupError) as asked:
+        hosts.main()
+    assert asked.value.args == (hosts.HOSTS,)
+    events = vet.pipeline_signals([453260209], hosts.HOSTS)  # TOI-1215, ana sette yok
+    assert any(vet.same_signal(23.05188, 1586.983, 2.5, e.tce_period, e.tce_time0bt, 1325, 4100) for e in events.itertuples())

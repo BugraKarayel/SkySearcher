@@ -95,7 +95,7 @@ On separate scrambles the false alarm rate is 0.8% per star, about 1.4 false sig
 | TOI-6008 (TIC 286201103) | 7.220 d | 0.93 Earth | 2.5 | 30 | 12.1 | 0/1,000 | Also in the scan. Faint stars nearby could cause this dip |
 | TOI-406 (TIC 153065527) | 21.536 d | 1.08 Earth | 1.4 | 9 | 12.0 | 1/1,000 | Also in the scan |
 | TOI-6002 (TIC 102734241) | 6.010 d | 1.19 Earth | 4.1 | 30 | 12.1 | 0/1,000 | Also in the scan. The QLP curve shows a third of the expected depth, so it is doubtful |
-| TOI-1215 (TIC 453260209) | 23.052 d | 1.4 Earth | 2.6 | 8 | 9.2 | 5/1,000 | New, weak. A star of nearly equal brightness 3.2 arcsec away: which one dims, and the radius, are uncertain |
+| TOI-1215 (TIC 453260209) | 23.052 d | 1.4 Earth | 2.6 | 8 | 9.2 | 5/1,000 | Weak. NASA's pipeline (SPOC) also flagged it at the same period, but from the same measurements: not an independent observation. A star of nearly equal brightness 3.2 arcsec away: which one dims, and the radius, are uncertain |
 | TOI-406 (TIC 153065527) | 7.809 d | 0.90 Earth | 5.3 | 20 | 10.3 | 4/1,000 | New, weak |
 
 QLP is a light curve made from the same images with another method. It is not an independent observation and only catches processing errors. Every sector of these

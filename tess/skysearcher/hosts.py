@@ -144,7 +144,7 @@ def main():
 
         return download(stars, HOSTS)
     stars, signals = stars[stars.tic.isin(args.tics or stars.tic)], known_everywhere(signals)
-    files, events = pd.read_csv(HOSTS / "files.csv"), pipeline_signals(stars.tic)
+    files, events = pd.read_csv(HOSTS / "files.csv"), pipeline_signals(stars.tic, HOSTS)
     busy = busy_moments(pd.read_csv(RESULTS / "candidates.csv"))
     around = pd.read_csv(HOSTS / "nearby.csv")
     jobs = [
