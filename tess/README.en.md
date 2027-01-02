@@ -95,7 +95,7 @@ On separate scrambles the false alarm rate is 0.8% per star, about 1.4 false sig
 | TOI-6008 (TIC 286201103) | 7.220 d | 0.93 Earth | 2.5 | 30 | 12.1 | 0/1,000 | Also in the scan. Faint stars nearby could cause this dip |
 | TOI-406 (TIC 153065527) | 21.536 d | 1.08 Earth | 1.4 | 9 | 12.0 | 1/1,000 | Also in the scan |
 | TOI-6002 (TIC 102734241) | 6.010 d | 1.19 Earth | 4.1 | 30 | 12.1 | 0/1,000 | Also in the scan. The QLP curve shows a third of the expected depth, so it is doubtful |
-| TOI-1215 (TIC 453260209) | 23.052 d | 1.4 Earth | 2.6 | 8 | 9.2 | 5/1,000 | New, weak. A star of nearly equal brightness 3.2 arcsec away: which one dims, and the radius, are uncertain |
+| TOI-1215 (TIC 453260209) | 23.052 d | 1.4 Earth | 2.6 | 8 | 9.2 | 5/1,000 | Weak. NASA's pipeline (SPOC) also flagged it at the same period, but from the same measurements: not an independent observation. A star of nearly equal brightness 3.2 arcsec away: which one dims, and the radius, are uncertain |
 | TOI-406 (TIC 153065527) | 7.809 d | 0.90 Earth | 5.3 | 20 | 10.3 | 4/1,000 | New, weak |
 
 QLP is a light curve made from the same images with another method. It is not an independent observation and only catches processing errors. Every sector of these
@@ -115,14 +115,15 @@ change the search or the scores and removes nothing: a signal with suitable cond
 | Shape of the orbit | Smallest eccentricity needed if the transit is too long for a circular orbit. The limit is 0.6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Lower limit only |
 | Real atmosphere, water, mostly also mass | Transit data do not show them, the table says so in the `unknown` column | Unknown |
 
-Of 269 signals on 198 stars, 12 have suitable light and size: 5 known planets, 2 known candidates and 5 unproven new signals. 243 are too hot, because most of the list is
+Of 265 signals on 198 stars, 12 have suitable light and size: 5 known planets, 2 known candidates and 5 unproven new signals. 241 are too hot, because most of the list is
 known planets very close to their stars. "Probability" is the chance that light and size are suitable if the signal is real, not the chance that it is real.
+NASA's candidate list gives four planets a second time with an outdated period, an exact multiple of the real one. These four rows are not counted.
 
 | Signal | Period | Radius | Light (Earth = 1) | Probability | Atmosphere estimate |
 |---|---|---|---|---|---|
 | TIC 288953054, weak, probably noise | 10.07 d | 0.94 Earth | 0.82 | 100% | may be lost |
 | TOI-700 d | 37.42 d | 1.15 Earth | 0.89 | 100% | unclear |
-| TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | could be kept |
+| TOI-2095.03, candidate | 57.69 d | 1.19 Earth | 0.75 | 100% | unclear |
 | TIC 207492082, weak, probably noise | 44.14 d | 0.52 Earth | 0.58 | 100% | may be lost |
 | LP 890-9 c | 8.46 d | 1.37 Earth | 0.91 | 100% | may be lost |
 | TIC 233128986, new and weak | 22.55 d | 1.11 Earth | 1.19 | 92% | unclear |
@@ -135,7 +136,7 @@ known planets very close to their stars. "Probability" is the chance that light 
 
 - **None of the five new signals is proven.** In the QLP curve the dips of TIC 288953054 and TIC 207492082 are less than half as deep, while known planets show 0.86 times
   the depth (median). Others have also announced the TOI-406 and TIC 118391363 signals. Only TIC 233128986 has new data, and not enough to decide.
-- **The atmosphere is the hardest condition.** Only 4 of the 159 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
+- **The atmosphere is the hardest condition.** Only 2 of the 157 signals below 1.6 Earth radii could keep one by this estimate. Small stars send out strong radiation for a
   long time when young. The theory is not tested yet, so this estimate rejects nothing.
 - **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
   flares of 10³⁴ erg were seen. The energy of flares lasting about an hour is measured about 20% too low.
@@ -380,6 +381,7 @@ The first version, with a threshold of 11.0, ran once on 548 `test` stars.
 | Peak memory | 259 MB |
 
 The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
+The period of TOI-2285.01 in the exam (27.27 days) is outdated: the published planet has 13.64 days. The scan found it at that period.
 
 The `test`, `final`, `final2`, `final3`, `final4`, `final5` and `final6` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
 
@@ -425,7 +427,10 @@ It worked well when the target itself was the binary, but let most neighbouring 
   `noise`), while `binary` keeps its own limit. Adding both to the score as one number was tried, and binaries taken for planets rose from 14% to 34%.
 - **Where the neighbours come in.** The network sees only the light curve. `vet.py` measures where the light drops during transit and compares that place
   with the neighbours in Gaia (`neighbours.py`). If the place fits a neighbour bright enough to cause the dip, this is added to the binary answer, and
-  the sum is held against the same limit of 0.7. Having a neighbour nearby does not reject anything by itself.
+  the sum is held against the same limit of 0.7. Having a neighbour nearby does not reject anything by itself. If the star itself could not be found in
+  Gaia, this check is not possible and `elsewhere` stays empty.
+- **A similar dip elsewhere in the orbit** points to a binary. `vet.py` leaves out the transits of the star's other known planets before it looks for one,
+  except a signal with the same period: the candidate could be its second eclipse.
 
 ## Limitations
 

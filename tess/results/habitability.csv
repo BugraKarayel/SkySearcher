@@ -1,20 +1,19 @@
 tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_both,mass,mass_measured,retention,atmosphere,eccentricity,eccentricity_min,unknown,flares,flare_days,verdict
 288953054,,new,10.07,0.94,3019,0.8161,1.48,0.2099,1,0.7552,1,1,0.7858,False,-1.144,kaçmış olabilir,,0.06525,"kütle, gerçek atmosfer, su",0,86.67,ışığı ve boyu uygun
 150428135,TOI-700.02 = TOI-700 d,planet,37.42,1.145,3494,0.8881,1.495,0.2218,1,0.6278,1,1,1.589,False,0.1493,belirsiz,0.042,0,"kütle, gerçek atmosfer, su",0,818.8,ışığı ve boyu uygun
-235678745,TOI-2095.03,candidate,57.69,1.193,3746,0.7476,1.505,0.2291,1,0.9373,0.9998,0.9998,1.841,False,0.4405,tutabilir,,0,"kütle, gerçek atmosfer, su",0,852.9,ışığı ve boyu uygun
+235678745,TOI-2095.03,candidate,57.69,1.193,3746,0.7476,1.505,0.2291,1,0.9373,0.9998,0.9998,1.841,False,0.4405,belirsiz,,0,"kütle, gerçek atmosfer, su",0,852.9,ışığı ve boyu uygun
 207492082,,new,44.14,0.52,3549,0.5826,1.497,0.2233,1,0.9992,0.9995,0.9995,0.09492,False,-1.527,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,254.3,ışığı ve boyu uygun
 44898913,LP 890-9 c,planet,8.457,1.367,2887,0.9065,1.476,0.2068,0.9978,0.5375,1,0.9978,2.992,False,-0.4318,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,144.5,ışığı ve boyu uygun
 233128986,,new,22.55,1.11,3316,1.186,1.489,0.2171,0.9163,0.0795,1,0.9163,1.422,False,-0.1756,belirsiz,,0,"kütle, gerçek atmosfer, su",0,480.5,"ışığı ve boyu uygun, iyimser sınırlarda"
 150428135,TOI-700.04 = TOI-700 e,planet,27.81,0.919,3494,1.319,1.495,0.2218,0.7887,0.0185,1,0.7887,0.7249,False,-0.5135,kaçmış olabilir,0.059,0,"kütle, gerçek atmosfer, su",0,818.8,"ışığı ve boyu uygun, iyimser sınırlarda"
 271971130,TOI-715.01 = TOI-715 b,planet,19.29,1.55,3187,0.7261,1.485,0.2139,1,0.9247,0.7037,0.7037,4.685,False,0.214,belirsiz,,0,"kütle, gerçek atmosfer, su",0,971.4,ışığı ve boyu uygun
 153065527,,new,21.54,1.079,3324,1.383,1.489,0.2173,0.6767,0.012,1,0.6767,1.284,False,-0.268,belirsiz,,0,"kütle, gerçek atmosfer, su",0,182.4,"ışığı ve boyu uygun, iyimser sınırlarda"
-92226327,TOI-256.01 = LHS 1140 b,planet,24.74,1.73,3166,0.4698,1.484,0.2134,1,0.9998,0.673,0.673,5.6,True,0.428,tutabilir,0.043,0,"gerçek atmosfer, su",0,59.69,ışığı ve boyu uygun
+92226327,TOI-256.01 = LHS 1140 b,planet,24.74,1.73,3166,0.4698,1.484,0.2134,1,0.9998,0.673,0.673,5.6,True,0.428,tutabilir,,0,"gerçek atmosfer, su",0,59.69,ışığı ve boyu uygun
 261264800,TOI-6714.01,candidate,4.767,1.037,2824,1.362,1.474,0.2053,0.667,0.02475,1,0.667,1.114,False,-1.144,kaçmış olabilir,,0.2564,"kütle, gerçek atmosfer, su",0,334.7,"ışığı ve boyu uygun, iyimser sınırlarda"
 118391363,,new,25.94,1.56,3480,1.04,1.494,0.2214,0.9905,0.2542,0.6295,0.6262,4.794,False,0.6311,tutabilir,,0,"kütle, gerçek atmosfer, su",0,107.8,"ışığı ve boyu uygun, iyimser sınırlarda"
 160075684,TOI-7390.01,candidate,81.37,1.643,3861,0.6487,1.512,0.2327,1,0.9958,0.4088,0.4088,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,321.4,büyük olasılıkla kayalık değil
 198207255,,new,8.987,1.37,3114,1.644,1.483,0.2121,0.284,0.00075,0.9792,0.2812,3.015,False,-0.4893,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,437.3,fazla sıcak
 441723800,,new,10.3,1.36,3350,1.649,1.49,0.218,0.2772,0.00075,0.9818,0.275,2.937,False,-0.4131,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,490.9,fazla sıcak
-329148988,TOI-2285.01,planet,27.27,1.578,3546,1.616,1.497,0.2233,0.3177,0.0005,0.545,0.1983,4.996,False,0.669,tutabilir,,0,"kütle, gerçek atmosfer, su",0,209.4,fazla sıcak
 173679110,,new,13.57,1.49,3241,1.803,1.486,0.2152,0.132,0.00025,0.802,0.1197,4.069,False,0.06012,belirsiz,,0,"kütle, gerçek atmosfer, su",0,62.28,fazla sıcak
 103348849,,new,21.1,0.97,3507,1.818,1.495,0.2222,0.114,0.00025,1,0.114,0.879,False,-0.5545,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,126.4,fazla sıcak
 27305542,,new,6.425,1.47,3003,1.848,1.479,0.2095,0.1135,0.00025,0.8838,0.1087,3.877,False,-0.5033,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,46.01,fazla sıcak
@@ -31,18 +30,18 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 374339566,K2-239 d,planet,10.12,1.1,3435,2.63,1.493,0.2202,0.0005,0,1,0.0005,1.377,False,-0.9003,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,63.12,fazla sıcak
 453260209,,new,23.05,1.361,3693,2.636,1.503,0.2275,0.0005,0,0.9688,0.0005,2.944,False,0.2301,belirsiz,,0,"kütle, gerçek atmosfer, su",0,235.8,fazla sıcak
 261257684,TOI-904.02 = TOI-904 c,planet,84,2.167,3751,0.5485,1.506,0.2292,1,1,0.00025,0.00025,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,258.9,büyük olasılıkla kayalık değil
-300710077,TOI-789.02 = TOI-789 d,planet,12.97,1.4,3461,3.022,1.493,0.2209,0.00025,0,0.9948,0.00025,3.258,False,-0.007439,belirsiz,0.05,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
+300710077,TOI-789.02 = TOI-789 d,planet,12.97,1.4,3461,3.022,1.493,0.2209,0.00025,0,0.9948,0.00025,3.258,False,-0.007439,belirsiz,,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
 52005579,,new,9.648,0.6841,3376,2.78,1.491,0.2187,0.00025,0,1,0.00025,0.2528,False,-1.975,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,98.89,fazla sıcak
 93715892,,new,13.58,1.05,3435,2.862,1.493,0.2202,0.00025,0,1,0.00025,1.166,False,-0.6181,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,93.42,fazla sıcak
 332657786,TOI-6478 b,planet,34.01,4.6,3275,0.3903,1.487,0.2161,0.9998,0.9985,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,97.34,büyük olasılıkla kayalık değil
 160162137,TOI-5575.01,candidate,32.07,9.481,3176,0.383,1.484,0.2136,0.9995,0.9978,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,97.94,büyük olasılıkla kayalık değil
 198485881,TOI-2257.01 = TOI-2257 b,planet,35.19,2.194,3446,0.6748,1.493,0.2205,1,0.9808,0,0,,False,,bilinmiyor,0.496,0.03224,"kütle, gerçek atmosfer, su",0,254,büyük olasılıkla kayalık değil
-443823169,TOI-6981 b,planet,60.78,2.51,3261,0.233,1.487,0.2157,0.6827,0.4173,0,0,,False,,bilinmiyor,0.58,0,"kütle, gerçek atmosfer, su",0,196.4,büyük olasılıkla kayalık değil
+443823169,TOI-6981 b,planet,60.78,2.51,3261,0.233,1.487,0.2157,0.6827,0.4173,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,196.4,büyük olasılıkla kayalık değil
 153077621,TOI-454.01,candidate,18.08,3.912,3321,1.213,1.489,0.2172,0.8975,0.05925,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,186.8,büyük olasılıkla kayalık değil
 166184428,TOI-4336.01 = TOI-4336 A b,planet,16.34,2.137,3365,1.705,1.49,0.2184,0.2132,0.00025,0,0,3.33,True,-0.203,belirsiz,0,0,"gerçek atmosfer, su",0,71.07,fazla sıcak
 287139872,TOI-1752.02 = TOI-1752 c,planet,32.71,2.29,3652,1.709,1.501,0.2263,0.2055,0.00025,0,0,,False,,bilinmiyor,,0.2149,"kütle, gerçek atmosfer, su",0,871.1,fazla sıcak
 434105094,TOI-4506.01,candidate,5.411,2.986,2839,1.913,1.474,0.2057,0.08975,0.00025,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,120.9,fazla sıcak
-12421862,TOI-198.01 = TOI-198 b,planet,10.22,1.36,3782,7.469,1.507,0.2302,0,0,0.799,0,3.17,True,-0.2091,belirsiz,0.15,0,"gerçek atmosfer, su",0,104.5,fazla sıcak
+12421862,TOI-198.01 = TOI-198 b,planet,10.22,1.36,3782,7.469,1.507,0.2302,0,0,0.799,0,3.17,True,-0.2091,belirsiz,,0,"gerçek atmosfer, su",0,104.5,fazla sıcak
 18318288,TOI-6086.01 = TOI-6086 b,planet,1.389,1.18,3300,31.74,1.488,0.2167,0,0,1,0,1.769,False,-1.893,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,103.9,fazla sıcak
 19028197,TOI-5094.01 = GJ 3470 b,planet,3.337,4.57,3552,29.86,1.497,0.2234,0,0,0,0,13.9,True,-0.5874,kaçmış olabilir,0.017,0,"gerçek atmosfer, su",0,105.3,fazla sıcak
 22233480,TOI-4438.01 = TOI-4438 b,planet,7.446,2.4,3353,5.666,1.49,0.2181,0,0,0,0,4.11,True,-0.5731,kaçmış olabilir,0.07,0,"gerçek atmosfer, su",0,102.2,fazla sıcak
@@ -62,13 +61,13 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 77156829,TOI-696.01 = LHS 1678 b,planet,0.8602,0.685,3563,113.1,1.497,0.2237,0,0,1,0,0.2539,False,-3.195,kaçmış olabilir,0.033,0,"kütle, gerçek atmosfer, su",0,151.5,fazla sıcak
 77156829,TOI-696.02 = LHS 1678 c,planet,3.694,0.941,3563,16.21,1.497,0.2237,0,0,1,0,0.7888,False,-1.642,kaçmış olabilir,0.039,0,"kütle, gerçek atmosfer, su",0,151.5,fazla sıcak
 77156829,TOI-696.03 = LHS 1678 d,planet,4.965,0.981,3563,10.93,1.497,0.2237,0,0,1,0,0.9151,False,-1.378,kaçmış olabilir,0.036,0,"kütle, gerçek atmosfer, su",0,151.5,fazla sıcak
-92226327,TOI-256.02 = LHS 1140 c,planet,3.778,1.272,3166,5.755,1.484,0.2134,0,0,0.7175,0,1.91,True,-1.327,kaçmış olabilir,0.05,0.1478,"gerçek atmosfer, su",0,59.69,fazla sıcak
-98796344,LTT 1445 A c,planet,3.124,1.147,3384,12.98,1.491,0.2189,0,0,0.8315,0,1.54,True,-1.502,kaçmış olabilir,0.223,0,"gerçek atmosfer, su",0,78.9,fazla sıcak
+92226327,TOI-256.02 = LHS 1140 c,planet,3.778,1.272,3166,5.755,1.484,0.2134,0,0,0.7175,0,1.91,True,-1.327,kaçmış olabilir,,0.1478,"gerçek atmosfer, su",0,59.69,fazla sıcak
+98796344,LTT 1445 A c,planet,3.124,1.147,3384,12.98,1.491,0.2189,0,0,0.8315,0,1.54,True,-1.502,kaçmış olabilir,,0,"gerçek atmosfer, su",0,78.9,fazla sıcak
 98796344,TOI-455.01 = LTT 1445 A b,planet,5.359,1.34,3384,6.321,1.491,0.2189,0,0,0.827,0,2.73,True,-0.8272,kaçmış olabilir,0.18,0,"gerçek atmosfer, su",0,78.9,fazla sıcak
 101955023,TOI-667.01 = GJ 1132 b,planet,1.629,1.192,3261,21.1,1.487,0.2157,0,0,0.912,0,1.837,True,-1.799,kaçmış olabilir,0.0118,0,"gerçek atmosfer, su",0,152.6,fazla sıcak
 103633434,TOI-1235.01 = TOI-1235 b,planet,3.445,1.69,3912,58.26,1.514,0.2343,0,0,0.9193,0,6.69,True,-0.4278,kaçmış olabilir,0.049,0,"gerçek atmosfer, su",0,185.7,fazla sıcak
 107018378,TOI-4556.01,candidate,3.792,1.457,3319,7.033,1.489,0.2172,0,0,0.8155,0,3.758,False,-0.8575,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,110.5,fazla sıcak
-112115898,TOI-6716.01 = TOI-6716 b,planet,4.719,0.982,3190,4.685,1.485,0.214,0,0,1,0,0.9185,False,-1.618,kaçmış olabilir,0.88,0,"kütle, gerçek atmosfer, su",0,175.7,fazla sıcak
+112115898,TOI-6716.01 = TOI-6716 b,planet,4.719,0.982,3190,4.685,1.485,0.214,0,0,1,0,0.9185,False,-1.618,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,175.7,fazla sıcak
 118327550,TOI-244.01 = TOI-244 b,planet,7.397,1.52,3407,6.719,1.492,0.2195,0,0,0.272,0,2.68,True,-0.5635,kaçmış olabilir,,0,"gerçek atmosfer, su",0,168.5,fazla sıcak
 140687214,TOI-4327.01,candidate,0.8303,3.45,3672,258.2,1.502,0.2269,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,774.9,fazla sıcak
 141527579,TOI-698.01,candidate,15.09,2.091,3526,3.594,1.496,0.2227,0,0,0.01275,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,984.4,fazla sıcak
@@ -79,7 +78,6 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 150428135,TOI-700.03 = TOI-700 b,planet,9.977,0.963,3494,5.176,1.495,0.2218,0,0,1,0,0.8566,False,-1.003,kaçmış olabilir,0.032,0,"kütle, gerçek atmosfer, su",0,818.8,fazla sıcak
 150428135,TOI-700.01 = TOI-700 c,planet,16.05,2.535,3494,2.746,1.495,0.2218,0.00025,0,0,0,,False,,bilinmiyor,0.033,0,"kütle, gerçek atmosfer, su",0,818.8,fazla sıcak
 153065527,TOI-406 c,planet,3.307,1.32,3324,16.82,1.489,0.2173,0,0,0.5485,0,2.08,True,-1.11,kaçmış olabilir,0.032,0,"gerçek atmosfer, su",0,182.4,fazla sıcak
-153065527,TOI-406.02,planet,6.615,1.273,3324,6.674,1.489,0.2173,0,0,0.9935,0,2.321,False,-0.5816,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,182.4,fazla sıcak
 153065527,TOI-406.01 = TOI-406.01,planet,13.18,2.08,3324,2.663,1.489,0.2173,0.0005,0,0.1008,0,6.57,True,0.2949,belirsiz,0.056,0,"gerçek atmosfer, su",0,182.4,fazla sıcak
 157769780,TOI-5735.01,candidate,2.121,0.8378,3222,12.99,1.486,0.2147,0,0,1,0,0.5211,False,-2.424,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,158.1,fazla sıcak
 161032923,TOI-1080.01 = TOI-1080 b,planet,3.965,1.2,3227,5.318,1.486,0.2149,0,0,1,0,1.879,False,-1.251,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,107.5,fazla sıcak
@@ -127,7 +125,7 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 260708537,TOI-486.01 = GJ 238 b,planet,1.745,0.566,3470,52.6,1.494,0.2212,0,0,1,0,0.1285,False,-3.194,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,995.6,fazla sıcak
 261135533,TOI-6255.01 = TOI-6255 b,planet,0.2382,1.079,3423,592.9,1.492,0.2199,0,0,0.933,0,1.44,True,-2.797,kaçmış olabilir,0,0,"gerçek atmosfer, su",0,70.05,fazla sıcak
 261257684,TOI-904.01 = TOI-904 b,planet,10.88,2.426,3751,8.372,1.506,0.2292,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,258.9,fazla sıcak
-262530407,TOI-177.01 = GJ 3090 b,planet,2.853,2.18,3639,42.52,1.5,0.2259,0,0,0,0,4.52,True,-1.03,kaçmış olabilir,0.25,0,"gerçek atmosfer, su",0,163.2,fazla sıcak
+262530407,TOI-177.01 = GJ 3090 b,planet,2.853,2.18,3639,42.52,1.5,0.2259,0,0,0,0,4.52,True,-1.03,kaçmış olabilir,,0,"gerçek atmosfer, su",0,163.2,fazla sıcak
 270355392,TOI-4643.01,candidate,5.026,1.466,3782,23.33,1.507,0.2302,0,0,0.7985,0,3.836,False,-0.5266,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,124.1,fazla sıcak
 270355392,TOI-4643.02,candidate,10.74,1.717,3782,8.477,1.507,0.2302,0,0,0.263,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,124.1,fazla sıcak
 271169413,TOI-4559.01 = TOI-4559 b,planet,3.965,1.415,3476,17.73,1.494,0.2213,0,0,0.9213,0,3.384,False,-0.6748,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,86.53,fazla sıcak
@@ -142,8 +140,8 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 298074836,TOI-5716.01 = TOI-5716 b,planet,6.766,0.96,3331,3.432,1.489,0.2175,0,0,1,0,0.8471,False,-1.459,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,246.5,fazla sıcak
 299798795,TOI-1224.01 = TOI-1224 b,planet,4.178,2.104,3392,14.02,1.491,0.2191,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,224.3,fazla sıcak
 299798795,TOI-1224.02 = TOI-1224 c,planet,17.95,2.884,3392,2.009,1.491,0.2191,0.04175,0,0,0,,False,,bilinmiyor,0,0.04211,"kütle, gerçek atmosfer, su",0,224.3,fazla sıcak
-300710077,TOI-789.01 = TOI-789 b,planet,5.447,1.18,3461,9.611,1.493,0.2209,0,0,1,0,1.769,False,-0.8915,kaçmış olabilir,0.05,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
-300710077,TOI-789.03 = TOI-789 c,planet,8.043,1.15,3461,5.716,1.493,0.2209,0,0,1,0,1.614,False,-0.7233,kaçmış olabilir,0.05,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
+300710077,TOI-789.01 = TOI-789 b,planet,5.447,1.18,3461,9.611,1.493,0.2209,0,0,1,0,1.769,False,-0.8915,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
+300710077,TOI-789.03 = TOI-789 c,planet,8.043,1.15,3461,5.716,1.493,0.2209,0,0,1,0,1.614,False,-0.7233,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,947.9,fazla sıcak
 305048087,TOI-237 c,planet,1.745,1.206,3210,16.63,1.485,0.2144,0,0,1,0,1.913,False,-1.724,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,124,fazla sıcak
 305048087,TOI-237.01 = TOI-237 b,planet,5.436,1.44,3210,3.655,1.485,0.2144,0,0,0.8812,0,3.602,False,-0.6702,kaçmış olabilir,0,0.08069,"kütle, gerçek atmosfer, su",0,124,fazla sıcak
 306996324,TOI-776.02 = TOI-776 b,planet,8.247,1.798,3747,12.08,1.505,0.2291,0,0,0.2988,0,5,True,-0.1828,belirsiz,0.052,0,"gerçek atmosfer, su",0,139.2,fazla sıcak
@@ -183,10 +181,9 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 415969908,TOI-233.02,candidate,7.201,1.706,3568,7.705,1.497,0.2239,0,0,0.2825,0,,False,,bilinmiyor,,0.02194,"kütle, gerçek atmosfer, su",0,141.7,fazla sıcak
 415969908,TOI-233.01,candidate,11.67,2.021,3568,4.048,1.497,0.2239,0,0,0.02375,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,141.7,fazla sıcak
 418343229,TOI-6662.01,planet,0.2939,0.94,3359,365.9,1.49,0.2182,0,0,1,0,0.7858,False,-3.069,kaçmış olabilir,0,0,"kütle, gerçek atmosfer, su",0,240.9,fazla sıcak
-422756130,TOI-1695.01 = TOI-1695 b,planet,3.134,1.9,3575,34.78,1.498,0.2241,0,0,0.3483,0,6.36,True,-0.547,kaçmış olabilir,0.097,0,"gerçek atmosfer, su",0,237.6,fazla sıcak
+422756130,TOI-1695.01 = TOI-1695 b,planet,3.134,1.9,3575,34.78,1.498,0.2241,0,0,0.3483,0,6.36,True,-0.547,kaçmış olabilir,,0,"gerçek atmosfer, su",0,237.6,fazla sıcak
 441798995,TOI-2269.02,candidate,2.841,1.403,3872,59.32,1.512,0.233,0,0,0.9062,0,3.281,False,-0.9753,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,924.2,fazla sıcak
 441798995,TOI-2269.03,candidate,10.4,1.604,3872,10.51,1.512,0.233,0,0,0.4895,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,924.2,fazla sıcak
-443823169,TOI-6981.01,candidate,425.5,2.076,3261,0.0174,1.487,0.2157,0,0,0.0135,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,196.4,fazla soğuk
 446157122,TOI-6245.01,candidate,3.215,0.9044,3106,7.387,1.482,0.2119,0,0,1,0,0.6847,False,-2.02,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,238.9,fazla sıcak
 447061717,TOI-1231.01 = TOI-1231 b,planet,24.25,3.65,3567,1.964,1.497,0.2238,0.0485,0,0,0,15.4,True,0.846,tutabilir,0.087,0,"gerçek atmosfer, su",0,160.1,fazla sıcak
 452866790,TOI-488.01 = GJ 3473 b,planet,1.198,1.264,3329,58.65,1.489,0.2174,0,0,0.634,0,1.86,True,-1.758,kaçmış olabilir,0,0,"gerçek atmosfer, su",0,90.75,fazla sıcak
@@ -194,7 +191,7 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 459837008,TOI-2267.03 = TOI-2267 b,planet,2.289,1,3022,10.74,1.48,0.2099,0,0,1,0,0.98,False,-1.986,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,262.8,fazla sıcak
 459837008,TOI-2267.01 = TOI-2267 c,planet,3.495,1.14,3022,6.11,1.48,0.2099,0,0,0.9998,0,1.565,False,-1.448,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,262.8,fazla sıcak
 467179528,TOI-1266.01 = TOI-1266 b,planet,10.89,2.52,3618,5.55,1.5,0.2253,0,0,0,0,4.46,True,-0.3793,belirsiz,0.039,0,"gerçek atmosfer, su",0,192.6,fazla sıcak
-467179528,TOI-1266.02 = TOI-1266 c,planet,18.8,1.98,3618,2.681,1.5,0.2253,0.00025,0,0.00075,0,3.17,True,-0.1504,belirsiz,0.071,0,"gerçek atmosfer, su",0,192.6,fazla sıcak
+467179528,TOI-1266.02 = TOI-1266 c,planet,18.8,1.98,3618,2.681,1.5,0.2253,0.00025,0,0.00075,0,3.17,True,-0.1504,belirsiz,,0,"gerçek atmosfer, su",0,192.6,fazla sıcak
 4918918,TOI-5747.01 = Wolf 327 b,planet,0.5735,1.24,3466,226.9,1.494,0.2211,0,0,0.9423,0,2.53,True,-1.93,kaçmış olabilir,0,0,"gerçek atmosfer, su",0,45.46,fazla sıcak
 8348911,TOI-2266.01 = TOI-2266 b,planet,2.326,1.54,3244,15.22,1.486,0.2153,0,0,0.6985,0,4.578,False,-0.9952,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,96.52,fazla sıcak
 28900646,TOI-1685.01 = TOI-1685 b,planet,0.6691,1.421,3457,206.1,1.493,0.2208,0,0,0.7652,0,3.07,True,-1.792,kaçmış olabilir,0,0,"gerçek atmosfer, su",0,60.99,fazla sıcak
@@ -223,15 +220,15 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 230055368,TOI-5720 b,planet,1.434,1.09,3421,54.33,1.492,0.2198,0,0,1,0,1.333,False,-1.833,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,39.73,fazla sıcak
 230741378,SPECULOOS-3 b,planet,0.7191,0.977,2822,16.97,1.473,0.2053,0,0,1,0,0.9019,False,-2.376,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,42.86,fazla sıcak
 231702397,TOI-122.01 = TOI-122 b,planet,5.078,2.72,3356,8.229,1.49,0.2181,0,0,0,0,,False,,bilinmiyor,0,0,"kütle, gerçek atmosfer, su",0,210.4,fazla sıcak
-233602827,TOI-1749.03 = TOI-1749 b,planet,2.389,1.39,3959,84.4,1.517,0.2359,0,0,0.8395,0,3.175,False,-1.114,kaçmış olabilir,0.14,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
-233602827,TOI-1749.01 = TOI-1749 c,planet,4.489,2.12,3959,36.39,1.517,0.2359,0,0,0.0005,0,,False,,bilinmiyor,0.019,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
-233602827,TOI-1749.02 = TOI-1749 d,planet,9.045,2.52,3959,14.3,1.517,0.2359,0,0,0,0,,False,,bilinmiyor,0.062,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
+233602827,TOI-1749.03 = TOI-1749 b,planet,2.389,1.39,3959,84.4,1.517,0.2359,0,0,0.8395,0,3.175,False,-1.114,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
+233602827,TOI-1749.01 = TOI-1749 c,planet,4.489,2.12,3959,36.39,1.517,0.2359,0,0,0.0005,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
+233602827,TOI-1749.02 = TOI-1749 d,planet,9.045,2.52,3959,14.3,1.517,0.2359,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,804.6,fazla sıcak
 236387002,TOI-2119.01,planet,7.201,12.06,3606,11.33,1.499,0.225,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,80.03,fazla sıcak
 237920046,TOI-873.01 = TOI-873 b,planet,5.931,1.65,3694,17.13,1.503,0.2275,0,0,0.328,0,,False,,bilinmiyor,0,0,"kütle, gerçek atmosfer, su",0,498.1,fazla sıcak
 240968774,TOI-1467.01 = TOI-1467 b,planet,5.971,1.92,3834,18.21,1.51,0.2318,0,0,0.0205,0,,False,,bilinmiyor,0,0,"kütle, gerçek atmosfer, su",0,77.66,fazla sıcak
 269849065,TOI-6708.01,candidate,4.229,1.915,3264,8.955,1.487,0.2158,0,0,0.05575,0,,False,,bilinmiyor,,0.1516,"kütle, gerçek atmosfer, su",0,206.8,fazla sıcak
-284441182,TOI-1470.01 = TOI-1470 b,planet,2.527,2.18,3624,45.66,1.5,0.2255,0,0,0.01325,0,7.32,True,-0.6752,kaçmış olabilir,0.3,0,"gerçek atmosfer, su",0,119.5,fazla sıcak
-284441182,TOI-1470 c,planet,18.09,2.47,3624,3.311,1.5,0.2255,0,0,0.002,0,7.24,True,0.3464,belirsiz,0.5,0,"gerçek atmosfer, su",0,119.5,fazla sıcak
+284441182,TOI-1470.01 = TOI-1470 b,planet,2.527,2.18,3624,45.66,1.5,0.2255,0,0,0.01325,0,7.32,True,-0.6752,kaçmış olabilir,,0,"gerçek atmosfer, su",0,119.5,fazla sıcak
+284441182,TOI-1470 c,planet,18.09,2.47,3624,3.311,1.5,0.2255,0,0,0.002,0,7.24,True,0.3464,belirsiz,,0,"gerçek atmosfer, su",0,119.5,fazla sıcak
 286813592,TOI-5709.01,candidate,3.381,1.498,3600,30.61,1.499,0.2248,0,0,0.7298,0,4.147,False,-0.6704,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,104,fazla sıcak
 289164482,TOI-2274.02,candidate,1.119,1.44,3943,270,1.516,0.2354,0,0,0.845,0,3.603,False,-1.483,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,193.1,fazla sıcak
 289164482,TOI-2274.01 = TOI-2274 b,planet,2.68,2.45,3943,84.27,1.516,0.2354,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,193.1,fazla sıcak
@@ -242,7 +239,6 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 321688498,TOI-2290.01,candidate,0.3862,1.199,3863,879.4,1.512,0.2328,0,0,0.9998,0,1.873,False,-2.483,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,266.7,fazla sıcak
 328081248,TOI-5799.01 = TOI-5799 b,planet,4.165,1.733,3521,13.42,1.496,0.2226,0,0,0.1197,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,45.27,fazla sıcak
 328081248,TOI-5799 c,planet,14.01,1.76,3521,2.661,1.496,0.2226,0.0005,0,0.09575,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,45.27,fazla sıcak
-332657786,TOI-6478.01,candidate,1462,4.535,3275,0.002591,1.487,0.2161,0,0,0,0,,False,,bilinmiyor,,0,"kütle, gerçek atmosfer, su",0,97.34,fazla soğuk
 337385330,TOI-5112.01,candidate,15.53,2.177,3973,7.866,1.518,0.2364,0,0,0.00625,0,,False,,bilinmiyor,,0.006837,"kütle, gerçek atmosfer, su",0,105.1,fazla sıcak
 345450130,TOI-5525.01,candidate,2.752,1.382,3288,22.52,1.488,0.2164,0,0,0.9313,0,3.111,False,-0.8997,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,129.2,fazla sıcak
 362249359,TOI-833.01 = TOI-833 b,planet,1.042,1.27,3920,271.9,1.515,0.2346,0,0,1,0,2.3,False,-1.796,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,186.5,fazla sıcak
@@ -261,7 +257,7 @@ tic,name,kind,period,radius,teff,light,inner,outer,p_light,p_cautious,p_rocky,p_
 102734241,,new,6.01,1.189,3272,4.063,1.487,0.216,0,0,1,0,1.819,False,-1.041,kaçmış olabilir,,0.06909,"kütle, gerçek atmosfer, su",0,188.1,fazla sıcak
 153065527,,new,7.809,0.9029,3324,5.349,1.489,0.2173,0,0,1,0,0.6805,False,-1.253,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,182.4,fazla sıcak
 189017508,,new,5.675,1.4,3296,5.694,1.488,0.2166,0,0,0.9958,0,3.258,False,-0.6339,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,144.2,fazla sıcak
-437259912,,new,11.54,1.18,3416,3.44,1.492,0.2197,0,0,1,0,1.769,False,-0.4479,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,67.16,fazla sıcak
+437259912,,new,11.54,1.18,3416,3.44,1.492,0.2197,0,0,1,0,1.769,False,-0.4479,belirsiz,,0,"kütle, gerçek atmosfer, su",0,67.16,fazla sıcak
 20305594,,new,2.628,1,2828,4.366,1.474,0.2054,0,0,1,0,0.98,False,-1.846,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,90.44,fazla sıcak
 355815567,,new,3.519,0.93,3149,4.671,1.484,0.213,0,0,1,0,0.7563,False,-1.849,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,40.35,fazla sıcak
 417732194,,new,5.307,1.58,3180,4.778,1.484,0.2137,0,0,0.5635,0,5.017,False,-0.4561,kaçmış olabilir,,0,"kütle, gerçek atmosfer, su",0,62.48,fazla sıcak

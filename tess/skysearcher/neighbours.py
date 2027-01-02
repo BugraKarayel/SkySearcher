@@ -8,7 +8,8 @@ sırasında ışığın azaldığı yeri ölçer, buradaki hesap o yeri her olas
   oran        : ölçülen yer komşuya uyuyorsa büyür, yıldıza uyuyorsa sıfıra yaklaşır (iki olasılığın oranı). Bütün yeten komşular toplanır
   elsewhere   : ln(1 + PRIOR x oran). Ağın `binary` cevabına eklenir, ikisi birlikte çift yıldız sınırını geçerse aday elenir
 
-Komşuların sayısı tek başına kimseyi elemez: ölçülen yer yıldızın kendisiyse kalabalık bir bölgedeki gezegen de geçer.
+Komşuların sayısı tek başına kimseyi elemez: ölçülen yer yıldızın kendisiyse kalabalık bir bölgedeki gezegen de geçer. Yıldızın kendisi Gaia'da
+bulunamadıysa komşuları da bilinmez, o zaman `elsewhere` boş kalır: bu sınav yapılmadı demektir, komşu yok demek değildir.
 
     pip install pyarrow cdshealpix
     python -m skysearcher.neighbours      # listeyi açık Gaia kopyasından yeniden kurar (5 dakika), kullanmak için gerekmez
@@ -29,6 +30,7 @@ from .catalog import get
 
 TABLE = DATA / "neighbours.npz"
 COLUMNS = ("tic", "east", "north", "pm_east", "pm_north", "light")  # açı saniyesi, açı saniyesi/yıl, ışık (yıldızınki 1). 16 bit yeter
+EMPTY = "empty"  # bakılan, ama ışığı ölçüme karışan komşusu çıkmayan yıldızlar. Ne komşusu olan ne de burada yazan yıldız bilinmiyor
 GAIA = "stpubdata/gaia/gaia_dr3/public/hats/gaia"  # Gaia DR3'ün herkese açık kopyası, gökyüzü bölmelerine ayrılmış
 GAIA_YEAR, TIC_YEAR = 2016.0, 2000.0  # konumların ait olduğu yıllar. Yakın cüceler arada bir piksel kayabilir
 REACH = 63.0  # açı saniyesi, üç piksel
@@ -36,13 +38,14 @@ FAINTEST = 2e-4  # bundan az ışığı karışan komşu, tam tutulsa bile arana
 SPREAD = ((0.7, 0.65), (0.3, 1.4))  # bir yıldızın görüntüsü: iki çanın payı ve genişliği (piksel). NASA'nın FLFRCSAP değerlerinden
 DEEPEST = 0.5  # iki eş yıldızın birbirini tam örtmesi. Daha derini seyrektir
 PRIOR = np.exp(-1)  # yeten bir komşunun çift olma payı, ağın `binary` cevabındaki bütün öteki çiftlere göre
+STILL, ALIKE = 20.0, 0.5  # açı saniyesi ve parlaklık farkı: Gaia'nın hareketini ölçemediği yıldız bu kadar yakında ve benzerse yıldızın kendisidir
 FLOOR = 1.0  # açı saniyesi. Ölçülen yerin, hatada görünmeyen kayması (gerçek gezegenlerde ölçüldü)
 
 
 @lru_cache
 def _table(path):
     with np.load(path) as saved:
-        return {name: saved[name] for name in COLUMNS}
+        return {name: saved[name] for name in (*COLUMNS, EMPTY)}
 
 
 def around(tic, year, motion=(0.0, 0.0), path=TABLE):
@@ -51,6 +54,11 @@ def around(tic, year, motion=(0.0, 0.0), path=TABLE):
     rows = slice(*np.searchsorted(table["tic"], (tic, tic + 1)))
     place, speed = (np.stack([table[a][rows], table[b][rows]], 1).astype(float) for a, b in (("east", "north"), ("pm_east", "pm_north")))
     return place + speed * (year - GAIA_YEAR) - np.asarray(motion) * (year - TIC_YEAR), table["light"][rows].astype(float)
+
+
+def checked(tic, path=TABLE):
+    """Yıldız Gaia'da bulunup çevresine bakıldı mı? Bakılmadıysa komşusu yok değil, bilinmiyor demektir."""
+    return any(tic in _table(path)[name] for name in ("tic", EMPTY))
 
 
 def collected(places, aperture):
@@ -100,7 +108,11 @@ def _choose(star, near):
     unlike = distance + 2 * np.nan_to_num(np.abs(bright - star.tessmag), nan=5.0)
     own = np.argmin(unlike)
     if distance[own] > 4 + 20 * np.hypot(*motion[own]) or not abs(bright[own] - star.tessmag) < 2.5:
-        return None
+        # Hareketi bilinmeyen yıldız 2000 yılına geri götürülemez, yerinden kaymış görünür. Tek bir benzeri varsa odur
+        like = np.flatnonzero(near.pmra.isna() & (distance < STILL) & (np.abs(bright - star.tessmag) < ALIKE))
+        if len(like) != 1:
+            return None
+        own = like[0]
     apart = place - place[own]
     light = np.nan_to_num(10 ** (-0.4 * (bright - star.tessmag)))
     share = collected(np.concatenate([[[5.0, 5.0]], 5 + apart / 21]), np.hypot(*np.mgrid[-5:6, -5:6]) < 2.6)[0]  # geniş bir açıklıkta
@@ -109,7 +121,10 @@ def _choose(star, near):
 
 
 def build(stars, workers=16):
-    """Yıldızların komşularını Gaia DR3'ten toplar. Yalnızca gereken gökyüzü bölmeleri ve sütunlar okunur."""
+    """Yıldızların komşularını Gaia DR3'ten toplar. Yalnızca gereken gökyüzü bölmeleri ve sütunlar okunur.
+
+    Yanında komşusu çıkmayan yıldızların numaraları verilir. Gaia'da kendisi bulunamayan yıldız ikisinde de yer almaz.
+    """
     import pyarrow.fs as fs
     import pyarrow.parquet as parquet
     from astropy import units
@@ -149,20 +164,24 @@ def build(stars, workers=16):
             for i, near in found:
                 rows.setdefault(i, []).append(near)
     chosen = {i: _choose(stars.loc[i], pd.concat(near)) for i, near in rows.items()}
-    print(f"{len(stars)} yıldızın {sum(c is None for c in chosen.values()) + len(stars) - len(chosen)} tanesi Gaia'da bulunamadı")
-    return np.concatenate([c for c in chosen.values() if c is not None])
+    chosen = {stars.tic[i]: rows for i, rows in chosen.items() if rows is not None}
+    lost = sorted(set(stars.tic) - set(chosen))
+    print(f"{len(stars)} yıldızın {len(lost)} tanesi Gaia'da bulunamadı:", *lost)
+    empty = np.array(sorted(tic for tic, rows in chosen.items() if not len(rows)), np.int64)
+    return np.concatenate([np.empty((0, len(COLUMNS))), *chosen.values()]), empty
 
 
 def main():
     parser = argparse.ArgumentParser(description="Komşu yıldızların listesini kurar.")
     parser.add_argument("--data", type=Path, default=DATA, help="başka bir yıldız setinin klasörü, örneğin data/new")
     args = parser.parse_args()
-    sets = (DATA, DATA / "real") if args.data == DATA else (args.data,)
+    sets = (DATA, DATA / "real", DATA / "hosts") if args.data == DATA else (args.data,)
     stars = pd.concat([load_tables(folder)[0] for folder in sets]).drop_duplicates("tic").reset_index(drop=True)
-    table = build(stars)
+    table, empty = build(stars)
     table = table[np.lexsort((-table[:, 5], table[:, 0]))]  # yıldız sırasıyla, her yıldızda parlaktan sönüğe
     target = args.data / TABLE.name
-    np.savez_compressed(target, **{name: table[:, i].astype(np.int64 if i == 0 else np.float16) for i, name in enumerate(COLUMNS)})
+    columns = {name: table[:, i].astype(np.int64 if i == 0 else np.float16) for i, name in enumerate(COLUMNS)}
+    np.savez_compressed(target, **columns, **{EMPTY: empty})
     print(f"{len(table)} komşu yazıldı: {target}")
 
 

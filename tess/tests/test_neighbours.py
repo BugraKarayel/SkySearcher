@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from skysearcher import neighbours, network, vet
-from skysearcher.cases import load_tables
+from skysearcher.cases import DATA, load_tables
 from skysearcher.evaluate import Candidate
 
 APERTURE = np.hypot(*np.mgrid[-5:6, -5:6]) < 1.6
@@ -53,7 +53,7 @@ def test_the_star_is_not_its_own_neighbour():
 def test_neighbours_move_with_the_years(tmp_path):
     path = tmp_path / "neighbours.npz"
     rows = np.array([[5, 1, 1, 0, 0, 1], [7, 10, 0, 1, 0, 0.5], [7, 0, 20, 0, 0, 0.1], [9, 1, 1, 0, 0, 1]], float)
-    np.savez(path, **{name: rows[:, i] for i, name in enumerate(neighbours.COLUMNS)})
+    np.savez(path, **{name: rows[:, i] for i, name in enumerate(neighbours.COLUMNS)}, empty=np.array([8]))
     place, light = neighbours.around(7, 2020.0, motion=(0.5, 0.0), path=path)
     assert np.allclose(place, [[10 + 4 - 10, 0], [-10, 20]]) and np.allclose(light, [0.5, 0.1])
     assert neighbours.around(8, 2020.0, path=path)[0].shape == (0, 2)
@@ -77,3 +77,33 @@ def test_the_place_joins_the_binary_answer():
     assert vet.judge(row | {"elsewhere": np.nan}) == vet.judge(row | {"elsewhere": 0.3}) == vet.NEW
     assert vet.judge(row | {"elsewhere": 2.0}) == "ışık komşu yıldızdan azalıyor olabilir"
     assert vet.judge(row | {"elsewhere": 2.0, "siblings": 1}) == vet.NEW
+
+
+def test_a_star_without_measured_motion_is_found_by_its_light():
+    """Gaia bazı yakın yıldızların hareketini ölçemedi. Yerinden kaymış görünen böyle bir yıldız parlaklığından tanınır, ama tek aday olmalı."""
+    star = pd.Series(dict(tic=7, ra=100.0, dec=60.0, tessmag=11.0))
+    near = pd.DataFrame(dict(dec=60.0, pmra=[np.nan, 3.0, np.nan], pmdec=[np.nan, 1.0, np.nan], phot_g_mean_mag=[12.3, 14.9, 16.0], bp_rp=[2.8, 1.0, np.nan]))
+    near["ra"] = 100 + np.array([9.0, 1.0, 40.0]) / 3600 / np.cos(np.radians(60))
+    assert np.allclose(neighbours._choose(star, near)[:, 1], [1.0, 40.0], atol=0.01)
+    assert neighbours._choose(star, near.assign(phot_g_mean_mag=[13.5, 14.9, 16.0])) is None  # parlaklık uymuyor
+    twin = pd.concat([near, near[:1].assign(ra=99.99)], ignore_index=True)
+    assert neighbours._choose(star, twin) is None  # iki benzer: hangisi olduğu bilinmiyor
+
+
+def test_an_unidentified_star_is_not_a_star_without_neighbours(tmp_path, monkeypatch):
+    path = tmp_path / "neighbours.npz"
+    np.savez(path, **{name: np.array([5.0]) for name in neighbours.COLUMNS}, empty=np.array([7]))
+    assert neighbours.checked(5, path) and neighbours.checked(7, path) and not neighbours.checked(8, path)
+    measured = np.zeros(2), np.ones(2), np.zeros((1, 2)), np.ones(1)
+    monkeypatch.setattr(vet, "get", lambda url: b"")
+    monkeypatch.setattr(vet, "_sector_offset", lambda *_: measured)
+    files = pd.DataFrame(dict(tic=[7, 7, 8, 8], sector=[1, 2, 1, 2], start=1, code=1))
+    empty, unknown = (vet.centroid(dict(tic=tic, depth=1000.0), files, path) for tic in (7, 8))
+    assert empty["elsewhere"] < 0.01 and unknown["offset"] == 0 and np.isnan(unknown["elsewhere"])
+
+
+def test_every_searched_star_is_listed_or_known_to_be_missing():
+    """Listede olmayan yıldız 'bakılamadı' sayılır, bu yüzden listeler taranan yıldızların neredeyse hepsini içermeli."""
+    for folder, missing in ((DATA, {90452897}), (DATA / "hosts", set()), (DATA / "new", {7439480, 166184428, 198211976, 236934937, 332657786, 396643448})):
+        table = neighbours._table((folder if folder.name == "new" else DATA) / "neighbours.npz")
+        assert set(load_tables(folder)[0].tic) - set(table["tic"]) - set(table["empty"]) == missing

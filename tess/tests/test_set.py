@@ -12,7 +12,7 @@ from skysearcher.detectors import transit_duration
 from skysearcher.light import USUAL_LENGTH, _sharpen, cumulative, light, multiple_of_binary, regular_grid
 from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, read_sector, robust_sigma, split_segments
 from skysearcher.network import BINARY_LIMIT, SCORE_LIMIT, judged
-from skysearcher.recheck import random_starts, unseen
+from skysearcher.recheck import depth_at, random_starts, unseen
 from skysearcher.report import compare_methods
 from skysearcher.scan import search_many
 from skysearcher.shared import dips, shared_moments
@@ -430,3 +430,20 @@ def test_recheck_tells_a_real_signal_from_a_random_time():
     real = pd.Series(dict(tic=7, period=9.3, t0=3.0, hours=duration * 24))
     assert random_starts(points, real, 300)[1] < 0.05
     assert random_starts(points, pd.concat([real.drop("t0"), pd.Series({"t0": 6.0})]), 300)[1] > 0.05
+
+
+def test_recheck_uses_half_hour_images():
+    """İlk 26 sektörün tam kare görüntüleri yarım saatte bir alındı. Ölçüm sayısı ona göre beklenmeli, yoksa kısa geçişlerin hepsi atlanır."""
+    raw = fake_star(sectors=(1, 2, 3), spots=0.0)
+    model, _ = transit_model(raw.time, DWARF, 9.3, 3.0, 2.5, 0.2)
+    blocks = len(raw.time) // 3 * 3
+    time, flux = (v[:blocks].reshape(-1, 3).mean(1) for v in (raw.time, raw.flux * model))
+    slow, fast = (clean(LightCurve(t, f, split_segments(t, np.zeros(len(t))))) for t, f in ((time, flux), (raw.time, raw.flux * model)))
+    centers = 3.0 + 9.3 * np.arange(8)
+    seen = [np.array([d for c in centers if (d := depth_at(lc, c, 1.1))]) for lc in (slow, fast)]
+    assert len(seen[0]) == len(seen[1]) > 4
+    assert np.average(seen[0][:, 0]) == pytest.approx(np.average(seen[1][:, 0]), rel=0.3)
+    c = pd.Series(dict(tic=7, period=9.3, t0=3.0, hours=1.1))
+    (_, _, count), share = random_starts(unseen(np.array([-9.0, -8.0]), [slow]), c, 300)
+    assert count >= len(seen[0]) and share < 0.05
+    assert depth_at(slow, 300.0, 1.1) is None  # ölçüm olmayan an yine atlanır
