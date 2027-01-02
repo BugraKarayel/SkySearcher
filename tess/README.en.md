@@ -103,10 +103,12 @@ signal when the new sectors are added? "Random" is the share of random start tim
 | TIC 456908559 | 48.72 d | 84 | 0 | - | - | - | 11.3 → not found | no new transit |
 
 "Supported" needs a chance below 0.05 / 12, or 0.42%, both from the measurement error and from random times, because 12 signals were tested at once.
-A random share of 0.0% in the table means none of the 4,000 times tried. The rule was written before the
-result tables were made, but measurements of most of these signals had been seen while the method was being tried. So this is not a blind test. The same rule was applied to known planets and
-to synthetic planets added to the same stars. The synthetic planets were accepted on the old data with scores of 9.2 to 11.6. A "ghost" is the same synthetic planet added to the old
-data only, so a signal that does not repeat. Brackets give 95% intervals, which treat synthetic planets on the same star as independent:
+A random share of 0.0% in the table means none of the 4,000 times tried. The rule was written before the result tables were made, but measurements of most of
+these signals had been seen while the method was being tried. So this is not a blind test.
+
+The same rule was applied to known planets and to synthetic planets added to the same stars. For this, sectors 80 to 86 of the known planets were hidden from the
+search. The synthetic planets were accepted on the old data with scores of 9.2 to 11.6. A "ghost" is the same synthetic planet added to the old data only, so a
+signal that does not repeat. Brackets give 95% intervals, which treat synthetic planets on the same star as independent:
 
 | | Signals | Known planets | Synthetic planets | Ghosts |
 |---|---|---|---|---|
@@ -116,14 +118,19 @@ data only, so a signal that does not repeat. Brackets give 95% intervals, which 
 | Still accepted with the new sectors | 4, 33% (10-65%) | 12, 100% (74-100%) | 65, 88% (78-94%) | 37, 50% (38-62%) |
 | Depth / expected, all together | 0.50 ± 0.11 | 1.03 ± 0.03 | 0.98 ± 0.05 | -0.02 ± 0.05 |
 
-- **Not all of the list is real.** If all were real planets, about 11 of the 12 would still be accepted. 4 are. The evidence of the
+- **Most likely not all of the list is real.** If all were real planets, 10 or 11 of the 12 would still be accepted. 4 are. The evidence of the
   synthetic planets in the old data is a little stronger, but among the 44 with evidence below 14 the rate is still 84%. The combined depth of the dips is also half of what is
   expected (this ratio was not in the rule, it was computed afterwards).
 - **None is confirmed.** In the three supported signals the dip repeats, but so does a binary star. Where the light drops was not measured in these sectors. Others had announced
   TIC 417732194 and TIC 350733750 before.
-- **TIC 198207255 is borderline.** Its share is 0.40% and the limit is 0.42%. With 40,000 random times the share is still 0.38%. With 14 signals tested it would not have passed.
+- **Two decisions are borderline.** The share of TIC 198207255 is 0.40% and the limit is 0.42%. With all start times tried half a minute apart the share is 0.36%. For
+  TIC 462619597 the upper limit on the depth is 536 and half the expected depth is 540: a slightly larger error would have made it "undecided".
+- **The random times are not independent.** They overlap: there are about 150 separate transit windows for TIC 417732194, 180 for TIC 198207255 and 330 for
+  TIC 350733750. So the share alone cannot show a chance as small as 0.42%. The main support is the depth divided by its error: 3.9, 3.2 and 4.0 in that order. The
+  errors look right: on these three stars the spread of that ratio at random times is 0.91 to 1.04, and with correct errors it should be 1.
 - **The dip of TIC 350733750 is less clear in the QLP curve.** The same two transits give 693 ± 365 there, with a random share of 7.4%.
-- **For weak signals this test often cannot decide.** Only 35% of the synthetic planets were supported as well, because 62% of them have only one or two new transits. So "undecided" is not a rejection.
+- **For weak signals this test often cannot decide.** Only 35% of the synthetic planets were supported as well: their expected depth is 1.9 times the error (median),
+  while 2.6 times is needed to pass the limit. So "undecided" is not a rejection.
 - **Being accepted again is not evidence by itself.** Half of the ghosts are still accepted too: the dips in the old data carry the score. The opposite
   happens too: TIC 456908559 has no new transit, yet the search no longer finds it with the new sector. For the same reason this rate does not tell well
   how many signals are real: 37% (14-69%) if every false one drops out, 0% (0-31%) if false ones behave like ghosts. The depth test is therefore the main measure.

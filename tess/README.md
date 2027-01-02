@@ -100,8 +100,11 @@ sinyali yine buluyor ve kabul ediyor mu? "Rastgele", rastgele başlangıç anlar
 | TIC 456908559 | 48,72 gün | 84 | 0 | - | - | - | 11,3 → bulunamadı | yeni geçiş yok |
 
 "Desteklendi" için hem ölçüm hatasına hem rastgele anlara göre şans 0,05 / 12'nin, yani %0,42'nin altında olmalı, çünkü 12 sinyal birden sınandı.
-Tablodaki %0,0, denenen 4.000 anın hiçbiri demektir. Kural sonuç tabloları üretilmeden yazıldı, ama yöntem denenirken bu sinyallerin çoğunun ölçümü görülmüştü. Bu yüzden kör bir sınav değil. Aynı kural bilinen gezegenlere ve aynı yıldızlara eklenen yapay
-gezegenlere de uygulandı. Yapay gezegenler eski ölçümlerde kabul edilmiş ve puanları 9,2-11,6 arasında. "Hayalet" aynı yapay gezegenin yalnızca eski ölçümlere eklenmişidir, yani
+Tablodaki %0,0, denenen 4.000 anın hiçbiri demektir. Kural sonuç tabloları üretilmeden yazıldı, ama yöntem denenirken bu sinyallerin çoğunun ölçümü
+görülmüştü. Bu yüzden kör bir sınav değil.
+
+Aynı kural bilinen gezegenlere ve aynı yıldızlara eklenen yapay gezegenlere de uygulandı. Bilinen gezegenlerin 80-86. sektörleri bunun için aramadan saklandı.
+Yapay gezegenler eski ölçümlerde kabul edilmiş ve puanları 9,2-11,6 arasında. "Hayalet", aynı yapay gezegenin yalnızca eski ölçümlere eklenmiş hâlidir, yani
 tekrar etmeyen bir sinyal. Parantez içi %95 aralıktır ve aynı yıldızdaki yapay gezegenleri bağımsız sayar:
 
 | | Sinyaller | Bilinen gezegenler | Yapay gezegenler | Hayaletler |
@@ -112,13 +115,18 @@ tekrar etmeyen bir sinyal. Parantez içi %95 aralıktır ve aynı yıldızdaki y
 | Yeni sektörlerle de kabul ediliyor | 4, %33 (%10-65) | 12, %100 (%74-100) | 65, %88 (%78-94) | 37, %50 (%38-62) |
 | Derinlik / beklenen, hepsi birlikte | 0,50 ± 0,11 | 1,03 ± 0,03 | 0,98 ± 0,05 | -0,02 ± 0,05 |
 
-- **Listenin tamamı gerçek değil.** Hepsi gerçek gezegen olsaydı 12'sinden yaklaşık 11'i kabul edilmeye devam ederdi, 4'ü etti. Yapay gezegenlerin
+- **Listenin tamamı büyük olasılıkla gerçek değil.** Hepsi gerçek gezegen olsaydı 12'sinden 10 veya 11'i kabul edilmeye devam ederdi, 4'ü etti. Yapay gezegenlerin
   eski kanıtı biraz daha güçlü, ama kanıtı 14'ün altında kalan 44'ünde de oran %84. Çukurların ortak derinliği de beklenenin yarısı (bu oran kuralda yoktu, sonradan hesaplandı).
 - **Hiçbiri doğrulanmadı.** Desteklenen üç sinyalde çukur tekrar ediyor, ama bir çift yıldız da tekrar eder. Işığın azaldığı yer bu sektörlerde ölçülmedi. TIC 417732194 ve TIC 350733750'yi
   başkaları daha önce duyurmuştu.
-- **TIC 198207255 sınırda.** Payı %0,40, sınır %0,42. 40.000 rastgele anla pay yine %0,38. Sınanan sinyal sayısı 14 olsaydı geçemezdi.
+- **İki karar sınırda.** TIC 198207255'in payı %0,40, sınır %0,42. Bütün anlar yarım dakika arayla denenince pay %0,36. TIC 462619597'de derinliğin üst sınırı 536,
+  beklenenin yarısı 540: biraz daha büyük bir hata onu "kararsız" yapardı.
+- **Rastgele anlar bağımsız değil.** Birbirine binerler: TIC 417732194'te yaklaşık 150, TIC 198207255'te 180, TIC 350733750'de 330 ayrı geçiş penceresi var. Bu yüzden
+  pay tek başına %0,42 kadar küçük bir şansı gösteremez. Asıl dayanak derinliğin hatasına oranı: sırayla 3,9, 3,2 ve 4,0. Hatalar doğru görünüyor: bu üç
+  yıldızda rastgele anlardaki oranların dağılımı 0,91-1,04, doğru hatayla 1 olmalı.
 - **TIC 350733750'nin çukuru QLP eğrisinde daha belirsiz.** Aynı iki geçiş orada 693 ± 365 veriyor, rastgele payı %7,4.
-- **Zayıf sinyalde bu sınama çoğu zaman karar veremiyor.** Yapay gezegenlerin de yalnızca %35'i desteklendi, çünkü %62'sinin bir veya iki yeni geçişi var. "Kararsız" bu yüzden ret değildir.
+- **Zayıf sinyalde bu sınama çoğu zaman karar veremiyor.** Yapay gezegenlerin de yalnızca %35'i desteklendi: beklenen derinlikleri ortanca olarak
+  hatanın 1,9 katı, sınırı geçmek için ise 2,6 katı gerekiyor. "Kararsız" bu yüzden ret değildir.
 - **Yeni sektörlerle yeniden kabul edilmek tek başına kanıt değil.** Hayaletlerin yarısı da kabul edilmeye devam ediyor: eski ölçümlerdeki çukurları puanı taşıyor.
   Tersi de oluyor: TIC 456908559'un yeni geçişi yok ama arama onu yeni sektörle artık bulmuyor. Bu orana bakarak sinyallerin
   ne kadarının gerçek olduğu da iyi bilinemiyor: sahtelerin hepsi düşüyorsa %37 (%14-69), sahteler hayaletler gibi davranıyorsa %0 (%0-31). Bu yüzden asıl ölçü derinlik sınaması.
