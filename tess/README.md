@@ -202,6 +202,33 @@ NASA'nın aday listesi dört gezegeni eski bir periyotla, gerçeğinin tam katı
 - **Yıldızlar sakin.** Hiçbiri parlama sınırına yaklaşmıyor, en yükseği günde 0,01. Bu yöntem 120 yıldıza eklenen yapay parlamalarla denendi: 10³⁴ erg'lik
   kısa parlamaların %97'si görüldü. Bir saati bulan parlamaların enerjisi ise yaklaşık %20 düşük ölçülüyor.
 
+## Geçiş tahmini
+
+Zayıf sinyalleri doğrulamanın yolu, geçişi başka bir teleskopla zamanında beklemektir. Bunun için periyodun ve geçiş anının hatası bilinmeli: hata her
+geçişte birikir. `ephemeris.py`, incelemeyi geçen 55 sinyalin periyodunu ve anını hatalarıyla ölçer ([ephemerides.csv](results/ephemerides.csv)) ve gelecek
+geçişleri listeler. Aramayı, ağı ve listeyi değiştirmez.
+
+**Bu sinyaller doğrulanmadı, çoğu gürültü olabilir.** Tahmin, sinyal gerçekse geçişin ne zaman olacağını söyler. Geçişin olacağını söylemez.
+
+- **Zaman.** Listedeki an, ışığın Dünya'ya vardığı UTC anıdır. Işık eğrilerinin zamanı Güneş sisteminin ağırlık merkezine göredir (BJD_TDB). Aradaki fark yıl içinde
+  8,3 dakikaya kadar iki yöne oynar, buna saat farkı olan yaklaşık 69 saniye eklenir. İkisi de hesaba katılır, `bjd_tdb` sütununda çevrilmemiş an da yazar.
+- **Hata.** `error_minutes` 1 sigmadır. Temmuz 2027'de 55 sinyalin ortancası 0,28 saat, en küçüğü 0,04, en büyüğü 0,90 saat.
+- **28 sinyalde bu hataya güvenilmez.** `note` sütunu nedenini yazar. 23 sinyalde veri başka bir periyoda da neredeyse aynı derecede uyuyor. Beşinde öteki periyot
+  daha bile iyi uyuyor. Örneğin TIC 102028746'nın ölçülen dört geçişi, iki kat uzun bir periyotla da tamamen açıklanıyor. 9 sinyalde seçilen periyodun
+  yakınında ikinci bir değer var, 2 sinyalde yalnızca üç geçiş ölçüldü.
+- **Bilinen gezegenlerde sınandı.** Taramanın bulduğu 42 bilinen gezegenin Temmuz 2027 tahmini NASA'nın değerleriyle karşılaştırıldı
+  ([ephemeris_check.csv](results/ephemeris_check.csv)). Farkın hataya oranı 0,96 (karekök ortalama, doğrusu 1). 32'si 1 sigma, 40'ı 2 sigma içinde. En kötüsü
+  TOI-1266 b: 3,0 sigma. Farkın ortancası 0,060 saat, taramanın yazdığı değerlerle 0,152 saatti. NASA'daki değerlerin bir bölümü aynı TESS ölçümlerinden
+  geliyor, yani sınama tam bağımsız değil.
+- **Yapay gezegenlerde de sınandı.** Bilinen gezegenler güçlü, listedeki sinyaller zayıf. Bu yüzden aynı 55 yıldızın ham eğrilerine 220 yapay geçiş dizisi eklendi
+  ve değişmemiş arama çalıştırıldı ([ephemeris_injected.csv](results/ephemeris_injected.csv)). Arama 166'sını puan sınırının üstünde buldu, ölçüm onun yazdığı değerlerden başladı.
+  4'ünde periyot yanlıştı (iki veya üç katı), dördü de uyarı aldı. Periyodu doğru olanlarda farkın hataya oranı, sinyal/gürültüsü 10'un altındaki 52 uyarısız
+  gezegende 1,10, 19 uyarılı gezegende 1,41. 10 ve üstündeki 87 uyarısız gezegende 0,90, 4 uyarılı gezegende 0,44. En kötüsü 3,2 sigma. Yani uyarı almak
+  periyodun yanlış olduğunu göstermez, ama zayıf sinyalde hata daha büyüktür.
+- **Gözlem yeri.** `--lat` ve `--lon` verilirse yalnızca ortası gece (Güneş ufkun 12 derece altında) olan ve yıldızı 30 derecenin üstünde duran geçişler
+  kalır. `whole`, başının ve sonunun da görülüp görülmediğini söyler.
+- **Derinlik.** 55 sinyalin 43'ü %0,5'ten sığ. Küçük bir teleskopun bunu ölçüp ölçemeyeceği hesaplanmadı.
+
 ## Kurulum
 
 ```
@@ -249,6 +276,10 @@ python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın e
 python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
 python -m skysearcher.habitability            sinyalleri yaşanabilirlik şartlarına göre değerlendirir, sonuç results/habitability.csv
 python -m skysearcher.habitability --prepare  önce kütleleri ve yıldız parlamalarını yeniden ölçer (1 dakika)
+python -m skysearcher.ephemeris               incelemeyi geçen sinyallerin gelecek 30 gündeki geçişleri, zaman hatasıyla
+python -m skysearcher.ephemeris --from 2027-07-01 --days 60 --lat 37 --lon 30.5     verilen tarihte ve yerde görülebilenler
+python -m skysearcher.ephemeris --refit       periyotları ve hatalarını yeniden ölçer, sonuç results/ephemerides.csv
+python -m skysearcher.ephemeris --check       bu ölçümü bilinen ve yapay gezegenlerde sınar
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
 python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
 python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
@@ -567,6 +598,7 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `heldout.py` | Zayıf sinyalleri aramaya girmemiş sektörlerde sınama (`data/heldout`) |
 | `hosts.py` | Gezegeni bilinen yıldızlarda derin arama (`data/hosts`) |
 | `habitability.py` | Yaşanabilirlik şartlarının değerlendirilmesi (`data/habitability`) |
+| `ephemeris.py` | Sinyallerin periyodu ve anı, hatalarıyla. Gelecekteki geçişler |
 | `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
 | `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |

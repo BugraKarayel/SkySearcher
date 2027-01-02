@@ -206,6 +206,36 @@ NASA's candidate list gives four planets a second time with an outdated period, 
 - **The stars are quiet.** None comes near the flare limit, the highest rate is 0.01 per day. The method was tried with artificial flares added to 120 stars: 97% of short
   flares of 10³⁴ erg were seen. The energy of flares lasting about an hour is measured about 20% too low.
 
+## Transit forecast
+
+The way to confirm a weak signal is to watch for the transit with another telescope at the right time. That needs the error of the period and of the transit
+time, because the error adds up with every transit. `ephemeris.py` measures the period and time of the 55 signals that passed vetting, with errors
+([ephemerides.csv](results/ephemerides.csv)), and lists the coming transits. It changes nothing in the search, the network or the list.
+
+**These signals are unconfirmed and most of them may be noise.** The forecast says when the transit would happen if the signal is real. It does not say that it
+will happen.
+
+- **Time.** The listed time is the UTC moment when the light reaches Earth. The light curves use the time at the centre of mass of the solar system (BJD_TDB). The
+  difference swings by up to 8.3 minutes either way through the year, plus about 69 seconds between the two clocks. Both are included, and the `bjd_tdb`
+  column gives the unconverted time.
+- **Error.** `error_minutes` is 1 sigma. In July 2027 the median of the 55 signals is 0.28 hours, the smallest 0.04, the largest 0.90 hours.
+- **For 28 signals this error cannot be trusted.** The `note` column gives the reason in Turkish. For 23 signals another period fits the data almost as well
+  (`periyot belirsiz`). For five of them the other period fits even better. For example, the four measured transits of TIC 102028746 are fully explained by
+  a period twice as long. For 9 signals there is a second value close to the chosen period (`birden çok an uyuyor`), and 2 signals have only three measured
+  transits (`az geçiş`).
+- **Tested on known planets.** For the 42 known planets found by the scans, the July 2027 forecast was compared with NASA's values
+  ([ephemeris_check.csv](results/ephemeris_check.csv)). The difference divided by the error is 0.96 (root mean square, 1 is right). 32 are within 1 sigma
+  and 40 within 2. The worst is TOI-1266 b with 3.0 sigma. The median difference is 0.060 hours, against 0.152 hours with the values written by the scan.
+  Some of NASA's values come from the same TESS data, so this test is not fully independent.
+- **Tested on artificial planets too.** Known planets are strong, the listed signals are weak. So 220 artificial transit series were added to the raw curves of the
+  same 55 stars and the unchanged search was run ([ephemeris_injected.csv](results/ephemeris_injected.csv)). The search found 166 above its score
+  limit, and the measurement started from the values it gave. For 4 the period was wrong (two or three times too long), and all four got a note. Where the period was right, the difference divided by the error is
+  1.10 for the 52 planets with a signal-to-noise below 10 and no note, and 1.41 for the 19 with a note. It is 0.90 for the 87 planets at 10 or above without a note and 0.44
+  for the 4 with a note. The worst is 3.2 sigma. So a note does not show that the period is wrong, but for a weak signal it means a larger error.
+- **Observing site.** With `--lat` and `--lon`, only transits whose middle falls at night (Sun 12 degrees below the horizon) with the star above 30 degrees
+  are kept. `whole` says whether the start and the end can be seen too.
+- **Depth.** 43 of the 55 signals are shallower than 0.5%. Whether a small telescope can measure that was not calculated.
+
 ## Quick start
 
 ```
@@ -252,6 +282,10 @@ python -m skysearcher.hosts --prepare         download the curves of the 180 sta
 python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
 python -m skysearcher.habitability            assesses the signals for habitability, writes results/habitability.csv
 python -m skysearcher.habitability --prepare  first measures masses and stellar flares again (1 minute)
+python -m skysearcher.ephemeris               coming transits (30 days) of the signals that passed vetting, with timing errors
+python -m skysearcher.ephemeris --from 2027-07-01 --days 60 --lat 37 --lon 30.5     only those visible from this site after this date
+python -m skysearcher.ephemeris --refit       measures the periods and errors again, writes results/ephemerides.csv
+python -m skysearcher.ephemeris --check       tests that measurement on known and artificial planets
 python -m skysearcher.shared                  recomputes the shared-dip moments (the list is included)
 python -m skysearcher.real --prepare          downloads the curves of NASA's real signals (6,874 files)
 python -m skysearcher.real                    tests the network on those signals, writes results/real.csv
