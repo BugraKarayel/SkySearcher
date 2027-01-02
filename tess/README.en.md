@@ -351,7 +351,8 @@ An earlier version, which added the removal of fast-rotator waves, was compared 
 
 ### First exam
 
-The first version, with a threshold of 11.0, ran once on 548 `test` stars.
+The first version ran once on 548 `test` stars. The numbers below are at the exam's own 1% false alarm threshold, 10.85. At the version's fixed
+threshold of 11.0 it finds 20% of the injected planets, and the counts of real planets, false signals and binaries do not change.
 
 | | `test` |
 |---|---|
@@ -371,9 +372,12 @@ python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries
 
 - **The network is measured with its own fixed limits.** `evaluate.py` does not apply a second threshold to it and reports the planet-free curves that
   pass as `false_alarms`. Before, it applied the 1% threshold to the network too: on the `final6` answers in the repository that gives 29.2% instead of 30.9%
-  of the hard planets in the habitable zone. The tables above always used the fixed limits and did not change. The search without the network, BLS and TLS keep the 1% threshold.
-- **This command cannot repeat the old exams.** The `limit` and `final2` to `final6` stars can be selected, but all have been seen. The code that prepared the
-  questions with hard planets, neighbouring binaries and real eclipse shapes, from the third exam on, is not in the repository. Their answers are in `results/`.
+  of the hard planets in the habitable zone. The network tables above were made with the fixed limits and did not change. The search without the network, BLS and TLS
+  keep the 1% threshold.
+- **This command cannot repeat the old exams.** The `limit` and `final2` to `final6` stars can be selected, but all have been seen. The code that asked
+  the questions with hard planets, neighbouring binaries and real eclipse shapes, from the third exam on, is not in the repository. The answers are in `results/`.
+- **The tables are checked.** `tests/test_results.py` recomputes the exam tables from these answers and compares them with the README in both languages. The previous
+  version's result on real signals and the 30,000 curves behind the limits cannot be checked, because they are not in the repository.
 
 ## How the algorithm works
 

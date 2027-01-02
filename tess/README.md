@@ -357,7 +357,8 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 
 ### İlk sınav
 
-İlk sürüm, 11,0 eşiğiyle, 548 `test` yıldızında bir kez çalıştırıldı.
+İlk sürüm 548 `test` yıldızında bir kez çalıştırıldı. Aşağıdaki sayılar sınavın kendi %1 yanlış alarm eşiğinde, yani 10,85'te. Sürümün sabit
+eşiği olan 11,0'da yapay gezegenlerin %20'si bulunuyor, gerçek gezegen, sahte sinyal ve çift yıldız sayıları değişmiyor.
 
 | | `test` |
 |---|---|
@@ -378,10 +379,12 @@ python -m skysearcher.audit
 ```
 
 - **Ağ kendi sabit sınırlarıyla ölçülür.** `evaluate.py` ona ikinci bir eşik koymaz, geçen gezegensiz eğrileri `false_alarms` olarak yazar. Eskiden ağın
-  sonuçlarına da %1 eşiği konuyordu: depodaki `final6` cevaplarında yaşanabilir bölgenin zor gezegenleri o hesapla %30,9 yerine %29,2 çıkıyor. Yukarıdaki
-  tablolar hep sabit sınırlarla hesaplanmıştı, değişmediler. Ağsız arama, BLS ve TLS için %1 eşiği sürüyor.
-- **Eski sınavlar bu komutla tekrarlanamaz.** `limit` ve `final2`-`final6` yıldızları seçilebilir, ama hepsi görüldü. Üçüncü sınavdan sonrakilerin zor
-  gezegen, komşu çift ve gerçek tutulma biçimi sorularını hazırlayan kod depoda yok. Cevapları `results/` içinde.
+  sonuçlarına da %1 eşiği konuyordu: depodaki `final6` cevaplarında yaşanabilir bölgenin zor gezegenleri o hesapla %30,9 yerine %29,2 çıkıyor.
+  Yukarıdaki ağ tabloları sabit sınırlarla hesaplanmıştı, değişmediler. Ağsız arama, BLS ve TLS için %1 eşiği sürüyor.
+- **Eski sınavlar bu komutla tekrarlanamaz.** `limit` ve `final2`-`final6` yıldızları seçilebilir, ama hepsi görüldü. Üçüncü sınavdan başlayarak
+  zor gezegen, komşu çift ve gerçek tutulma biçimi sorularını soran kod depoda yok. Cevaplar `results/` içinde.
+- **Tablolar denetleniyor.** `tests/test_results.py` sınav tablolarını bu cevaplardan yeniden hesaplar ve iki dildeki README ile karşılaştırır. Önceki sürümün
+  gerçek sinyallerdeki sonucu ve sınırların seçildiği 30.000 eğri depoda olmadığı için denetlenemiyor.
 
 Denetimde sınavdaki 29 bilinen gezegenin 28'i temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
 görünüyor. Görünmeyen LP 791-18 d'nin katalogdaki periyodu bizim bulduğumuzdan biraz farklı. Ölçülen derinlik

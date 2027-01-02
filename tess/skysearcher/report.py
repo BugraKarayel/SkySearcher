@@ -35,7 +35,7 @@ def hits(table, rate, stars=None, fixed=False):
 
 
 def compare_methods(tables, names, rates=(0.01, 0.05), rounds=1000, fixed=()):
-    """`fixed`: kendi sabit sınırlarını uygulayan yöntemlerin adları."""
+    """`fixed`: kendi sabit sınırlarını uygulayan yöntemlerin adları. Onların farkı, referansın ilk eşiğine (`rates[0]`) göredir."""
     tables = common_cases(tables)
     stars = tables[0][tables[0].kind == "injected"].tic.unique()
     rows = []
