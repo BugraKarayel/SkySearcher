@@ -27,7 +27,7 @@ Her aday için şunlara bakılır:
   offset     : ışığın azaldığı yer yıldızdan kaç açı saniyesi uzakta? `offset_sigma`: bu uzaklığın
                ölçüm hatasına oranı. TESS'in bir pikseli 21 açı saniyesidir, yani kararan yıldız komşu olabilir.
   elsewhere  : o yer, çukuru yapabilecek parlaklıktaki bir komşuya mı yıldızın kendisine mi uyuyor (`neighbours.py`)? Ağın çift yıldız
-               cevabına eklenir ve toplam aynı sınırla karşılaştırılır.
+               cevabına eklenir ve toplam aynı sınırla karşılaştırılır. Yıldız Gaia'da bulunamadıysa boş kalır: bakılamadı demektir.
 """
 import argparse
 import io
@@ -246,7 +246,7 @@ def centroid(c, files, table=neighbours.TABLE):
     distance = np.hypot(*mean)
     return dict(
         offset=distance, offset_error=np.hypot(*error) / np.sqrt(2), offset_sigma=np.hypot(*(mean / error)),
-        elsewhere=neighbours.elsewhere(offset, weight, error, centers, ratio, c["depth"] * 1e-6),
+        elsewhere=neighbours.elsewhere(offset, weight, error, centers, ratio, c["depth"] * 1e-6) if neighbours.checked(tic, table) else np.nan,
     )
 
 
