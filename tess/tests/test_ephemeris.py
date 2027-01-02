@@ -125,10 +125,11 @@ ROW = dict(
 
 
 def test_forecast_lists_every_transit_once():
-    table = pd.DataFrame([ROW, ROW | dict(tic=2, period=30.0, t0=4007.0), ROW | dict(tic=3, period=500.0, t0=4001.0)])
+    table = pd.DataFrame([ROW, ROW | dict(tic=2, period=30.0, t0=4007.0), ROW | dict(tic=3, period=500.0, t0=4001.0), ROW | dict(tic=4, period=0.21)])
     parts = [forecast(table, Time(BTJD + 4101 + k, format="jd").iso, 25) for k in (0, 25, 50, 75)]
     found = forecast(table, Time(BTJD + 4101, format="jd").iso, 100)
     assert (found.tic == 1).sum() == 20 and (found.tic == 2).sum() == 3 and (found.tic == 3).sum() == 0
+    assert abs((found.tic == 4).sum() - 100 / 0.21) <= 1  # sınırların hemen yanındakiler de var
     pd.testing.assert_frame_equal(pd.concat(parts, ignore_index=True), found)  # aralık bölününce geçiş kaybolmaz, iki kez sayılmaz
     first = found[found.tic == 1].iloc[0]
     assert first.bjd_tdb == pytest.approx(BTJD + 4105) and first.error_minutes == pytest.approx(1440 * np.hypot(0.002, 21 * 0.001))
@@ -136,13 +137,13 @@ def test_forecast_lists_every_transit_once():
 
 
 def test_site_keeps_only_high_stars_at_night():
-    start, table = "2027-01-01", pd.DataFrame([ROW | dict(period=0.5)])  # yarım günde bir geçiş: her saate denk gelir
-    everywhere, here = forecast(table, start, 60), forecast(table, start, 60, (37.0, 30.5))
+    start, table = "2027-01-01", pd.DataFrame([ROW | dict(period=0.51)])  # yıl boyunca günün her saatine denk gelir
+    everywhere, here = forecast(table, start, 365), forecast(table, start, 365, (37.0, 30.5))
     assert 0 < len(here) < len(everywhere) and set(here.utc_middle) <= set(everywhere.utc_middle)
     assert (here.altitude >= ephemeris.ALTITUDE).all() and here.whole.any()
     hours = pd.to_datetime(here.utc_middle).dt.hour + 30.5 / 15
     assert ((hours > 17) | (hours < 7)).all()
-    assert len(forecast(pd.DataFrame([ROW | dict(period=0.5, dec=-80.0)]), start, 60, (37.0, 30.5))) == 0  # oradan hiç doğmaz
+    assert len(forecast(pd.DataFrame([ROW | dict(period=0.51, dec=-80.0)]), start, 60, (37.0, 30.5))) == 0  # oradan hiç doğmaz
 
 
 def test_committed_tables_agree_with_the_vetting():
@@ -155,3 +156,6 @@ def test_committed_tables_agree_with_the_vetting():
     for name in ("ephemeris_check.csv", "ephemeris_injected.csv"):
         pull = pd.read_csv(ephemeris.RESULTS / name).pull
         assert len(pull) > 30 and 0.7 < np.sqrt((pull**2).mean()) < 1.3
+    injected = pd.read_csv(ephemeris.RESULTS / "ephemeris_injected.csv")
+    wrong = (injected.period / injected.true_period - 1).abs() > 0.01  # arama iki veya üç katını seçmiş
+    assert wrong.any() and (injected.pull.isna() == wrong).all() and injected.note[wrong].notna().all()
