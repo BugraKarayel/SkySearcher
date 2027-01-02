@@ -14,6 +14,7 @@ from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean, noise_3h, r
 from skysearcher.network import BINARY_LIMIT, SCORE_LIMIT, judged
 from skysearcher.recheck import random_starts, unseen
 from skysearcher.report import compare_methods, has_fixed_limits
+from skysearcher.train import TRAINING
 from skysearcher.scan import search_many
 from skysearcher.shared import dips, shared_moments
 
@@ -271,6 +272,35 @@ def test_real_signals_were_not_used_in_training():
     quiet = load_tables()[0].query("group == 'quiet'")
     assert not stars.tic.isin(quiet.tic).any()  # eğitim, ayar ve yapay sınav hep `quiet` yıldızlarında yapıldı
     assert signals.tic.isin(stars.tic).all() and set(signals.kind) == {"planet", "candidate", "false"}
+
+
+def test_no_star_has_two_roles():
+    """Bir yıldız tek bölümde: eğitim, ayar, sınır ve sınav yıldızları ayrı. İkinci tarama birincinin ve eğitimin yıldızlarına bakmadı."""
+    stars, _ = load_tables()
+    used = stars[stars.split != ""]
+    assert stars.tic.is_unique
+    learned = set(used.tic[used.split.isin((*TRAINING, "dev", "tune"))])
+    for exam in ("final4", "final5", "final6"):  # ağın sınavları, gerçekten sorulan yıldızlara göre
+        asked = set(pd.read_csv(DATA.parent / f"results/light_{exam}.csv").tic)
+        assert asked == set(used.tic[used.split == exam]) and not asked & learned
+    assert not learned & set(used.tic[used.split == "limit"])
+    second = pd.read_csv(DATA / "new" / "stars.csv").query("scan").tic
+    quiet = used[(used.group == "quiet") & used.tic.isin(second)]
+    assert second.is_unique and not second.isin(stars.tic[stars.scan]).any()
+    assert set(quiet.split) == {"final5", "final6"}  # bu iki sınavın yıldızlarını ikinci tarama da aradı, başka hiçbirini değil
+
+
+def test_eclipse_shapes_and_exam_stars():
+    """Eğitimin tutulma biçimleri de gerçek yıldızlardan. Sınavla bilinen iki örtüşme var, ikisinde de arama aday bulmadı."""
+    with np.load(DATA / "shapes.npz") as shapes:
+        learned = shapes["tic"][np.isin(shapes["part"], ("a", "b"))]
+        assert len(set(shapes["tic"])) == len(shapes["tic"])  # eğitim, ayar ve sınav biçimleri ayrı yıldızlardan
+    results = DATA.parent / "results"
+    exam = pd.concat([pd.read_csv(results / f"light_{name}.csv") for name in ("final4", "final5", "final6")])
+    real = pd.read_csv(results / "real.csv")
+    exam, real = exam[exam.tic.isin(learned)], real[real.tic.isin(learned)]
+    assert set(exam.tic) == {124199788} and exam.score.isna().all()
+    assert set(real.tic) == {236387002} and real.score.isna().all()  # TOI-2119.01
 
 
 def memory_hog(lc, star):

@@ -253,7 +253,8 @@ just inside it. The number under each pair is how many were injected.*
 
 The binaries above are artificial. `real.py` also measures the network on real signals from NASA's table: confirmed planets, and candidates that
 turned out to be false. None of them was used in training, but we looked at them several times while choosing the method, so this table is not an
-independent exam. Of the signals the search finds, these are rejected:
+independent exam. (The one exception is TOI-2119.01: an eclipse shape for training was taken from its star. The search does not find it, so it is
+not in the table.) Of the signals the search finds, these are rejected:
 
 | | Previous version, network | This version, network | This version, network and place of the light | 95% interval of the last column |
 |---|---|---|---|---|
@@ -378,6 +379,8 @@ python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries
   the questions with hard planets, neighbouring binaries and real eclipse shapes, from the third exam on, is not in the repository. The answers are in `results/`.
 - **The tables are checked.** `tests/test_results.py` recomputes the exam tables from these answers and compares them with the README in both languages. The previous
   version's result on real signals and the 30,000 curves behind the limits cannot be checked, because they are not in the repository.
+- **The stars of the network's exams (`final4`, `final5`, `final6`) were not used in training, with one small exception.** The `final6` star TIC 124199788 is also the source of one of the 696 eclipse shapes used in training.
+  The search found no candidate in any of that star's 14 questions, so the counts of planets found, binaries and false alarms are the same without it.
 
 ## How the algorithm works
 
