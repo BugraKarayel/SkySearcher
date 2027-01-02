@@ -187,7 +187,13 @@ def memory_hog(lc, star):
     return []
 
 
-@pytest.mark.skipif(not (DATA / "raw").exists(), reason="önce python -m skysearcher.prepare")
+def measured_stars_are_here(count):
+    """`benchmark` ilk `count` sakin yıldızı ve bir fazlasını okur. Diskte başka yıldızların olması yetmez."""
+    stars = load_tables()[0].query("group == 'quiet'").sort_values("kepid").head(count + 1)
+    return all((DATA / "raw" / f"{kepid:09d}.npz").exists() for kepid in stars.kepid)
+
+
+@pytest.mark.skipif(not measured_stars_are_here(2), reason="önce python -m skysearcher.prepare")
 def test_memory_measurement_sees_a_short_peak():
     result = benchmark("tests.test_set:memory_hog", count=2)
     assert 190 < result["search_mb"] < 230

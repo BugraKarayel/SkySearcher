@@ -11,6 +11,9 @@
 
 Her örnek yalnızca (kepid, tür, index) üçlüsüne bağlıdır, yani her bilgisayarda aynı çıkar.
 """
+import shutil
+import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -60,19 +63,34 @@ def load_tables(data=DATA):
     return stars, signals
 
 
-def load_raw(kepid, data=DATA, session=None):
-    """Ham eğriyi diskten okur. Yoksa NASA arşivinden indirir ve küçük bir dosyaya saklar."""
-    path = Path(data) / "raw" / f"{int(kepid):09d}.npz"
-    if not path.exists():
-        folder = download(kepid, Path(data) / "fits", session)
+def _fetch(kepid, data, path):
+    """Yıldızı indirir ve `path` dosyasına saklar."""
+    folder = download(kepid, Path(data) / "fits")
+    try:
         lc = read_fits(folder)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(path, time=lc.time, flux=lc.flux.astype(np.float32), segment=lc.segment.astype(np.int16))
-        for file in folder.iterdir():
-            file.unlink()
-        folder.rmdir()
-    with np.load(path) as saved:
+    finally:
+        shutil.rmtree(folder)  # okunamayan dosyalar da silinir, sonraki deneme yeniden indirsin
+    path.parent.mkdir(parents=True, exist_ok=True)
+    draft = path.with_suffix(".tmp.npz")
+    np.savez_compressed(draft, time=lc.time, flux=lc.flux.astype(np.float32), segment=lc.segment.astype(np.int16))
+    draft.replace(path)  # yarım dosya kalmasın
+
+
+def _read(path):
+    with open(path, "rb") as file, np.load(file) as saved:  # np.load bozuk dosyayı açık bırakır, Windows açık dosyayı sildirmez
         return LightCurve(saved["time"], saved["flux"].astype(float), saved["segment"].astype(int))
+
+
+def load_raw(kepid, data=DATA):
+    """Ham eğriyi diskten okur. Yoksa veya dosyası bozuksa NASA arşivinden indirir ve küçük bir dosyaya saklar."""
+    path = Path(data) / "raw" / f"{int(kepid):09d}.npz"
+    if path.exists():
+        try:
+            return _read(path)
+        except (EOFError, KeyError, ValueError, zipfile.BadZipFile, zlib.error):  # yarım kalmış veya bozuk dosya
+            path.unlink()
+    _fetch(kepid, data, path)
+    return _read(path)
 
 
 def transit_model(time, star, period, t0, radius, impact):

@@ -72,6 +72,69 @@ yaptığımız ölçümde çıktı.
 Bütün sinyaller `results/new_vetted.csv` dosyasında. `reached` ve `scrambles`, kaç karıştırmanın kaçında aynı kanıta ulaşıldığını, `qlp_` sütunları QLP ölçümlerini,
 `announced` sinyali daha önce duyuranı gösterir. Oranın %1'i aşacağı belirginleşince karıştırma durduruldu.
 
+## Aramaya girmemiş sektörlerle sınama
+
+`heldout.py`, iki taramada incelemeyi geçen 55 zayıf sinyali, aramanın hiç görmediği tam kare sektörlerinde sınar. 82-86. sektörlerin eğrileri NASA arşivinin
+[kendisinde](https://archive.stsci.edu/hlsps/tess-spoc/) duruyor. 80 ve 81 ise ikinci taramanın dosya listesinde eksik kalmış. 55 yıldızın 15'inin böyle toplam 33 eğrisi var.
+Kalan 40 sinyal sınanamadı.
+
+İki soru soruldu. Çukur, yalnızca eski ölçümlerden hesaplanan anda yeni sektörde de var mı? Aynı arama, hiçbir ayarı değiştirilmeden, yeni sektörler eklenince
+sinyali yine buluyor ve kabul ediyor mu? "Rastgele", rastgele başlangıç anlarının ne kadarının en az bu kadar belirgin çukur verdiğidir. Derinlikler milyonda bir:
+
+| Yıldız | Periyot | Yeni sektör | Yeni geçiş | Beklenen | Ölçülen | Rastgele | Puan, eski → yeni | Sonuç |
+|---|---|---|---|---|---|---|---|---|
+| TIC 417732194 | 5,31 gün | 86 | 2 | 2.262 | 2.489 ± 631 | %0,0 | 11,7 → 11,7 | **desteklendi** |
+| TIC 198207255 | 8,99 gün | 82, 83 | 6 | 2.920 | 4.556 ± 1.420 | %0,4 | 11,3 → 11,0 | **desteklendi**, sınırda |
+| TIC 350733750 | 30,11 gün | 80, 81 | 2 | 915 | 1.525 ± 381 | %0,0 | 10,6 → 11,8 | **desteklendi** |
+| TIC 229455248 | 7,54 gün | 80, 81, 84, 85 | 11 | 10.494 | 3.330 ± 2.294 | %8,9 | 10,5 → bulunamadı | kararsız |
+| TIC 233128986 | 22,55 gün | 83 | 1 | 687 | -329 ± 579 | %73,2 | 10,5 → bulunamadı | kararsız |
+| TIC 26432942 | 10,39 gün | 86 | 1 | 575 | 570 ± 275 | %1,8 | 10,2 → 11,0 | kararsız |
+| TIC 233053168 | 5,28 gün | 82, 83 | 9 | 1.269 | -24 ± 760 | %51,8 | 10,2 → 10,0, elendi | kararsız |
+| TIC 219773728 | 6,60 gün | 80, 81, 82, 83, 84, 85, 86 | 24 | 4.854 | 905 ± 1.278 | %21,4 | 10,2 → bulunamadı | kararsız |
+| TIC 441723800 | 10,30 gün | 82 | 2 | 2.937 | 1.242 ± 2.961 | %35,8 | 10,0 → 8,9, elendi | kararsız |
+| TIC 428888136 | 4,17 gün | 86 | 2 | 1.244 | -154 ± 915 | %51,4 | 9,8 → bulunamadı | kararsız |
+| TIC 462619597 | 56,37 gün | 80, 81, 82, 83, 86 | 2 | 1.080 | -168 ± 428 | %65,0 | 9,7 → bulunamadı | beklenen çukur yok |
+| TIC 103348849 | 21,10 gün | 86 | 1 | 446 | 73 ± 128 | %31,7 | 9,2 → bulunamadı | kararsız |
+| TIC 230091879 | 133,11 gün | 80, 81, 83 | 0 | - | - | - | 13,3 → 13,8 | yeni geçiş yok |
+| TIC 118391363 | 25,94 gün | 85 | 0 | - | - | - | 12,1 → 10,6 | yeni geçiş yok |
+| TIC 456908559 | 48,72 gün | 84 | 0 | - | - | - | 11,3 → bulunamadı | yeni geçiş yok |
+
+"Desteklendi" için hem ölçüm hatasına hem rastgele anlara göre şans 0,05 / 12'nin, yani %0,42'nin altında olmalı, çünkü 12 sinyal birden sınandı.
+Tablodaki %0,0, denenen 4.000 anın hiçbiri demektir. Kural sonuç tabloları üretilmeden yazıldı, ama yöntem denenirken bu sinyallerin çoğunun ölçümü
+görülmüştü. Bu yüzden kör bir sınav değil.
+
+Aynı kural bilinen gezegenlere ve aynı yıldızlara eklenen yapay gezegenlere de uygulandı. Bilinen gezegenlerin 80-86. sektörleri bunun için aramadan saklandı.
+Yapay gezegenler eski ölçümlerde kabul edilmiş ve puanları 9,2-11,6 arasında. "Hayalet", aynı yapay gezegenin yalnızca eski ölçümlere eklenmiş hâlidir, yani
+tekrar etmeyen bir sinyal. Parantez içi %95 aralıktır ve aynı yıldızdaki yapay gezegenleri bağımsız sayar:
+
+| | Sinyaller | Bilinen gezegenler | Yapay gezegenler | Hayaletler |
+|---|---|---|---|---|
+| Yeni geçişi ölçülmüş | 12 | 12 | 74 | 74 |
+| Desteklendi | 3, %25 (%5-57) | 12, %100 (%74-100) | 26, %35 (%24-47) | 0, %0 (%0-5) |
+| Beklenen çukur yok | 1, %8 (%0-38) | 0, %0 (%0-26) | 2, %3 (%0-9) | 23, %31 (%21-43) |
+| Yeni sektörlerle de kabul ediliyor | 4, %33 (%10-65) | 12, %100 (%74-100) | 65, %88 (%78-94) | 37, %50 (%38-62) |
+| Derinlik / beklenen, hepsi birlikte | 0,50 ± 0,11 | 1,03 ± 0,03 | 0,98 ± 0,05 | -0,02 ± 0,05 |
+
+- **Sınanan sinyallerin bir bölümü büyük olasılıkla sahte.** Hepsi gerçek gezegen olsaydı 12'sinden 10 veya 11'i kabul edilmeye devam ederdi, 4'ü etti. Yapay gezegenlerin
+  eski kanıtı biraz daha güçlü, ama kanıtı 14'ün altında kalan 44'ünde de oran %84. Çukurların ortak derinliği de beklenenin yarısı (bu oran kuralda yoktu, sonradan hesaplandı).
+- **Hiçbiri doğrulanmadı.** Desteklenen üç sinyalde çukur tekrar ediyor, ama bir çift yıldız da tekrar eder. Işığın azaldığı yer bu sektörlerde ölçülmedi. TIC 417732194 ve TIC 350733750'yi
+  başkaları daha önce duyurmuştu.
+- **İki karar sınırda.** TIC 198207255'in payı %0,40, sınır %0,42. Bütün anlar yarım dakika arayla denenince pay %0,36. TIC 462619597'de derinliğin üst sınırı 536,
+  beklenenin yarısı 540: biraz daha büyük bir hata onu "kararsız" yapardı.
+- **Rastgele anlar bağımsız değil.** Birbirine binerler: TIC 417732194'te yaklaşık 150, TIC 198207255'te 180, TIC 350733750'de 330 ayrı geçiş penceresi var. Bu yüzden
+  pay tek başına %0,42 kadar küçük bir şansı gösteremez. Asıl dayanak derinliğin hatasına oranı: sırayla 3,9, 3,2 ve 4,0. Hatalar doğru görünüyor: bu üç
+  yıldızda rastgele anlardaki oranların dağılımı 0,91-1,04, doğru hatayla 1 olmalı.
+- **TIC 350733750'nin çukuru QLP eğrisinde daha belirsiz.** Aynı iki geçiş orada 693 ± 365 veriyor, rastgele payı %7,4.
+- **Zayıf sinyalde bu sınama çoğu zaman karar veremiyor.** Yapay gezegenlerin de yalnızca %35'i desteklendi: beklenen derinlikleri ortanca olarak
+  hatanın 1,9 katı, sınırı geçmek için ise 2,6 katı gerekiyor. "Kararsız" bu yüzden ret değildir.
+- **Yeni sektörlerle yeniden kabul edilmek tek başına kanıt değil.** Hayaletlerin yarısı da kabul edilmeye devam ediyor: eski ölçümlerdeki çukurları puanı taşıyor.
+  Tersi de oluyor: TIC 456908559'un yeni geçişi yok ama arama onu yeni sektörle artık bulmuyor. Bu orana bakarak sinyallerin
+  ne kadarının gerçek olduğu da iyi bilinemiyor: sahtelerin hepsi düşüyorsa %37 (%14-69), sahteler hayaletler gibi davranıyorsa %0 (%0-31). Bu yüzden asıl ölçü derinlik sınaması.
+- Bilinen gezegenlerin sinyali bu listedekilerden güçlü (eski puanları 13,6-45,6). Onlar yöntemin doğru anı bulduğunu gösterir, zayıf sinyaldeki gücünü değil.
+
+Sonuçlar `results/heldout.csv`, denetimler `results/heldout_controls.csv` dosyasında. `expected`, geçiş anının hatası yüzünden kaçması beklenen pay çıkarılmış derinlik, `timing_hours` o hata,
+`table_share` ise an düzeltilmeden, tablodaki periyotla bulunan rastgele paydır. Arama, dosya listeleri ve yayımlanan tablolar değişmedi.
+
 ## Gezegeni bilinen yıldızlarda derin arama
 
 `hosts.py`, NASA'nın listelerinde gezegeni veya adayı olan 180 soğuk cücede ikinci bir gezegen arar. 59'u ilk taramada yoktu. Bilinen 247 sinyalin
@@ -92,7 +155,7 @@ Ayrı karıştırmalarda yanlış alarm yıldız başına %0,8, yani 180 yıldı
 | TOI-6008 (TIC 286201103) | 7,220 gün | 0,93 Dünya | 2,5 | 30 | 12,1 | 0/1.000 | Taramada da vardı. Yakınında bu çukuru yapabilecek sönük yıldızlar var |
 | TOI-406 (TIC 153065527) | 21,536 gün | 1,08 Dünya | 1,4 | 9 | 12,0 | 1/1.000 | Taramada da vardı |
 | TOI-6002 (TIC 102734241) | 6,010 gün | 1,19 Dünya | 4,1 | 30 | 12,1 | 0/1.000 | Taramada da vardı. QLP eğrisi çukuru beklenenin üçte biri kadar gösteriyor, bu yüzden şüpheli |
-| TOI-1215 (TIC 453260209) | 23,052 gün | 1,4 Dünya | 2,6 | 8 | 9,2 | 5/1.000 | Yeni, zayıf. 3,2 açı saniyesi ötede neredeyse eşit parlaklıkta bir yıldız var: hangisinin karardığı ve yarıçap belirsiz |
+| TOI-1215 (TIC 453260209) | 23,052 gün | 1,4 Dünya | 2,6 | 8 | 9,2 | 5/1.000 | Zayıf. NASA'nın boru hattı (SPOC) da aynı periyotta işaretlemiş, ama aynı ölçümlerden: bağımsız bir gözlem değil. 3,2 açı saniyesi ötede neredeyse eşit parlaklıkta bir yıldız var: hangisinin karardığı ve yarıçap belirsiz |
 | TOI-406 (TIC 153065527) | 7,809 gün | 0,90 Dünya | 5,3 | 20 | 10,3 | 4/1.000 | Yeni, zayıf |
 
 QLP, aynı görüntülerden başka bir yöntemle çıkarılan eğridir. Yani bağımsız bir gözlem değil, yalnızca işleme hatasını yakalar. Bu yıldızların bütün sektörleri aramada
@@ -112,14 +175,15 @@ puanları değiştirmez, kimseyi listeden silmez: bir gezegenin koşulları uygu
 | Yörüngenin biçimi | Transit, dairesel yörünge için fazla uzunsa gereken en küçük dış merkezlik. Sınır 0,6 ([arXiv:1604.06091](https://arxiv.org/abs/1604.06091)) | Yalnızca alt sınır |
 | Gerçek atmosfer, su, çoğunda kütle | Transit verisi bunları göstermez, tabloda `unknown` sütununda yazar | Bilinmiyor |
 
-198 yıldızdaki 269 sinyalin 12'sinin ışığı ve boyu uygun: 5 bilinen gezegen, 2 bilinen aday ve kanıtlanmamış 5 yeni sinyal. 243'ü fazla sıcak, çünkü
+198 yıldızdaki 265 sinyalin 12'sinin ışığı ve boyu uygun: 5 bilinen gezegen, 2 bilinen aday ve kanıtlanmamış 5 yeni sinyal. 241'i fazla sıcak, çünkü
 listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinyal gerçekse ışığının ve boyunun uygun olma olasılığıdır, sinyalin gerçek olma olasılığı değildir.
+NASA'nın aday listesi dört gezegeni eski bir periyotla, gerçeğinin tam katıyla bir kez daha yazıyor. Bu dört satır sayılmadı.
 
 | Sinyal | Periyot | Yarıçap | Işık (Dünya = 1) | Olasılık | Atmosfer tahmini |
 |---|---|---|---|---|---|
 | TIC 288953054, zayıf, büyük olasılıkla gürültü | 10,07 gün | 0,94 Dünya | 0,82 | %100 | kaçmış olabilir |
 | TOI-700 d | 37,42 gün | 1,15 Dünya | 0,89 | %100 | belirsiz |
-| TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | tutabilir |
+| TOI-2095.03, aday | 57,69 gün | 1,19 Dünya | 0,75 | %100 | belirsiz |
 | TIC 207492082, zayıf, büyük olasılıkla gürültü | 44,14 gün | 0,52 Dünya | 0,58 | %100 | kaçmış olabilir |
 | LP 890-9 c | 8,46 gün | 1,37 Dünya | 0,91 | %100 | kaçmış olabilir |
 | TIC 233128986, yeni ve zayıf | 22,55 gün | 1,11 Dünya | 1,19 | %92 | belirsiz |
@@ -132,10 +196,38 @@ listenin çoğu yıldızına çok yakın bilinen gezegenler. "Olasılık", sinya
 
 - **Beş yeni sinyalin hiçbiri kanıtlanmadı.** TIC 288953054 ve TIC 207492082'nin çukuru QLP eğrisinde yarısından sığ çıkıyor, oysa bilinen gezegenlerde ortanca
   0,86 katı. TOI-406 ve TIC 118391363 sinyallerini başkaları da duyurdu. Beşinden yalnızca TIC 233128986 için yeni ölçüm var, o da karar vermeye yetmiyor.
-- **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 159 sinyalin yalnızca 4'ü bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
+  [Yeni sektör](#aramaya-girmemiş-sektörlerle-sınama) eklenince arama onu artık bulmuyor.
+- **En zor şart atmosfer.** Yarıçapı 1,6 Dünya'dan küçük 157 sinyalin yalnızca 2'si bu tahmine göre atmosferini tutabilir. Küçük yıldızlar gençken uzun süre
   güçlü ışınım yayar. Kuram henüz sınanmadığı için bu tahmin kimseyi elemez.
 - **Yıldızlar sakin.** Hiçbiri parlama sınırına yaklaşmıyor, en yükseği günde 0,01. Bu yöntem 120 yıldıza eklenen yapay parlamalarla denendi: 10³⁴ erg'lik
   kısa parlamaların %97'si görüldü. Bir saati bulan parlamaların enerjisi ise yaklaşık %20 düşük ölçülüyor.
+
+## Geçiş tahmini
+
+Zayıf sinyalleri doğrulamanın yolu, geçişi başka bir teleskopla zamanında beklemektir. Bunun için periyodun ve geçiş anının hatası bilinmeli: hata her
+geçişte birikir. `ephemeris.py`, incelemeyi geçen 55 sinyalin periyodunu ve anını hatalarıyla ölçer ([ephemerides.csv](results/ephemerides.csv)) ve gelecek
+geçişleri listeler. Aramayı, ağı ve listeyi değiştirmez.
+
+**Bu sinyaller doğrulanmadı, çoğu gürültü olabilir.** Tahmin, sinyal gerçekse geçişin ne zaman olacağını söyler. Geçişin olacağını söylemez.
+
+- **Zaman.** Listedeki an, ışığın Dünya'ya vardığı UTC anıdır. Işık eğrilerinin zamanı Güneş sisteminin ağırlık merkezine göredir (BJD_TDB). Aradaki fark yıl içinde
+  8,3 dakikaya kadar iki yöne oynar, buna saat farkı olan yaklaşık 69 saniye eklenir. İkisi de hesaba katılır, `bjd_tdb` sütununda çevrilmemiş an da yazar.
+- **Hata.** `error_minutes` 1 sigmadır. Temmuz 2027'de 55 sinyalin ortancası 0,28 saat, en küçüğü 0,04, en büyüğü 0,90 saat.
+- **28 sinyalde bu hataya güvenilmez.** `note` sütunu nedenini yazar. 23 sinyalde veri başka bir periyoda da neredeyse aynı derecede uyuyor. Beşinde öteki periyot
+  daha bile iyi uyuyor. Örneğin TIC 102028746'nın ölçülen dört geçişi, iki kat uzun bir periyotla da tamamen açıklanıyor. 9 sinyalde seçilen periyodun
+  yakınında ikinci bir değer var, 2 sinyalde yalnızca üç geçiş ölçüldü.
+- **Bilinen gezegenlerde sınandı.** Taramanın bulduğu 42 bilinen gezegenin Temmuz 2027 tahmini NASA'nın değerleriyle karşılaştırıldı
+  ([ephemeris_check.csv](results/ephemeris_check.csv)). Farkın hataya oranı 0,96 (karekök ortalama, doğrusu 1). 32'si 1 sigma, 40'ı 2 sigma içinde. En kötüsü
+  TOI-1266 b: 3,0 sigma. Farkın ortancası 0,060 saat, taramanın yazdığı değerlerle 0,152 saatti. NASA'daki değerlerin bir bölümü aynı TESS ölçümlerinden
+  geliyor, yani sınama tam bağımsız değil.
+- **Yapay gezegenlerde de sınandı.** Bilinen gezegenler güçlü, listedeki sinyaller zayıf. Bu yüzden aynı 55 yıldızın ham eğrilerine 220 yapay geçiş dizisi eklendi
+  ve değişmemiş arama çalıştırıldı ([ephemeris_injected.csv](results/ephemeris_injected.csv)). Arama 166'sını puan sınırının üstünde buldu, ölçüm onun yazdığı değerlerden başladı.
+  4'ünde periyot yanlıştı (iki veya üç katı), dördü de uyarı aldı. Periyodu doğru olanlarda farkın hataya oranı, sinyal/gürültüsü 10'un altındaki 52 uyarısız
+  gezegende 1,10, 19 uyarılı gezegende 1,41. 10 ve üstündeki 87 uyarısız gezegende 0,90, 4 uyarılı gezegende 0,44. En kötüsü 3,2 sigma. Yani uyarı almak
+  periyodun yanlış olduğunu göstermez, ama zayıf sinyalde hata daha büyüktür.
+- **Gözlem yeri.** `--lat` ve `--lon` verilirse yalnızca ortası gece (Güneş ufkun 12 derece altında) olan ve yıldızı 30 derecenin üstünde duran geçişler
+  kalır. `whole`, başının ve sonunun da görülüp görülmediğini söyler.
+- **Derinlik.** 55 sinyalin 43'ü %0,5'ten sığ. Küçük bir teleskopun bunu ölçüp ölçemeyeceği hesaplanmadı.
 
 ## Kurulum
 
@@ -144,6 +236,15 @@ cd tess                         deponun bu klasöründe çalış
 python -m venv .venv
 .venv\Scripts\activate          (Linux ve macOS: source .venv/bin/activate)
 pip install -r requirements.txt
+python -m skysearcher.scan 150428135    ilk deneme: TOI-700'ün eğrisini indirir ve tarar
+```
+
+Bu komut yalnızca bir yıldızın 37 sektörünü indirir (diskte 1 MB) ve bulduğu beş sinyali ekrana yazar. Dördü bilinen gezegenlerdir:
+16,05, 9,98, 37,42 ve 27,81 günlük periyotlarla TOI-700 c, b, d ve e. Beşinciyi ağ gezegene benzetmez (`accepted` sütunu `False`).
+
+Testler, C++ çekirdeği ve bütün yıldızlar:
+
+```
 python -m pytest                veri indirmeden çalışır
 python -m skysearcher.build     C++ çekirdeğini derler (Windows'ta önce: pip install ziglang)
 python -m skysearcher.prepare   ışık eğrilerini indirir: 90.511 dosya, diskte 2,4 GB
@@ -153,10 +254,15 @@ python -m skysearcher.prepare   ışık eğrilerini indirir: 90.511 dosya, diskt
 saklanmaz, her yıldızın yalnızca 10 dakikalık ortalamaları diske yazılır. Yalnızca sınavdaki yıldızları
 indirmek için `--exam` ekle. `data/raw` klasörün önceki sürümden kaldıysa sil ve yeniden indir, yoksa tam kare verisi eksik kalır.
 
+İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. Yine inmezse
+yıldız eksik haliyle saklanmaz, komut 1 koduyla biter ve sonraki çalıştırmada o yıldız yeniden indirilir. Arşivde olmayan sektör bildirilir ve atlanır.
+
+`cpp/` klasöründeki kod çekirdek derlendikten sonra değiştiyse program bunu söyler. O zaman çekirdeği yeniden derle.
+
 ## Kullanım
 
 ```
-python -m skysearcher.scan 150428135          TOI-700: d ve e gezegenlerini bulur
+python -m skysearcher.scan 150428135          numarası verilen yıldızlar, eğrisi yoksa indirilir
 python -m skysearcher.scan --all --limit 0    listedeki bütün yıldızlar
 python -m skysearcher.vet                     bulunanları inceler, sonuç results/vetted.csv
 python -m skysearcher.recheck --tic 259902632 bir sinyali aramada kullanılmayan ölçümlerde sınar
@@ -164,16 +270,25 @@ python -m skysearcher.prepare --data data/new      ikinci taramanın yıldızlar
 python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_candidates.csv
 python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
 python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
+python -m skysearcher.heldout --prepare       zayıf sinyallerin sınanması için gereken eğrileri indirir
+python -m skysearcher.heldout                 onları aramaya girmemiş sektörlerde sınar (2 çekirdekte 10 dakika), sonuç results/heldout.csv
 python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın eğrilerini indirir
 python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
 python -m skysearcher.habitability            sinyalleri yaşanabilirlik şartlarına göre değerlendirir, sonuç results/habitability.csv
 python -m skysearcher.habitability --prepare  önce kütleleri ve yıldız parlamalarını yeniden ölçer (1 dakika)
+python -m skysearcher.ephemeris               incelemeyi geçen sinyallerin gelecek 30 gündeki geçişleri, zaman hatasıyla
+python -m skysearcher.ephemeris --from 2027-07-01 --days 60 --lat 37 --lon 30.5     verilen tarihte ve yerde görülebilenler
+python -m skysearcher.ephemeris --refit       periyotları ve hatalarını yeniden ölçer, sonuç results/ephemerides.csv
+python -m skysearcher.ephemeris --check       bu ölçümü bilinen ve yapay gezegenlerde sınar
 python -m skysearcher.shared                  ortak çukur anlarını yeniden hesaplar (liste hazır geliyor)
 python -m skysearcher.real --prepare          NASA'nın gerçek sinyallerinin eğrilerini indirir (6.874 dosya)
 python -m skysearcher.real                    ağı bu gerçek sinyallerde sınar, sonuç results/real.csv
 python -m skysearcher.real --centroid --out results/real_centroid.csv     ağdan sonra ışığın azaldığı yere de bakar
 python -m skysearcher.figures                 şekilleri çizer
 ```
+
+`scan` sonucu ekrana yazar. `results/candidates.csv` dosyasını yalnızca `--all` ile, listedeki bütün yıldızların eğrisi yerindeyse değiştirir,
+çünkü `vet`, `hosts` ve `figures` bu dosyayı okur. Başka bir dosyaya yazmak için `--out` ekle. Eğrisi olmayan yıldızlar taranmaz ve bildirilir.
 
 ## Kepler sürümünden farkı
 
@@ -260,6 +375,7 @@ yaklaşık 2 puanına mal oluyor. Yıldızla aynı yerde görünen bir çifti bu
 
 Yukarıdaki çiftler yapay. `real.py` ağı NASA'nın listesindeki gerçek sinyallere de bakarak ölçer: doğrulanmış gezegenler ve sonradan sahte olduğu
 anlaşılmış adaylar. Hiçbiri eğitimde kullanılmadı, ama yöntem seçilirken bu sinyallere birkaç kez bakıldı. Yani bu tablo bağımsız bir sınav değil.
+(Tek istisna TOI-2119.01: yıldızından eğitim için bir tutulma biçimi alınmıştı. Arama onu bulmadığı için tabloda yok.)
 Aramanın bulduğu sinyallerden elenenler:
 
 | | Önceki sürüm, ağ | Bu sürüm, ağ | Bu sürüm, ağ ve ışığın yeri | Son sütunun güven aralığı (%95) |
@@ -357,7 +473,8 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 
 ### İlk sınav
 
-İlk sürüm, 11,0 eşiğiyle, 548 `test` yıldızında bir kez çalıştırıldı.
+İlk sürüm 548 `test` yıldızında bir kez çalıştırıldı. Aşağıdaki sayılar sınavın kendi %1 yanlış alarm eşiğinde, yani 10,85'te. Sürümün sabit
+eşiği olan 11,0'da yapay gezegenlerin %20'si bulunuyor, gerçek gezegen, sahte sinyal ve çift yıldız sayıları değişmiyor.
 
 | | `test` |
 |---|---|
@@ -369,6 +486,7 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 
 Bulunan gerçek gezegenler: Gliese 12 b, TOI-700 d ve e, TOI-715 b, TOI-1231 b, TOI-1452 b, TOI-1468 c,
 TOI-2094 b, TOI-5713 b, TOI-6002 b, LP 791-18 c. Kaçanlar: LP 890-9 c, TOI-1806.01, TOI-2285.01.
+TOI-2285.01'in sınavdaki periyodu (27,27 gün) eskimiş: yayımlanan gezegen 13,64 günde dönüyor. Tarama onu bu periyotta buldu.
 
 `test`, `final`, `final2`, `final3`, `final4`, `final5` ve `final6` artık görüldü. Algoritma değişirse bağımsız sınav için yeni yıldız gerekir.
 
@@ -376,6 +494,16 @@ TOI-2094 b, TOI-5713 b, TOI-6002 b, LP 791-18 c. Kaçanlar: LP 890-9 c, TOI-1806
 python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries 1 --near 1
 python -m skysearcher.audit
 ```
+
+- **Ağ kendi sabit sınırlarıyla ölçülür.** `evaluate.py` ona ikinci bir eşik koymaz, geçen gezegensiz eğrileri `false_alarms` olarak yazar. Eskiden ağın
+  sonuçlarına da %1 eşiği konuyordu: depodaki `final6` cevaplarında yaşanabilir bölgenin zor gezegenleri o hesapla %30,9 yerine %29,2 çıkıyor.
+  Yukarıdaki ağ tabloları sabit sınırlarla hesaplanmıştı, değişmediler. Ağsız arama, BLS ve TLS için %1 eşiği sürüyor.
+- **Eski sınavlar bu komutla tekrarlanamaz.** `limit` ve `final2`-`final6` yıldızları seçilebilir, ama hepsi görüldü. Üçüncü sınavdan başlayarak
+  zor gezegen, komşu çift ve gerçek tutulma biçimi sorularını soran kod depoda yok. Cevaplar `results/` içinde.
+- **Tablolar denetleniyor.** `tests/test_results.py` sınav tablolarını bu cevaplardan yeniden hesaplar ve iki dildeki README ile karşılaştırır. Önceki sürümün
+  gerçek sinyallerdeki sonucu ve sınırların seçildiği 30.000 eğri depoda olmadığı için denetlenemiyor.
+- **Ağın sınav yıldızları (`final4`, `final5`, `final6`) eğitimde yok, bir ayrıntı dışında.** `final6` yıldızı TIC 124199788, eğitimde kullanılan 696 tutulma biçiminden birinin de kaynağı.
+  Arama o yıldızın 14 sorusunun hiçbirinde aday bulmadı, bu yüzden bulunan gezegen, çift yıldız ve yanlış alarm sayıları onsuz da aynı.
 
 Denetimde sınavdaki 29 bilinen gezegenin 28'i temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
 görünüyor. Görünmeyen LP 791-18 d'nin katalogdaki periyodu bizim bulduğumuzdan biraz farklı. Ölçülen derinlik
@@ -438,9 +566,11 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 2. Aynı sinyal, en çok üç piksel ötedeki bir yıldızın bilinen sinyali mi? Transitler aynı yıldızın bilinen başka bir gezegenine mi ait?
 3. Aynı anda başka yıldızlarda da çukur var mı? Varsa kaynak yıldız değil teleskoptur.
 4. Işık, yıldızın kendisinden mi yoksa komşusundan mı azalıyor? Ölçülen yer, Gaia'nın o çevrede bildiği ve bu çukuru yapabilecek kadar parlak
-   yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir.
+   yıldızlarla karşılaştırılır (`neighbours.py`). Sonuç ağın çift yıldız cevabına eklenir. Yıldızın kendisi Gaia'da bulunamadıysa bu soru sorulamaz ve
+   `elsewhere` boş kalır.
 5. Tek ve çift numaralı transitler aynı derinlikte mi? Değilse çift yıldız olabilir.
-6. Yörüngenin başka yerinde benzer bir çukur var mı?
+6. Yörüngenin başka yerinde benzer bir çukur var mı? Bilinen öteki gezegenlerin transitleri sayılmaz. Periyodu adayla aynı olan bilinen sinyal
+   sayılır, çünkü aday onun ikinci tutulması olabilir.
 7. Derin öğrenme ağı adayı gezegene benzetiyor mu? Yıldızın bilinen öteki gezegenlerinin transitleri önce atılır. Yıldızın bilinen bir gezegeni varsa
    çift yıldız sınırı gevşetilir.
 8. Transitler veri boşluklarının kenarında mı? Kenarlarda temizleme hataya açıktır.
@@ -462,7 +592,8 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 - En az üç transit gerekir. Yalnızca iki transiti ölçülmüş bir gezegen, sinyali ne kadar güçlü olursa olsun listelenmez.
 - Az gözlenen yıldızda periyodun katları birbirinden ayırt edilemeyebilir.
 - Taranan yıldızların çoğunun en az bir sektörde 2 dakikalık ölçümü var. Tam kare görüntülerdeki milyonlarca yıldızın yalnızca 1.597'sine bakıldı.
-- Tam kare eğrileri 27-81. sektörlerden alınıyor. Daha eskileri 30 dakikada bir ölçüldü, daha yenileri henüz açık kopyada yok.
+- İlk tarama tam kare eğrilerini 27-81. sektörlerden alıyor, ikincisi 27-79'dan: onun dosya listesinde 80 ve 81 yok. Daha eskileri 30 dakikada bir ölçüldü. 82-86. sektörler
+  Amazon kopyasında yok ama arşivin kendisinde var. Aramaya katılmadılar, yalnızca [sınamada](#aramaya-girmemiş-sektörlerle-sınama) kullanıldılar.
 
 ## Dosyalar
 
@@ -476,8 +607,10 @@ O yoklama yıldızın kendisi çiftse iyi çalışıyor, komşudaki çiftlerin �
 | `network.py`, `views.py` | Adayları ayıklayan derin öğrenme ağı ve gördüğü şekiller. Ağırlıklar `data/network.npz` |
 | `binaries.py`, `shapes.py`, `train.py` | Eğitim örnekleri, gerçek çift yıldızların tutulma biçimleri (`data/shapes.npz`), eğitim |
 | `scan.py`, `vet.py`, `recheck.py` | Tarama, adayların incelenmesi, bağımsız ölçümle sınama |
+| `heldout.py` | Zayıf sinyalleri aramaya girmemiş sektörlerde sınama (`data/heldout`) |
 | `hosts.py` | Gezegeni bilinen yıldızlarda derin arama (`data/hosts`) |
 | `habitability.py` | Yaşanabilirlik şartlarının değerlendirilmesi (`data/habitability`) |
+| `ephemeris.py` | Sinyallerin periyodu ve anı, hatalarıyla. Gelecekteki geçişler |
 | `neighbours.py` | Komşu yıldızlar (Gaia DR3, `data/neighbours.npz`): çukuru onlardan biri mi yapıyor? |
 | `real.py` | Ağı NASA'nın gerçek gezegenlerinde ve sahte sinyallerinde sınama (`data/real`) |
 | `cases.py`, `evaluate.py`, `audit.py` | Yapay gezegenler, sınav, setin denetimi |

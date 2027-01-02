@@ -23,6 +23,7 @@ yaşam olup olmadığını söylemez, bu yüzden bulunan şeye "aday" denir.
 - [x] TESS: gezegeni bilinen 180 yıldızda ikinci gezegen araması
 - [x] TESS: yaşanabilirlik şartlarının değerlendirilmesi
 - [x] TESS: 11.192 yeni yıldızın taraması
+- [x] TESS: zayıf sinyallerin aramaya girmemiş sektörlerde sınanması (12'sinden 3'ü desteklendi, hiçbiri doğrulanmadı)
 
 Büyük taramada bilinen 39 küçük gezegen ve adayın 35'i bulundu. Kesin yeni bir gezegen çıkmadı. Dört zayıf sinyal,
 başka bir veriyle bakılmaya değer olarak listelendi.
@@ -44,6 +45,9 @@ python -m skysearcher.prepare   ışık eğrilerini indirir: yaklaşık 11 GB tr
 python -m skysearcher.audit     seti NASA kataloğuyla karşılaştırır
 ```
 
+İndirme yarıda kesilirse aynı komut kaldığı yerden sürer. Cevap vermeyen dosya giderek uzayan aralarla beş kez istenir. İnmeyen yıldız
+ötekileri durdurmaz, sonda bildirilir ve komut 1 koduyla biter. Yarım kalmış veya bozuk bir eğri dosyası silinip yeniden indirilir.
+
 C++ çekirdeği isteğe bağlıdır ama taramayı 4-5 kat, çok çekirdekle daha da hızlandırır:
 
 ```
@@ -51,6 +55,8 @@ pip install ziglang             Windows'ta gerekli: derleyiciyi pip ile kurar
 python -m skysearcher.build     çekirdeği bu bilgisayarın işlemcisine göre derler
 python -m skysearcher.speed     Python ve C++ sürümlerini bu bilgisayarda karşılaştırır
 ```
+
+`cpp/` klasöründeki kod çekirdek derlendikten sonra değiştiyse program bunu söyler. O zaman çekirdeği yeniden derle.
 
 ## Set
 
@@ -222,6 +228,8 @@ Yıldız taramak için:
 python -m skysearcher.scan 8120608       Kepler-186: e ve f gezegenlerini bulur
 ```
 
+Eğrisi olmayan yıldız indirilir. İnmezse bir satırla bildirilir, verilen öteki yıldızlar yine taranır ve komut 1 koduyla biter.
+
 Puanı 9,2'yi geçenler listelenir. Gezegensiz eğrilerin `dev` yıldızlarında %1'i, bütün soğuk yıldızlarda %1,5'i bu
 puanı geçiyor, yani listeye giren her şey gezegen değildir. Yarıçap, eklenen gezegenlerde ortanca %3 küçük ölçüldü.
 Gerçek yıldızlarda buna yıldızın kendi yarıçapındaki hata eklenir.
@@ -260,7 +268,8 @@ eklendikten sonra 682 `dev` ve `tune` örneğinin 681'inde iki sürüm aynı ada
 İkinci sınav C++ sürümüyle yapıldı.
 
 Testler her değişiklikte GitHub'da hem Linux hem Windows makinesinde çalışır ve orada derlenen çekirdeği Python
-sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
+sürümüyle karşılaştırır (`.github/workflows/tests.yml`). Çekirdek orada derlenemezse testler başarısız olur.
+Windows derlemesi ayrıca 21 yıldızda Wine ile denendi.
 
 ### Bilinen zayıflıkları
 

@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from skysearcher import native
@@ -11,6 +13,8 @@ def compiled(tmp_path_factory):
     try:
         build(target)
     except SystemExit as reason:
+        if os.environ.get("SKYSEARCHER_NEEDS_CORE"):  # GitHub'da verilir: atlanan karşılaştırma başarı sayılmasın
+            pytest.fail(str(reason))
         pytest.skip(str(reason))
     native.LIBRARY, native._loaded = target, None
     yield

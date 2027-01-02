@@ -20,6 +20,7 @@ from .cases import load_raw, load_tables, scramble
 from .network import ANSWERS, WEIGHTS
 from .views import views
 
+TRAINING = ("test", "final", "final2", "final3")  # örneklerin eklendiği yıldızlar, `limit` ve sonraki sınavlar bilerek dışarıda
 LOWEST = 8.5  # tarama eşiğinin (9,0) altındaki adaylar da örnektir, sayıları çoktur ve daha zordur
 MIX = ("planet", "target", "noise", "planet", "blend", "planet", "shape", "planet", "short", "noise", "planet", "blend", "planet", "shape")
 SHARE = dict(planet=1.0, target=0.27, blend=0.33, short=0.10, shape=0.30, noise=1.0)  # türlerin eğitimdeki ağırlığı
@@ -175,7 +176,7 @@ def fit(paths, check, out):
 def main():
     parser = argparse.ArgumentParser(description="Aday ayıklayan ağı eğitir.")
     parser.add_argument("--make", type=int, help="üretilecek deneme sayısı")
-    parser.add_argument("--splits", nargs="+", default=["test", "final", "final2", "final3"], help="örneklerin ekleneceği yıldızlar")
+    parser.add_argument("--splits", nargs="+", default=TRAINING, help="örneklerin ekleneceği yıldızlar")
     parser.add_argument("--part", default="a", help="gerçek tutulma biçimlerinin bölümü: a eğitim, b ayar, c sınav")
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--fit", nargs="+", help="eğitim dosyaları")

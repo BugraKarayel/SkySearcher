@@ -382,7 +382,11 @@ def light(lc, star, peaks=100, rounds=8, strong=9.0):
     peaks  : her turda inceltilecek periyot sayısı.
     strong : bu puanı aşan sinyal açıklanmış sayılır, verisi silinir ve arama yinelenir.
     """
+    if not len(lc.time):
+        return []
     dips, weights = regular_grid(lc)
+    if len(dips) * EXPOSURE_DAYS / 2 <= star["period_min"]:
+        return []  # en az iki yörünge görülmeli
     scale = np.median(weights[weights > 0])
     dips, weights = dips / np.sqrt(scale), weights / scale  # gürültü 1 olsun
     middle = transit_duration(np.sqrt(star["period_min"] * star["period_max"]), star)

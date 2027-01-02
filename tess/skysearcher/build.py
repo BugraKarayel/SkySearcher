@@ -11,9 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .native import LIBRARY
+from .native import LIBRARY, SOURCE, fingerprint
 
-SOURCE = LIBRARY.parent.parent / "cpp"
 # -march=native: bu bilgisayarın işlemcisindeki bütün vektör komutlarını kullan.
 # -ffast-math : toplama sırasını değiştirme izni. Vektör toplamaları bunu gerektirir.
 FLAGS = ["-std=c++17", "-O3", "-march=native", "-ffast-math", "-shared"]
@@ -35,10 +34,12 @@ def compiler():
 def build(output=LIBRARY):
     position = [] if sys.platform == "win32" else ["-fPIC", "-fvisibility=hidden"]
     sources = sorted(str(path) for path in SOURCE.glob("*.cpp"))
+    note = fingerprint()
     command = [*compiler(), *FLAGS, *position, *sources, "-o", output.name]
     with tempfile.TemporaryDirectory() as folder:  # derleyicinin yan dosyaları klasörde kalmasın
         subprocess.run(command, cwd=folder, check=True)
         shutil.copyfile(Path(folder) / output.name, output)
+    output.with_suffix(".sha256").write_text(note)
     return output
 
 

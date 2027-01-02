@@ -1,4 +1,7 @@
 """C++ çekirdeği Python sürümüyle aynı sonucu veriyor mu? Derleyici yoksa atlanır."""
+import shutil
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -6,7 +9,7 @@ import pytest
 from skysearcher import native
 from skysearcher.cases import transit_model
 from skysearcher.light import light
-from skysearcher.lightcurve import LightCurve, clean
+from skysearcher.lightcurve import EXPOSURE_DAYS, LightCurve, clean
 from skysearcher.network import SCORE_LIMIT
 from skysearcher.vet import chance, without
 
@@ -48,11 +51,44 @@ def test_search_is_the_same():
     assert native.light(planets, RANGED)  # karşılaştırma boş listelerle geçmiş olmasın
 
 
+def test_outdated_core_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(native, "_loaded", None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        native.library()  # kaynak kod derlendiği gibi duruyor
+    shutil.copytree(native.SOURCE, tmp_path / "cpp")
+    with open(tmp_path / "cpp" / "clean.cpp", "a", encoding="utf-8") as file:
+        file.write("// yeni satır")
+    monkeypatch.setattr(native, "SOURCE", tmp_path / "cpp")
+    monkeypatch.setattr(native, "_loaded", None)
+    with pytest.warns(UserWarning, match="Yeniden derle"):
+        native.library()
+
+
 @pytest.mark.parametrize("points", (0, 1, 7, 300, 2000))
 def test_short_curves_have_no_candidates(points):
     raw = fake_star()
     short = type(raw)(raw.time[:points], raw.flux[:points], raw.segment[:points])
     assert native.light(native.clean(short), RANGED) == []
+    assert light(clean(short), RANGED) == []
+
+
+def piece(days, noise=300e-6, level=1.0, every=1):
+    """Tek parçalı kısa bir eğri. every: kaç adımda bir ölçüm var?"""
+    time = np.arange(0, days, EXPOSURE_DAYS)[::every]
+    flux = level + np.random.default_rng(0).normal(0, noise, len(time))
+    return LightCurve(time, flux, np.zeros(len(time), int))
+
+
+POOR = {"bir nokta": piece(0.001), "yarım gün": piece(0.5), "1,2 gün": piece(1.2), "seyrek": piece(1.5, every=12), "sekiz gün": piece(8),
+        "sabit": piece(60, noise=0), "sabit, 1'den farklı": piece(60, noise=0, level=1.0003)}
+
+
+@pytest.mark.parametrize("raw", POOR.values(), ids=POOR)
+def test_poor_curves_give_the_same_empty_answer(raw):
+    expected, found = native.clean(raw), clean(raw)
+    assert np.array_equal(found.time, expected.time) and len(found.error) == len(found.time)
+    assert light(found, RANGED) == native.light(expected, RANGED) == []
 
 
 def test_flat_and_very_noisy_curves_do_not_break_the_search():

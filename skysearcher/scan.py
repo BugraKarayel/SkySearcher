@@ -3,7 +3,8 @@
     python -m skysearcher.scan 8120608 6497146   # Kepler-186 ve Kepler-438
     python -m skysearcher.scan --group planet    # setteki bütün gezegenli yıldızlar
 
-Sette olmayan bir soğuk yıldızın da Kepler numarası (kepid) verilebilir. Eğrisi yoksa indirilir.
+Sette olmayan bir soğuk yıldızın da Kepler numarası (kepid) verilebilir. Eğrisi yoksa indirilir. Eğrisi inmeyen
+yıldız bir satırla bildirilir, ötekiler yine taranır ve program 1 koduyla biter.
 C++ çekirdeği derlenmişse (python -m skysearcher.build) o kullanılır ve yıldızlar işlemcinin
 bütün çekirdeklerine paylaştırılır. Derlenmemişse aynı işi Python sürümü yapar.
 """
@@ -12,6 +13,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
+import requests
 
 from . import native
 from .cases import load_raw, load_tables
@@ -37,8 +39,11 @@ def describe(candidate, star):
 
 
 def search_one(star):
-    """Bir yıldızın bütün adayları, ham eğriden başlayarak."""
-    raw = load_raw(star["kepid"])
+    """Bir yıldızın bütün adayları, ham eğriden başlayarak. Eğri alınamazsa aday listesi yerine hatanın kendisi döner."""
+    try:
+        raw = load_raw(star["kepid"])
+    except Exception as error:  # ağ hatası, bozuk dosya veya ölçümsüz yıldız ötekileri durdurmasın
+        return error
     return native.scan(raw, star) if native.LIBRARY.exists() else light(clean(raw), star)
 
 
@@ -62,22 +67,31 @@ def main():
 
     stars, _ = load_tables()
     wanted = set(args.kepids) | set(stars.kepid[stars.group == args.group])
-    missing = wanted - set(stars.kepid)
+    missing, failed = wanted - set(stars.kepid), False
     if missing:
-        extra = cool_stars()
+        try:
+            extra = cool_stars()
+        except requests.RequestException as error:
+            print(f"Sette olmayan yıldızların bilgileri alınamadı: {repr(error)[:120]}")
+            extra, failed = stars[:0], True
         extra = extra[extra.kepid.isin(missing)].copy()
         extra["period_min"], extra["period_max"] = period_at(SEARCH[1], extra), period_at(SEARCH[0], extra)
         stars = pd.concat([stars, extra])
         for kepid in missing - set(extra.kepid):
-            print(f"{kepid}: Kepler'in soğuk yıldız listesinde yok, atlandı")
+            print(f"{kepid}: " + ("taranmadı" if failed else "Kepler'in soğuk yıldız listesinde yok, atlandı"))
     rows = []
     for star, candidates in search_many(stars[stars.kepid.isin(wanted)].to_dict("records"), args.workers):
+        if isinstance(candidates, Exception):
+            print(f"{star['kepid']}: eğrisi alınamadı, taranmadı: {repr(candidates)[:120]}")
+            failed = True
+            continue
         found = [c for c in candidates if c.score > SCORE_LIMIT]
         rows += [describe(c, star) for c in found]
         if not found:
             print(f"{star['kepid']}: aday yok")
     if rows:
         print(pd.DataFrame(rows).to_string(index=False))
+    raise SystemExit(failed)
 
 
 if __name__ == "__main__":

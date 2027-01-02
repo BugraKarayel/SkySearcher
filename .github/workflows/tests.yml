@@ -28,4 +28,6 @@ jobs:
       - run: pip install -r requirements.txt
       - if: runner.os == 'Windows'
         run: pip install ziglang
-      - run: python -m pytest
+      - run: python -m pytest -rs
+        env:
+          SKYSEARCHER_NEEDS_CORE: 1  # çekirdek derlenemezse karşılaştırma atlanmaz, test kalır

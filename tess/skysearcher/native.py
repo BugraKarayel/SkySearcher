@@ -3,7 +3,9 @@
 Önce bir kez derlenmesi gerekir: python -m skysearcher.build
 """
 import ctypes
+import hashlib
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +14,7 @@ from .evaluate import Candidate
 from .lightcurve import LightCurve
 
 LIBRARY = Path(__file__).with_name("_native.dll" if sys.platform == "win32" else "_native.so")
+SOURCE = LIBRARY.parent.parent / "cpp"
 CAPACITY = 16  # bir yıldızdan en çok 8 aday çıkar
 
 _doubles = np.ctypeslib.ndpointer(np.float64, flags="C")
@@ -29,12 +32,20 @@ class _Candidate(ctypes.Structure):
 _loaded = None
 
 
+def fingerprint():
+    """C++ kaynak kodunun özeti. Derlenen çekirdeğin yanına yazılır, kod sonradan değiştiyse buradan anlaşılır."""
+    return hashlib.sha256(b"".join(path.read_bytes() for path in sorted(SOURCE.glob("*.[ch]pp")))).hexdigest()
+
+
 def library():
-    """Derlenmiş çekirdek. İlk kullanımda yüklenir."""
+    """Derlenmiş çekirdek. İlk kullanımda yüklenir, cpp/ klasöründeki koddan derlenmemişse uyarır."""
     global _loaded
     if _loaded is None:
         if not LIBRARY.exists():
             raise RuntimeError("C++ çekirdeği derlenmemiş. Önce şunu çalıştır: python -m skysearcher.build")
+        note = LIBRARY.with_suffix(".sha256")
+        if not note.exists() or note.read_text() != fingerprint():
+            warnings.warn("C++ çekirdeği cpp/ klasöründeki koddan derlenmemiş, eski olabilir. Yeniden derle: python -m skysearcher.build")
         lib = ctypes.CDLL(str(LIBRARY))
         answer = [ctypes.POINTER(_Star), ctypes.POINTER(_Candidate), ctypes.c_int]
         lib.sky_clean.argtypes = [ctypes.c_int, _doubles, _doubles, _ints, _doubles, _doubles, _doubles, _ints]

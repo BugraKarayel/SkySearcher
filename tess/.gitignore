@@ -9,3 +9,4 @@ __pycache__/
 skysearcher/_native.*
 data/hosts/raw
 data/new/raw
+data/heldout/raw

@@ -16,7 +16,8 @@ This page covers the Kepler version. A version for NASA's TESS telescope, with i
 [documentation](tess/README.en.md), is in the `tess/` folder. It adds a small deep learning network that sorts out binary stars and noise,
 a search for second planets around 180 known hosts, and a habitability assessment. Its two scans cover 16,842 stars. They found known planets
 such as TOI-700 d and e without being told where they are, but proved no new planet: other researchers had already announced the strongest
-new signals, and most of the rest cannot be told from noise.
+new signals, and most of the rest cannot be told from noise. On sectors the search never used,
+3 of 12 weak signals were supported and none is confirmed.
 
 Code comments, command output and the names in the output tables are in Turkish. This page explains
 them where they matter.
@@ -67,6 +68,7 @@ python -m skysearcher.speed     # compares the Python and C++ versions on this c
 
 On Linux and macOS the build uses the system's `g++` or `clang++`, and falls back to `ziglang` if neither
 exists. The compiled file is tuned to the processor it was built on, so build it again on each computer.
+If the code in `cpp/` has changed since the core was built, the program says so. Build the core again then.
 
 `speed` reads real light curves and downloads the ones it needs. To download the whole star set in advance:
 
@@ -75,7 +77,9 @@ python -m skysearcher.prepare   # about 11 GB of traffic, 720 MB on disk
 python -m skysearcher.audit     # checks the set against the NASA catalogue
 ```
 
-If `prepare` is interrupted, run it again and it continues where it stopped.
+If `prepare` is interrupted, run it again and it continues where it stopped. A file that does not arrive is requested five times, with
+growing pauses. A star that cannot be downloaded does not stop the others: it is listed at the end and the command ends with exit code 1.
+A half-written or damaged light curve file is deleted and downloaded again.
 
 ## Scanning stars
 
@@ -115,7 +119,8 @@ Options:
 - `--workers N` limits the number of processor cores. By default the C++ core uses all of them.
 
 A star outside the set also works if it is in Kepler's list of dwarfs cooler than 4,200 K. Missing light
-curves are downloaded automatically.
+curves are downloaded automatically. If a download fails, one line reports it, the other stars are still scanned, and the command
+ends with exit code 1.
 
 ## How the algorithm works
 
@@ -180,7 +185,8 @@ the binary-star checks were added, 681 of 682 `dev` and `tune` cases gave the sa
 of the remaining one was right at the threshold (9.2003).
 
 On every change, GitHub runs the tests on both Linux and Windows machines, compiles the core there and compares it with
-the Python version (`.github/workflows/tests.yml`). The Windows build was also tested on 21 stars under Wine.
+the Python version (`.github/workflows/tests.yml`). If the core cannot be compiled there, the tests fail.
+The Windows build was also tested on 21 stars under Wine.
 
 ## Star set
 

@@ -9,6 +9,8 @@
 """
 import io
 import re
+import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +29,35 @@ STAR_COLUMNS = [
     "kepid", "teff", "radius", "mass", "kepmag", "ntce", "quarters", "dutycycle", "noise_3h",
     "ld1", "ld2", "ld3", "ld4",
 ]
+LONGEST_WAIT = 30  # sunucu daha uzununu istese de iki deneme arasında en çok bu kadar saniye beklenir
+
+_local = threading.local()
+
+
+def waiting(error, turn):
+    """Yeniden denemeden önce beklenecek süre: 1, 2, 4, 8... saniye. Sunucu Retry-After ile bir süre isterse o."""
+    asked = "" if error.response is None else error.response.headers.get("Retry-After", "")
+    return min(int(asked) if asked.isdecimal() else 2**turn, LONGEST_WAIT)
+
+
+def get(url, tries=5):
+    """İndirir. Her iş parçacığı kendi bağlantısını açık tutar: aynı bağlantıyı kullanmak indirmeyi birkaç kat hızlandırır.
+
+    Kopan indirme giderek uzayan aralarla yeniden denenir. Arşivde olmayan dosya (404) yeniden istenmez.
+    """
+    for turn in range(tries):
+        try:
+            if getattr(_local, "session", None) is None:
+                _local.session = requests.Session()
+            reply = _local.session.get(url, timeout=120)
+            reply.raise_for_status()
+            return reply.content
+        except requests.RequestException as error:
+            _local.session = None
+            missing = error.response is not None and error.response.status_code == 404
+            if missing or turn == tries - 1:
+                raise
+            time.sleep(waiting(error, turn))
 
 
 def query(sql):
@@ -164,20 +195,15 @@ def select_final(used, seed=2028, hottest=5400):
     return _finish(pd.concat(parts), koi)
 
 
-def download(kepid, root, session=None):
+def download(kepid, root):
     """Bir yıldızın uzun kadans dosyalarını indirir (yaklaşık 7 MB). İnenleri atlar."""
     name = f"{int(kepid):09d}"
     folder = Path(root) / name
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "done").exists():
         return folder
-    session = session or requests.Session()  # aynı bağlantıyı kullanmak indirmeyi birkaç kat hızlandırır
     url = f"{MAST}/{name[:4]}/{name}/"
-    page = session.get(url, timeout=60)
-    page.raise_for_status()
-    for file in sorted(set(re.findall(rf"kplr{name}-\d+_llc\.fits", page.text))):
-        reply = session.get(url + file, timeout=120)
-        reply.raise_for_status()
-        (folder / file).write_bytes(reply.content)
+    for file in sorted(set(re.findall(rf"kplr{name}-\d+_llc\.fits", get(url).decode()))):
+        (folder / file).write_bytes(get(url + file))
     (folder / "done").touch()
     return folder

@@ -6,7 +6,7 @@
 Arama 81. sektöre kadar tam kare görüntüleri de kullanır, sonrasında yalnızca 2 dakikalık ölçümleri. Daha yeni
 görüntülerin eğrilerini MIT'nin QLP boru hattı çıkarıp arşive koyar. Sinyal gerçekse geçiş, önceden hesaplanan
 anda o ölçümlerde de görünmelidir. Ortak sektörlerde iki ölçüm yan yana yazılır: QLP orada da geçişi göremiyorsa
-yeni sektördeki yokluğu zayıf kanıttır.
+yeni sektördeki yokluğu zayıf kanıttır. İlk 26 sektörün görüntüleri yarım saatte birdir: kısa bir geçiş onlarda olduğundan biraz sığ görünür.
 
 Yeni ölçümlerin kendi gürültüsü de çukur yapabilir. Bu yüzden aynı ölçümler, aynı periyotla ama rastgele başlangıç anlarıyla da katlanır:
 sinyal gerçekse rastgele anların çok azı gerçek an kadar belirgin bir çukur verir.
@@ -55,19 +55,25 @@ def read_qlp(tic, sector):
     return clean(LightCurve(time, flux / np.median(flux), split_segments(time, np.zeros(len(time)))))
 
 
+def cadence(lc):
+    """Ölçüm aralığı, 10 dakikanın katı olarak. 27. sektörden önceki tam kare görüntüler yarım saatte bir alındı, onlarda 3."""
+    return max(1, round(np.median(np.diff(lc.time)) / EXPOSURE_DAYS))
+
+
 def depth_at(lc, center, hours):
     """Verilen andaki tek geçişin derinliği ve hatası (ppm). Ölçümün yarısı yoksa None."""
-    inside = np.abs(lc.time - center) <= hours / 48 + EXPOSURE_DAYS / 2
-    if inside.sum() < 0.5 * hours / 24 / EXPOSURE_DAYS:
+    step = cadence(lc)
+    inside = np.abs(lc.time - center) <= hours / 48 + step * EXPOSURE_DAYS / 2
+    if step * inside.sum() < 0.5 * hours / 24 / EXPOSURE_DAYS:
         return None
     weight = 1 / lc.error[inside] ** 2
     return 1e6 * np.average(1 - lc.flux[inside], weights=weight), 1e6 / np.sqrt(weight.sum())
 
 
-def folded_depth(time, flux, error, period, t0, hours):
+def folded_depth(time, flux, error, step, period, t0, hours):
     """Bütün geçişlerin ortak derinliği, hatası (ppm) ve ölçülen geçiş sayısı. Bir geçişin yarısı kadar ölçüm yoksa None."""
-    inside = np.abs((time - t0 + period / 2) % period - period / 2) <= hours / 48 + EXPOSURE_DAYS / 2
-    if inside.sum() < 0.5 * hours / 24 / EXPOSURE_DAYS:
+    inside = np.abs((time - t0 + period / 2) % period - period / 2) <= hours / 48 + step * EXPOSURE_DAYS / 2
+    if step[inside].sum() < 0.5 * hours / 24 / EXPOSURE_DAYS:
         return None
     weight = 1 / error[inside] ** 2
     count = len(np.unique(np.round((time[inside] - t0) / period)))
@@ -75,11 +81,12 @@ def folded_depth(time, flux, error, period, t0, hours):
 
 
 def unseen(used, curves):
-    """QLP eğrilerinin, aramada kullanılan ölçümlerden 6 saatten uzak bölümü: (an, ışık, hata)."""
+    """QLP eğrilerinin, aramada kullanılan ölçümlerden 6 saatten uzak bölümü: (an, ışık, hata, ölçüm aralığı)."""
     time, flux, error = (np.concatenate([getattr(lc, n) for lc in curves]) for n in ("time", "flux", "error"))
+    step = np.concatenate([np.full(len(lc.time), cadence(lc)) for lc in curves])
     after = np.clip(np.searchsorted(used, time), 1, len(used) - 1)
     far = np.minimum(np.abs(time - used[after - 1]), np.abs(time - used[after])) > 0.25
-    return time[far], flux[far], error[far]
+    return time[far], flux[far], error[far], step[far]
 
 
 def random_starts(points, c, rounds=1000):
