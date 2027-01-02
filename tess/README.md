@@ -156,9 +156,10 @@ geçişleri listeler. Aramayı, ağı ve listeyi değiştirmez.
   TOI-1266 b: 3,0 sigma. Farkın ortancası 0,060 saat, taramanın yazdığı değerlerle 0,152 saatti. NASA'daki değerlerin bir bölümü aynı TESS ölçümlerinden
   geliyor, yani sınama tam bağımsız değil.
 - **Yapay gezegenlerde de sınandı.** Bilinen gezegenler güçlü, listedeki sinyaller zayıf. Bu yüzden aynı 55 yıldızın ham eğrilerine 220 yapay geçiş dizisi eklendi
-  ([ephemeris_injected.csv](results/ephemeris_injected.csv)). Farkın hataya oranı, sinyal/gürültüsü 10'un altında olan 103 tanede 0,69: hatalar olduğundan
-  biraz büyük yazılıyor. 10 ve üstündeki 107 uyarısız gezegende 1,06, en kötüsü 3,9 sigma. Ölçüme gerçek değerlerin yakınından başlandı, yani
-  aramanın yanlış periyodu seçmesi bu sınamaya girmiyor.
+  ve değişmemiş arama çalıştırıldı ([ephemeris_injected.csv](results/ephemeris_injected.csv)). Arama 166'sını buldu, ölçüm onun yazdığı değerlerden başladı.
+  4'ünde periyot yanlıştı (iki veya üç katı), dördü de uyarı aldı. Periyodu doğru olanlarda farkın hataya oranı, sinyal/gürültüsü 10'un altındaki 52 uyarısız
+  gezegende 1,10, 19 uyarılı gezegende 1,41. 10 ve üstündeki 87 uyarısız gezegende 0,90, 4 uyarılı gezegende 0,44. En kötüsü 3,2 sigma. Yani uyarı almak
+  periyodun yanlış olduğunu göstermez, ama zayıf sinyalde hata daha büyüktür.
 - **Gözlem yeri.** `--lat` ve `--lon` verilirse yalnızca ortası gece (Güneş ufkun 12 derece altında) olan ve yıldızı 30 derecenin üstünde duran geçişler
   kalır. `whole`, başının ve sonunun da görülüp görülmediğini söyler.
 - **Derinlik.** 55 sinyalin 43'ü %0,5'ten sığ. Küçük bir teleskopun bunu ölçüp ölçemeyeceği hesaplanmadı.

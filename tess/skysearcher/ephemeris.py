@@ -41,7 +41,7 @@ from astropy.utils.exceptions import AstropyWarning
 from numba import njit
 from scipy.ndimage import label
 
-from . import native
+from . import native, network
 from .cases import DATA, load_raw, load_tables, raw_path, transit_model
 from .catalog import query
 from .hosts import masked, refine
@@ -267,7 +267,8 @@ def check(path=RESULTS / "ephemeris_check.csv", worst=0.5):
 def check_injected(path=RESULTS / "ephemeris_injected.csv", each=4, seed=5):
     """Bilinen gezegenler güçlü, listedeki sinyaller zayıftır. Bu yüzden aynı yıldızların ham eğrilerine benzer yapay geçişler de eklenir.
 
-    Ölçüm, yapay gezegenin gerçek değerlerinden taramanın yanılabileceği kadar (0,01 gün) kaydırılmış bir yerden başlar.
+    Ölçüm gerçek değerlerden değil, değişmemiş aramanın bulduğu yerden başlar. Yoksa zayıf sinyalde fark olduğundan küçük çıkar: an yalnızca
+    başlangıcın yakınında aranıyor. Puan sınırını geçmeyenler atlanır. Arama yanlış periyodu (örneğin iki katını) seçtiyse `pull` boş kalır.
     """
     rng, rows = np.random.default_rng(seed), []
     for data, table in SETS:
@@ -280,24 +281,29 @@ def check_injected(path=RESULTS / "ephemeris_injected.csv", each=4, seed=5):
             for _ in range(each):
                 period, radius = c.period * rng.uniform(0.7, 1.4), c.radius * rng.uniform(0.9, 1.4)
                 t0 = raw.time[0] + rng.uniform(0, period)
-                model, duration = transit_model(raw.time, star, period, t0, radius, rng.uniform(0, 0.7))
+                model, _ = transit_model(raw.time, star, period, t0, radius, rng.uniform(0, 0.7))
                 lc = native.clean(LightCurve(raw.time, raw.flux * model, raw.segment))
-                orbits, hours = (lc.time[-1] - lc.time[0]) / period, max(2, round(duration / EXPOSURE_DAYS)) * 24 * EXPOSURE_DAYS
-                e = fit(lc, period + rng.normal(0, 0.01) / orbits, t0 + rng.normal(0, 0.01), hours)
+                s = next((s for s in network.judged(lc, star, native.light(lc, star)) if s.score > network.SCORE_LIMIT
+                          and same_signal(s.period, s.t0, s.hours, period, t0, lc.time[0], lc.time[-1])), None)
+                if s is None:
+                    continue
+                e = fit(lc, s.period, s.t0, s.hours)
                 e |= rival(lc, e)
                 center, error = nearest(e, REFERENCE)
-                off = (center - t0 + period / 2) % period - period / 2
+                right = abs(s.period / period - 1) < 0.01
+                off = (center - t0 + period / 2) % period - period / 2 if right else np.nan
                 rows.append(dict(
-                    tic=c.tic, period=period, radius=radius, snr=e["snr"], transits=e["transits"], error_hours=24 * error,
-                    difference_hours=24 * off, pull=off / error, rival_gap=e["rival_gap"], note=doubts(e),
+                    tic=c.tic, true_period=period, period=e["period"], radius=radius, score=s.score, snr=e["snr"], transits=e["transits"],
+                    error_hours=24 * error, difference_hours=24 * off, pull=off / error, rival_gap=e["rival_gap"], note=doubts(e),
                 ))
     table = pd.DataFrame(rows)
     table.to_csv(path, index=False, float_format="%.5g")
-    print(f"\n{len(table)} yapay gezegen: {path}")
-    weak, sure = table.snr < 10, table.note == ""
+    wrong, weak, sure = table.pull.isna(), table.snr < 10, table.note == ""
+    print(f"\nAramanın bulduğu yapay gezegen: {len(table)}, sonuç {path}")
+    print(f"Yanlış periyotla bulunan: {wrong.sum()}, uyarı alanı {(wrong & ~sure).sum()}")
     for name, chosen in (("sinyal/gürültü 10'un altında, uyarısız", weak & sure), ("10'un altında, uyarılı", weak & ~sure),
                          ("10 ve üstü, uyarısız", ~weak & sure), ("10 ve üstü, uyarılı", ~weak & ~sure)):
-        _report(name, table.pull[chosen])
+        _report(name, table.pull[chosen & ~wrong])
 
 
 def to_utc(btjd, ra, dec):
