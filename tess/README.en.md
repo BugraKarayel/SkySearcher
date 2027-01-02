@@ -106,7 +106,7 @@ signal when the new sectors are added? "Random" is the share of random start tim
 A random share of 0.0% in the table means none of the 4,000 times tried. The rule was written before the
 result tables were made, but measurements of most of these signals had been seen while the method was being tried. So this is not a blind test. The same rule was applied to known planets and
 to synthetic planets added to the same stars. The synthetic planets were accepted on the old data with scores of 9.2 to 11.6. A "ghost" is the same synthetic planet added to the old
-data only, so a signal that does not repeat:
+data only, so a signal that does not repeat. Brackets give 95% intervals, which treat synthetic planets on the same star as independent:
 
 | | Signals | Known planets | Synthetic planets | Ghosts |
 |---|---|---|---|---|
@@ -224,7 +224,7 @@ python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_can
 python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
 python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
 python -m skysearcher.heldout --prepare       download the curves needed to test the weak signals
-python -m skysearcher.heldout                 test them on sectors the search never used (16 minutes on 2 cores)
+python -m skysearcher.heldout                 test them on sectors the search never used (10 minutes on 2 cores)
 python -m skysearcher.hosts --prepare         download the curves of the 180 stars with a known planet
 python -m skysearcher.hosts                   deep search there (20 minutes), written to results/hosts.csv
 python -m skysearcher.habitability            assesses the signals for habitability, writes results/habitability.csv

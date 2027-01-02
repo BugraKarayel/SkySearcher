@@ -102,7 +102,7 @@ sinyali yine buluyor ve kabul ediyor mu? "Rastgele", rastgele başlangıç anlar
 "Desteklendi" için hem ölçüm hatasına hem rastgele anlara göre şans 0,05 / 12'nin, yani %0,42'nin altında olmalı, çünkü 12 sinyal birden sınandı.
 Tablodaki %0,0, denenen 4.000 anın hiçbiri demektir. Kural sonuç tabloları üretilmeden yazıldı, ama yöntem denenirken bu sinyallerin çoğunun ölçümü görülmüştü. Bu yüzden kör bir sınav değil. Aynı kural bilinen gezegenlere ve aynı yıldızlara eklenen yapay
 gezegenlere de uygulandı. Yapay gezegenler eski ölçümlerde kabul edilmiş ve puanları 9,2-11,6 arasında. "Hayalet" aynı yapay gezegenin yalnızca eski ölçümlere eklenmişidir, yani
-tekrar etmeyen bir sinyal:
+tekrar etmeyen bir sinyal. Parantez içi %95 aralıktır ve aynı yıldızdaki yapay gezegenleri bağımsız sayar:
 
 | | Sinyaller | Bilinen gezegenler | Yapay gezegenler | Hayaletler |
 |---|---|---|---|---|
@@ -221,7 +221,7 @@ python -m skysearcher.scan --all --limit 0 --data data/new --out results/new_can
 python -m skysearcher.vet --data data/new --input results/new_candidates.csv --out results/new_checked.csv
 python -m skysearcher.recheck --tic 32032816 --data data/new --input results/new_vetted.csv
 python -m skysearcher.heldout --prepare       zayıf sinyallerin sınanması için gereken eğrileri indirir
-python -m skysearcher.heldout                 onları aramaya girmemiş sektörlerde sınar (2 çekirdekte 16 dakika), sonuç results/heldout.csv
+python -m skysearcher.heldout                 onları aramaya girmemiş sektörlerde sınar (2 çekirdekte 10 dakika), sonuç results/heldout.csv
 python -m skysearcher.hosts --prepare         gezegeni bilinen 180 yıldızın eğrilerini indirir
 python -m skysearcher.hosts                   onlarda derin arama (20 dakika), sonuç results/hosts.csv
 python -m skysearcher.habitability            sinyalleri yaşanabilirlik şartlarına göre değerlendirir, sonuç results/habitability.csv
