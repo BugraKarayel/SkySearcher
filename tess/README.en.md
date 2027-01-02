@@ -373,7 +373,8 @@ just inside it. The number under each pair is how many were injected.*
 
 The binaries above are artificial. `real.py` also measures the network on real signals from NASA's table: confirmed planets, and candidates that
 turned out to be false. None of them was used in training, but we looked at them several times while choosing the method, so this table is not an
-independent exam. Of the signals the search finds, these are rejected:
+independent exam. (The one exception is TOI-2119.01: an eclipse shape for training was taken from its star. The search does not find it, so it is
+not in the table.) Of the signals the search finds, these are rejected:
 
 | | Previous version, network | This version, network | This version, network and place of the light | 95% interval of the last column |
 |---|---|---|---|---|
@@ -471,7 +472,8 @@ An earlier version, which added the removal of fast-rotator waves, was compared 
 
 ### First exam
 
-The first version, with a threshold of 11.0, ran once on 548 `test` stars.
+The first version ran once on 548 `test` stars. The numbers below are at the exam's own 1% false alarm threshold, 10.85. At the version's fixed
+threshold of 11.0 it finds 20% of the injected planets, and the counts of real planets, false signals and binaries do not change.
 
 | | `test` |
 |---|---|
@@ -485,6 +487,21 @@ The missed planets are LP 890-9 c, TOI-1806.01 and TOI-2285.01.
 The period of TOI-2285.01 in the exam (27.27 days) is outdated: the published planet has 13.64 days. The scan found it at that period.
 
 The `test`, `final`, `final2`, `final3`, `final4`, `final5` and `final6` stars have now been seen, so any change to the algorithm needs new stars for an independent exam.
+
+```
+python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries 1 --near 1
+```
+
+- **The network is measured with its own fixed limits.** `evaluate.py` does not apply a second threshold to it and reports the planet-free curves that
+  pass as `false_alarms`. Before, it applied the 1% threshold to the network too: on the `final6` answers in the repository that gives 29.2% instead of 30.9%
+  of the hard planets in the habitable zone. The network tables above were made with the fixed limits and did not change. The search without the network, BLS and TLS
+  keep the 1% threshold.
+- **This command cannot repeat the old exams.** The `limit` and `final2` to `final6` stars can be selected, but all have been seen. The code that asked
+  the questions with hard planets, neighbouring binaries and real eclipse shapes, from the third exam on, is not in the repository. The answers are in `results/`.
+- **The tables are checked.** `tests/test_results.py` recomputes the exam tables from these answers and compares them with the README in both languages. The previous
+  version's result on real signals and the 30,000 curves behind the limits cannot be checked, because they are not in the repository.
+- **The stars of the network's exams (`final4`, `final5`, `final6`) were not used in training, with one small exception.** The `final6` star TIC 124199788 is also the source of one of the 696 eclipse shapes used in training.
+  The search found no candidate in any of that star's 14 questions, so the counts of planets found, binaries and false alarms are the same without it.
 
 ## How the algorithm works
 

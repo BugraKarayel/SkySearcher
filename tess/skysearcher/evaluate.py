@@ -5,6 +5,10 @@ Yöntem, `detector(lc, star)` biçiminde bir fonksiyondur ve bir `Candidate` lis
 (`period_min`, `period_max`) bulunur. Yüksek `score`, daha güvenilir aday demektir.
 
     python -m skysearcher.evaluate paket.modul:fonksiyon --split dev
+
+Eşik, gezegensiz eğrilerin en çok %1'inin geçebildiği puandır. Kendi sabit sınırlarını uygulayan bir yöntem (`fixed_limits` işareti
+olan, örneğin network:search) ikinci bir eşikten geçirilmez, verdiği her aday kabul sayılır. Yanlış alarmı o zaman tam %1 değildir,
+sayısı `false_alarms` satırında yazar.
 """
 import argparse
 import importlib
@@ -27,6 +31,7 @@ import psutil
 from .cases import DATA, load_tables, make_case
 
 FALSE_ALARM = 0.01
+SEEN = ("limit", "test", "final", "final2", "final3", "final4", "final5", "final6")  # eski sınavların ve sınırların yıldızları
 
 
 @dataclass
@@ -157,30 +162,37 @@ def threshold(null_scores, rate=FALSE_ALARM):
     return ordered[int(np.floor(rate * len(ordered)))]
 
 
-def _rates(null, injected, rate):
-    cut = threshold(null.score, rate)
+def cutoff(null_scores, rate=FALSE_ALARM, fixed=False):
+    """Yöntemin eşiği. `fixed`: yöntem kendi sabit sınırlarını uygulamış, verdiği her aday kabul."""
+    return -np.inf if fixed else threshold(null_scores, rate)
+
+
+def _rates(null, injected, rate, fixed):
+    cut = cutoff(null.score, rate, fixed)
     return cut, float((injected.match_score > cut).mean())
 
 
-def summarize(results, rate=FALSE_ALARM, rounds=1000):
-    """Sonuç tablosundan özet. Hata payı, yıldızları yeniden örnekleyerek (bootstrap) bulunur."""
+def summarize(results, rate=FALSE_ALARM, rounds=1000, fixed=False):
+    """Sonuç tablosundan özet. Hata payı, yıldızları yeniden örnekleyerek (bootstrap) bulunur. `fixed`: bkz. `cutoff`."""
     kind = {k: v for k, v in results.groupby("kind")}
     null, injected = kind["empty"], kind["injected"]
-    cut, recall = _rates(null, injected, rate)
+    cut, recall = _rates(null, injected, rate, fixed)
 
     stars = injected.tic.unique()
     null_by = null.groupby("tic").score.apply(np.array)
     match_by = injected.groupby("tic").match_score.apply(np.array)
     rng = np.random.default_rng(0)
-    draws = []
+    draws, alarms = [], []
     for _ in range(rounds):
         pick = rng.choice(stars, len(stars))
-        level = threshold(np.concatenate(null_by[pick].values), rate)
+        scores = np.concatenate(null_by[pick].values)
+        level = cutoff(scores, rate, fixed)
+        alarms.append(np.mean(scores > level))
         draws.append(np.mean(np.concatenate(match_by[pick].values) > level))
 
     found = injected.match_score > cut
     summary = {
-        "threshold": float(cut),
+        "threshold": None if fixed else float(cut),
         "nulls": len(null),
         "injections": len(injected),
         "recall": recall,
@@ -194,6 +206,9 @@ def summarize(results, rate=FALSE_ALARM, rounds=1000):
         "alias_rate": float(((injected.alias_score > cut) & ~found).mean()),
         "seconds_median": float(results.drop_duplicates(["tic", "kind", "index"]).seconds.median()),
     }
+    if fixed:
+        summary["false_alarms"] = [int((null.score > cut).sum()), len(null)]
+        summary["false_alarms_95"] = [float(x) for x in np.percentile(alarms, [2.5, 97.5])]
     if "planet" in kind:
         summary["real_planets_found"] = [int((kind["planet"].match_score > cut).sum()), len(kind["planet"])]
     if "near" in kind:
@@ -252,10 +267,16 @@ def benchmark(name, count=5, data=DATA):
     }
 
 
+def seen_note(splits):
+    """Daha önce görülmüş bölümler için uyarı, yoksa boş metin."""
+    seen = [name for name in splits if name in SEEN]
+    return f"Not: {', '.join(seen)} yıldızları daha önce görüldü, bu sonuç bağımsız bir sınav sayılmaz." if seen else ""
+
+
 def main():
     parser = argparse.ArgumentParser(description="Bir arama yöntemini sınavdan geçirir.")
     parser.add_argument("detector", help="paket.modul:fonksiyon")
-    parser.add_argument("--split", nargs="+", choices=("dev", "tune", "test", "final"),
+    parser.add_argument("--split", nargs="+", choices=("dev", "tune", *SEEN),
                         default=["dev"], help="ayar yaparken yalnızca dev ve tune kullan")
     parser.add_argument("--nulls", type=int, default=2, help="sakin yıldız başına gezegensiz eğri")
     parser.add_argument("--injections", type=int, default=1, help="sakin yıldız başına yapay gezegen")
@@ -266,6 +287,9 @@ def main():
     parser.add_argument("--out", default="results", help="sonuç klasörü")
     parser.add_argument("--fresh", action="store_true", help="yarım kalan sonucu sil, baştan başla (yöntem değiştiyse)")
     args = parser.parse_args()
+    fixed = getattr(load_detector(args.detector), "fixed_limits", False)
+    if note := seen_note(args.split):
+        print(note, file=sys.stderr)
 
     out = Path(args.out)
     out.mkdir(exist_ok=True)
@@ -276,7 +300,8 @@ def main():
     results = run(
         args.detector, args.split, args.nulls, args.injections, args.binaries, args.near, args.limit, args.workers, progress=progress
     )
-    summary = {"detector": args.detector, "split": "+".join(args.split)} | summarize(results) | benchmark(args.detector)
+    summary = {"detector": args.detector, "split": "+".join(args.split), "fixed_limits": fixed}
+    summary |= summarize(results, fixed=fixed) | benchmark(args.detector)
     results.to_csv(out / f"{stem}.csv", index=False)
     (out / f"{stem}.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))

@@ -375,6 +375,7 @@ yaklaşık 2 puanına mal oluyor. Yıldızla aynı yerde görünen bir çifti bu
 
 Yukarıdaki çiftler yapay. `real.py` ağı NASA'nın listesindeki gerçek sinyallere de bakarak ölçer: doğrulanmış gezegenler ve sonradan sahte olduğu
 anlaşılmış adaylar. Hiçbiri eğitimde kullanılmadı, ama yöntem seçilirken bu sinyallere birkaç kez bakıldı. Yani bu tablo bağımsız bir sınav değil.
+(Tek istisna TOI-2119.01: yıldızından eğitim için bir tutulma biçimi alınmıştı. Arama onu bulmadığı için tabloda yok.)
 Aramanın bulduğu sinyallerden elenenler:
 
 | | Önceki sürüm, ağ | Bu sürüm, ağ | Bu sürüm, ağ ve ışığın yeri | Son sütunun güven aralığı (%95) |
@@ -472,7 +473,8 @@ Hızlı dönen yıldızların dalgalarını ayıklayan daha eski bir sürüm, 80
 
 ### İlk sınav
 
-İlk sürüm, 11,0 eşiğiyle, 548 `test` yıldızında bir kez çalıştırıldı.
+İlk sürüm 548 `test` yıldızında bir kez çalıştırıldı. Aşağıdaki sayılar sınavın kendi %1 yanlış alarm eşiğinde, yani 10,85'te. Sürümün sabit
+eşiği olan 11,0'da yapay gezegenlerin %20'si bulunuyor, gerçek gezegen, sahte sinyal ve çift yıldız sayıları değişmiyor.
 
 | | `test` |
 |---|---|
@@ -492,6 +494,16 @@ TOI-2285.01'in sınavdaki periyodu (27,27 gün) eskimiş: yayımlanan gezegen 13
 python -m skysearcher.evaluate skysearcher.network:search --split dev --binaries 1 --near 1
 python -m skysearcher.audit
 ```
+
+- **Ağ kendi sabit sınırlarıyla ölçülür.** `evaluate.py` ona ikinci bir eşik koymaz, geçen gezegensiz eğrileri `false_alarms` olarak yazar. Eskiden ağın
+  sonuçlarına da %1 eşiği konuyordu: depodaki `final6` cevaplarında yaşanabilir bölgenin zor gezegenleri o hesapla %30,9 yerine %29,2 çıkıyor.
+  Yukarıdaki ağ tabloları sabit sınırlarla hesaplanmıştı, değişmediler. Ağsız arama, BLS ve TLS için %1 eşiği sürüyor.
+- **Eski sınavlar bu komutla tekrarlanamaz.** `limit` ve `final2`-`final6` yıldızları seçilebilir, ama hepsi görüldü. Üçüncü sınavdan başlayarak
+  zor gezegen, komşu çift ve gerçek tutulma biçimi sorularını soran kod depoda yok. Cevaplar `results/` içinde.
+- **Tablolar denetleniyor.** `tests/test_results.py` sınav tablolarını bu cevaplardan yeniden hesaplar ve iki dildeki README ile karşılaştırır. Önceki sürümün
+  gerçek sinyallerdeki sonucu ve sınırların seçildiği 30.000 eğri depoda olmadığı için denetlenemiyor.
+- **Ağın sınav yıldızları (`final4`, `final5`, `final6`) eğitimde yok, bir ayrıntı dışında.** `final6` yıldızı TIC 124199788, eğitimde kullanılan 696 tutulma biçiminden birinin de kaynağı.
+  Arama o yıldızın 14 sorusunun hiçbirinde aday bulmadı, bu yüzden bulunan gezegen, çift yıldız ve yanlış alarm sayıları onsuz da aynı.
 
 Denetimde sınavdaki 29 bilinen gezegenin 28'i temizlenmiş eğride kataloğun verdiği anda 3 sigmanın üstünde
 görünüyor. Görünmeyen LP 791-18 d'nin katalogdaki periyodu bizim bulduğumuzdan biraz farklı. Ölçülen derinlik
